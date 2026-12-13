@@ -8,6 +8,7 @@ import malaBanner from '@/assets/banners/mala-banner.jpg';
 import gemstonesBanner from '@/assets/banners/gemstones-banner.jpg';
 import yantraBanner from '@/assets/banners/yantra-banner.jpg';
 import miscellaneousBanner from '@/assets/banners/miscellaneous-banner.jpg';
+import vastuPaintingsBanner from '@/assets/paintings/vastu-category-hero.webp';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ProductCard from '@/components/product/ProductCard';
@@ -42,6 +43,7 @@ const categoryBanners: Record<string, string> = {
   gemstones: gemstonesBanner,
   yantra: yantraBanner,
   miscellaneous: miscellaneousBanner,
+  'vastu-paintings': vastuPaintingsBanner,
 };
 
 const Shop: React.FC = () => {
