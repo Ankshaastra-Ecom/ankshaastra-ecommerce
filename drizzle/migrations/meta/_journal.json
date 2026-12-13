@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797134733086,
+      "tag": "0000_restrict_gift_cards_referral_codes_reads",
+      "breakpoints": true
+    }
+  ]
+}
