@@ -71,9 +71,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, compact = false }) =
         <div className="p-2.5 sm:p-3 flex flex-col flex-1">
           <Link to={`/product/${product.id}`} className="font-display font-semibold text-xs sm:text-base leading-snug line-clamp-2 min-h-[2.6em] hover:text-primary">{product.name}</Link>
           <p className="text-primary font-bold text-sm sm:text-lg mt-1 mb-2">{needsOptions ? 'From ' : ''}₹{product.price.toLocaleString('en-IN')}</p>
-          <div className="mt-auto grid gap-1.5">
-            <Button className="min-h-11 h-11 px-2 text-xs sm:text-sm" disabled={unavailable} onClick={() => purchase(true)}>Buy Now</Button>
-            <Button variant="outline" className="min-h-11 h-11 px-1 text-[11px] sm:text-sm" disabled={unavailable || (!needsOptions && isInCart(product.id))} onClick={() => purchase(false)}>{!needsOptions && isInCart(product.id) ? 'In Cart' : 'Add to Cart'}</Button>
+          <div className="mt-auto flex gap-1.5">
+            <Button className="flex-1 min-h-11 h-11 px-2 text-xs sm:text-sm font-semibold" disabled={unavailable} onClick={() => purchase(true)}>Buy Now</Button>
+            <Button variant="outline" size="icon" aria-label={!needsOptions && isInCart(product.id) ? 'In Cart' : 'Add to Cart'} title={!needsOptions && isInCart(product.id) ? 'In Cart' : 'Add to Cart'} className="shrink-0 w-11 h-11 border-primary/40 text-primary" disabled={unavailable || (!needsOptions && isInCart(product.id))} onClick={() => purchase(false)}><ShoppingCart className="w-4 h-4" /></Button>
           </div>
           {needsOptions && <p className="text-[10px] text-muted-foreground text-center mt-1.5">Select size & frame first</p>}
           {unavailable && <p className="text-xs text-muted-foreground mt-1">{product.comingSoon ? 'Coming Soon' : 'Out of Stock'}</p>}

@@ -10,3 +10,6 @@
 - Painting size and framing controls are native labeled selects for compact mobile selection; retain the existing variant pricing and cart identity.
 - Painting prices are assigned per artwork group and size/frame tier in the catalog; preserve stable frame IDs so cart variants remain distinct.
 - `src/lib/painting-selection.ts` constructs painting cart variants; color-specific finish IDs prevent different colors from merging into one cart line.
+- About, Contact and policy pages open with the shared `src/components/layout/PageHero.tsx` band and `card-spiritual` accordion items, keeping customer-service pages visually consistent.
+- The header logo is a transparent PNG (`src/assets/logo.png`) so it blends with the sticky translucent header.
+- Homepage carousel slides are full-bleed photos under a deep-purple gradient overlay, avoiding empty letterbox space.

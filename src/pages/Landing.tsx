@@ -6,7 +6,7 @@ import TrustBar from '@/components/home/TrustBar';
 import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import { products } from '@/data/products';
-import logo from '@/assets/logo.jpg';
+import logo from '@/assets/logo.png';
 import rudrakshaBanner from '@/assets/banners/rudraksha-banner.jpg';
 import crystalsBanner from '@/assets/banners/crystals-banner.jpg';
 
@@ -90,7 +90,7 @@ const Landing: React.FC = () => {
       <header className="border-b border-border/60 bg-card/80 backdrop-blur-sm sticky top-0 z-40">
         <div className="container-custom h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="Ankshaastra" className="w-8 h-8 rounded-full object-cover" />
+            <img src={logo} alt="Ankshaastra" className="h-7 w-auto object-contain" />
             <span className="font-display font-bold text-lg">Ankshaastra</span>
           </Link>
           <a

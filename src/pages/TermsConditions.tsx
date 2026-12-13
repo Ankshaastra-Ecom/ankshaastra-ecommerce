@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import SEO from '@/components/SEO';
+import PageHero from '@/components/layout/PageHero';
 
 const TermsConditions: React.FC = () => {
   return (
@@ -17,29 +18,16 @@ const TermsConditions: React.FC = () => {
       <SEO title="Terms & Conditions" description="Read Ankshaastra's terms and conditions for shopping, payments, shipping, and product usage policies." canonical="/terms" />
       <Header />
       <main className="flex-1">
-        <div className="bg-secondary/30 py-8 md:py-12">
-          <div className="container-custom">
-            <nav className="text-sm text-muted-foreground mb-4">
-              <Link to="/" className="hover:text-primary">Home</Link>
-              <span className="mx-2">/</span>
-              <span className="text-foreground">Terms & Conditions</span>
-            </nav>
-            <div className="flex items-center gap-3">
-              <FileText className="w-8 h-8 text-primary" />
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-foreground">Terms & Conditions</h1>
-            </div>
-            <p className="text-muted-foreground mt-2">Last updated: March 2026</p>
-          </div>
-        </div>
+        <PageHero title="Terms & Conditions" updated="March 2026" icon={FileText} />
 
-        <div className="container-custom py-8 md:py-12 max-w-4xl">
+        <div className="container-custom py-8 md:py-10 max-w-4xl">
           <p className="text-muted-foreground mb-8">
             Welcome to Ankshaastra. By accessing or using our website (www.ankshaastra.com) and purchasing products, you agree to be bound by these Terms & Conditions. Please read them carefully before placing an order.
           </p>
 
           <Accordion type="multiple" className="space-y-4">
-            <AccordionItem value="general" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="general" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Scale className="w-5 h-5 text-primary" /> General Terms</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -49,8 +37,8 @@ const TermsConditions: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="products" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="products" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><ShoppingBag className="w-5 h-5 text-primary" /> Products & Descriptions</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -60,8 +48,8 @@ const TermsConditions: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="pricing" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="pricing" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><CreditCard className="w-5 h-5 text-primary" /> Pricing & Payment</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -72,8 +60,8 @@ const TermsConditions: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="shipping" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="shipping" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Truck className="w-5 h-5 text-primary" /> Shipping & Delivery</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -83,8 +71,8 @@ const TermsConditions: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="returns" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="returns" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-primary" /> Returns, Refunds & Cancellations</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -94,8 +82,8 @@ const TermsConditions: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="liability" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="liability" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Scale className="w-5 h-5 text-primary" /> Limitation of Liability</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -105,8 +93,8 @@ const TermsConditions: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="governing" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="governing" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><FileText className="w-5 h-5 text-primary" /> Governing Law & Jurisdiction</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">

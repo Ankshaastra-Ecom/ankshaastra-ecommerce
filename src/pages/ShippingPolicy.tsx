@@ -5,23 +5,16 @@ import Footer from '@/components/layout/Footer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Truck, Clock, MapPin, CreditCard, Globe, ShieldCheck, PackageX, AlertTriangle } from 'lucide-react';
 import SEO from '@/components/SEO';
+import PageHero from '@/components/layout/PageHero';
 
 const ShippingPolicy: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEO title="Shipping Policy" description="Free shipping on all orders at Ankshaastra. 4-day dispatch, 7-15 days domestic delivery, 20-30 days international. Read our shipping details." canonical="/shipping-policy" />
       <Header />
-      <main className="flex-1 py-8 md:py-12">
-        <div className="container-custom max-w-4xl">
-          {/* Breadcrumb */}
-          <nav className="text-sm text-muted-foreground mb-8">
-            <Link to="/" className="hover:text-primary">Home</Link>
-            <span className="mx-2">/</span>
-            <span className="text-foreground">Shipping Policy</span>
-          </nav>
-
-          <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-2">Shipping Policy</h1>
-          <p className="text-muted-foreground mb-8">Last updated: February 2026</p>
+      <main className="flex-1">
+        <PageHero title="Shipping Policy" updated="February 2026" icon={Truck} />
+        <div className="container-custom max-w-4xl py-8 md:py-10">
 
           <div className="card-spiritual p-6 md:p-8 mb-8">
             <div className="flex items-start gap-3 mb-4">
@@ -55,7 +48,7 @@ const ShippingPolicy: React.FC = () => {
           <Accordion type="multiple" className="space-y-4">
             {/* Shipping Timeline */}
             <AccordionItem value="timeline" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <Clock className="w-5 h-5 text-primary" />
                   Shipping Timeline
@@ -80,7 +73,7 @@ const ShippingPolicy: React.FC = () => {
 
             {/* Order Tracking */}
             <AccordionItem value="tracking" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <MapPin className="w-5 h-5 text-primary" />
                   Order Tracking
@@ -94,7 +87,7 @@ const ShippingPolicy: React.FC = () => {
 
             {/* Delivery Timelines */}
             <AccordionItem value="delivery-timelines" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <Clock className="w-5 h-5 text-primary" />
                   Delivery Timelines
@@ -110,7 +103,7 @@ const ShippingPolicy: React.FC = () => {
 
             {/* Shipping Costs */}
             <AccordionItem value="costs" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <CreditCard className="w-5 h-5 text-primary" />
                   Shipping Costs
@@ -124,7 +117,7 @@ const ShippingPolicy: React.FC = () => {
 
             {/* Delivery Location */}
             <AccordionItem value="location" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <MapPin className="w-5 h-5 text-primary" />
                   Delivery Location
@@ -139,7 +132,7 @@ const ShippingPolicy: React.FC = () => {
 
             {/* What to Expect at Delivery */}
             <AccordionItem value="expect" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <Truck className="w-5 h-5 text-primary" />
                   What to Expect at Delivery
@@ -153,7 +146,7 @@ const ShippingPolicy: React.FC = () => {
 
             {/* Handling Delays */}
             <AccordionItem value="delays" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <AlertTriangle className="w-5 h-5 text-primary" />
                   Handling Delays
@@ -167,7 +160,7 @@ const ShippingPolicy: React.FC = () => {
 
             {/* Non-Delivery & Returns */}
             <AccordionItem value="non-delivery" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <PackageX className="w-5 h-5 text-primary" />
                   Non-Delivery & Returns
@@ -181,7 +174,7 @@ const ShippingPolicy: React.FC = () => {
 
             {/* Cancellation */}
             <AccordionItem value="cancellation" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <AlertTriangle className="w-5 h-5 text-primary" />
                   Cancellation Policy

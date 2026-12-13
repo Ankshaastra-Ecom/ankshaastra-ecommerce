@@ -15,7 +15,7 @@ export default {
     extend: {
       fontFamily: {
         display: ["Playfair Display", "Cormorant Garamond", "serif"],
-        body: ["Lato", "sans-serif"],
+        body: ["Manrope", "system-ui", "sans-serif"],
         spiritual: ["Cormorant Garamond", "serif"],
       },
       colors: {

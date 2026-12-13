@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import SEO from '@/components/SEO';
+import PageHero from '@/components/layout/PageHero';
 
 const PrivacyPolicy: React.FC = () => {
   return (
@@ -17,29 +18,16 @@ const PrivacyPolicy: React.FC = () => {
       <SEO title="Privacy Policy" description="Ankshaastra privacy policy. Learn how we collect, use, and protect your personal information when you shop with us." canonical="/privacy-policy" />
       <Header />
       <main className="flex-1">
-        <div className="bg-secondary/30 py-8 md:py-12">
-          <div className="container-custom">
-            <nav className="text-sm text-muted-foreground mb-4">
-              <Link to="/" className="hover:text-primary">Home</Link>
-              <span className="mx-2">/</span>
-              <span className="text-foreground">Privacy Policy</span>
-            </nav>
-            <div className="flex items-center gap-3">
-              <Shield className="w-8 h-8 text-primary" />
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-foreground">Privacy Policy</h1>
-            </div>
-            <p className="text-muted-foreground mt-2">Last updated: March 2026</p>
-          </div>
-        </div>
+        <PageHero title="Privacy Policy" updated="March 2026" icon={Shield} />
 
-        <div className="container-custom py-8 md:py-12 max-w-4xl">
+        <div className="container-custom py-8 md:py-10 max-w-4xl">
           <p className="text-muted-foreground mb-8">
             At Ankshaastra, we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or make a purchase.
           </p>
 
           <Accordion type="multiple" className="space-y-4">
-            <AccordionItem value="collection" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="collection" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Database className="w-5 h-5 text-primary" /> Information We Collect</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -49,8 +37,8 @@ const PrivacyPolicy: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="usage" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="usage" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Eye className="w-5 h-5 text-primary" /> How We Use Your Information</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -65,8 +53,8 @@ const PrivacyPolicy: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="sharing" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="sharing" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Users className="w-5 h-5 text-primary" /> Information Sharing</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -79,8 +67,8 @@ const PrivacyPolicy: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="cookies" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="cookies" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Globe className="w-5 h-5 text-primary" /> Cookies & Tracking</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -89,8 +77,8 @@ const PrivacyPolicy: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="security" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="security" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Lock className="w-5 h-5 text-primary" /> Data Security</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -99,8 +87,8 @@ const PrivacyPolicy: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="rights" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="rights" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Shield className="w-5 h-5 text-primary" /> Your Rights</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -115,8 +103,8 @@ const PrivacyPolicy: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="children" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="children" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Users className="w-5 h-5 text-primary" /> Children's Privacy</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
@@ -124,8 +112,8 @@ const PrivacyPolicy: React.FC = () => {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="changes" className="border rounded-lg px-4">
-              <AccordionTrigger className="text-lg font-display font-semibold">
+            <AccordionItem value="changes" className="card-spiritual px-5 md:px-6 border-none">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2"><Eye className="w-5 h-5 text-primary" /> Policy Updates</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">

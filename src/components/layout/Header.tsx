@@ -7,7 +7,7 @@ import MiniCart from '@/components/cart/MiniCart';
 import { useAuth } from '@/context/AuthContext';
 import { categories } from '@/data/products';
 import { useWishlist } from '@/context/WishlistContext';
-import logo from '@/assets/logo.jpg';
+import logo from '@/assets/logo.png';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -65,7 +65,7 @@ const Header: React.FC = () => {
             <img 
               src={logo} 
               alt="Ankshaastra - Empower Your Name" 
-              className="h-12 md:h-16 w-auto rounded-md mix-blend-multiply dark:mix-blend-screen object-contain"
+              className="h-9 md:h-11 w-auto object-contain dark:invert"
             />
           </Link>
 

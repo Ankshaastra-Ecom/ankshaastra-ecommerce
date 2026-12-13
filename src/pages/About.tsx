@@ -5,6 +5,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
 import SEO from '@/components/SEO';
+import PageHero from '@/components/layout/PageHero';
 
 const About: React.FC = () => {
   return (
@@ -16,23 +17,10 @@ const About: React.FC = () => {
       />
       <Header />
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="bg-secondary py-16 md:py-24 relative overflow-hidden">
-          <div className="absolute inset-0 pattern-mandala opacity-30" />
-          <div className="container-custom relative z-10">
-            <div className="max-w-3xl mx-auto text-center">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold text-foreground mb-6">
-                About <span className="text-gradient-gold">Ankshaastra</span>
-              </h1>
-              <p className="text-xl text-muted-foreground">
-                Your trusted partner in spiritual wellness since 2008
-              </p>
-            </div>
-          </div>
-        </section>
+        <PageHero title="About Ankshaastra" subtitle="Your trusted partner in spiritual wellness since 2008" icon={Heart} />
 
         {/* Story Section */}
-        <section className="py-16">
+        <section className="py-10 md:py-14">
           <div className="container-custom">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
@@ -69,7 +57,7 @@ const About: React.FC = () => {
         </section>
 
         {/* Values Section */}
-        <section className="py-16 bg-muted/30">
+        <section className="py-10 md:py-14 bg-muted/40">
           <div className="container-custom">
             <h2 className="text-3xl font-display font-bold text-foreground mb-12 text-center">
               Our Core Values
@@ -110,7 +98,7 @@ const About: React.FC = () => {
         </section>
 
         {/* Why Choose Us */}
-        <section className="py-16">
+        <section className="py-10 md:py-14">
           <div className="container-custom">
             <div className="max-w-3xl mx-auto">
               <h2 className="text-3xl font-display font-bold text-foreground mb-8 text-center">
@@ -138,7 +126,7 @@ const About: React.FC = () => {
         </section>
 
         {/* CTA Section */}
-        <section className="py-16 bg-secondary">
+        <section className="py-10 md:py-14 bg-muted/40">
           <div className="container-custom text-center">
             <h2 className="text-3xl font-display font-bold text-foreground mb-4">
               Begin Your Spiritual Journey Today

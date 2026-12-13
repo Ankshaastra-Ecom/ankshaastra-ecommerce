@@ -5,23 +5,16 @@ import Footer from '@/components/layout/Footer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ShieldCheck, Clock, PackageX, CreditCard, Globe, Gift, AlertTriangle } from 'lucide-react';
 import SEO from '@/components/SEO';
+import PageHero from '@/components/layout/PageHero';
 
 const RefundPolicy: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <SEO title="Refund Policy" description="Ankshaastra refund & return policy. 7-day return window with videographic proof for damage claims. Read our complete refund terms." canonical="/refund-policy" />
       <Header />
-      <main className="flex-1 py-8 md:py-12">
-        <div className="container-custom max-w-4xl">
-          {/* Breadcrumb */}
-          <nav className="text-sm text-muted-foreground mb-8">
-            <Link to="/" className="hover:text-primary">Home</Link>
-            <span className="mx-2">/</span>
-            <span className="text-foreground">Refund Policy</span>
-          </nav>
-
-          <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-2">Refund Policy</h1>
-          <p className="text-muted-foreground mb-8">Last updated: February 2026</p>
+      <main className="flex-1">
+        <PageHero title="Refund Policy" updated="February 2026" icon={ShieldCheck} />
+        <div className="container-custom max-w-4xl py-8 md:py-10">
 
           <div className="card-spiritual p-6 md:p-8 mb-8">
             <div className="flex items-start gap-3 mb-4">
@@ -38,7 +31,7 @@ const RefundPolicy: React.FC = () => {
           <Accordion type="multiple" className="space-y-4">
             {/* Return & Exchange Policy */}
             <AccordionItem value="return-exchange" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <PackageX className="w-5 h-5 text-primary" />
                   Return & Exchange Policy
@@ -78,7 +71,7 @@ const RefundPolicy: React.FC = () => {
 
             {/* Categories Not Eligible */}
             <AccordionItem value="not-eligible" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <AlertTriangle className="w-5 h-5 text-primary" />
                   Categories Not Eligible for Return
@@ -102,7 +95,7 @@ const RefundPolicy: React.FC = () => {
 
             {/* Refund Process */}
             <AccordionItem value="refund-process" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <CreditCard className="w-5 h-5 text-primary" />
                   Refund Process
@@ -127,7 +120,7 @@ const RefundPolicy: React.FC = () => {
 
             {/* Exclusions */}
             <AccordionItem value="exclusions" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <AlertTriangle className="w-5 h-5 text-primary" />
                   Exclusions for Returns or Exchanges
@@ -146,7 +139,7 @@ const RefundPolicy: React.FC = () => {
 
             {/* Cancellation Policy */}
             <AccordionItem value="cancellation" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <Clock className="w-5 h-5 text-primary" />
                   Cancellation Policy
@@ -159,7 +152,7 @@ const RefundPolicy: React.FC = () => {
 
             {/* Late or Missing Refunds */}
             <AccordionItem value="late-refunds" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <Clock className="w-5 h-5 text-primary" />
                   Late or Missing Refunds
@@ -174,7 +167,7 @@ const RefundPolicy: React.FC = () => {
 
             {/* Sale Items */}
             <AccordionItem value="sale-items" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <CreditCard className="w-5 h-5 text-primary" />
                   Sale Items
@@ -187,7 +180,7 @@ const RefundPolicy: React.FC = () => {
 
             {/* Exchanges */}
             <AccordionItem value="exchanges" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <PackageX className="w-5 h-5 text-primary" />
                   Exchanges
@@ -204,7 +197,7 @@ const RefundPolicy: React.FC = () => {
 
             {/* Gifts */}
             <AccordionItem value="gifts" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <Gift className="w-5 h-5 text-primary" />
                   Gifts
@@ -218,7 +211,7 @@ const RefundPolicy: React.FC = () => {
 
             {/* International Orders */}
             <AccordionItem value="international" className="card-spiritual px-6 border-none">
-              <AccordionTrigger className="text-lg font-display font-bold hover:no-underline">
+              <AccordionTrigger className="text-base md:text-lg font-display font-bold hover:no-underline text-left">
                 <span className="flex items-center gap-2">
                   <Globe className="w-5 h-5 text-primary" />
                   International Orders Refund Policy

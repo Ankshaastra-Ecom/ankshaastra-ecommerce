@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
 import SEO from '@/components/SEO';
+import PageHero from '@/components/layout/PageHero';
 
 const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -36,22 +37,10 @@ const Contact: React.FC = () => {
       />
       <Header />
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="bg-secondary py-16 md:py-20 relative overflow-hidden">
-          <div className="absolute inset-0 pattern-mandala opacity-30" />
-          <div className="container-custom relative z-10 text-center">
-            <h1 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-4">
-              Contact Us
-            </h1>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Have questions about our products or need spiritual guidance? 
-              We're here to help you on your journey.
-            </p>
-          </div>
-        </section>
+        <PageHero title="Contact Us" subtitle="Have questions about our products or need spiritual guidance? We're here to help you on your journey." icon={Mail} />
 
         {/* Contact Content */}
-        <section className="py-16">
+        <section className="py-10 md:py-14">
           <div className="container-custom">
             <div className="grid lg:grid-cols-3 gap-12">
               {/* Contact Info */}
