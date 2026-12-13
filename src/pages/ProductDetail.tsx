@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Check, Share2, Copy, MessageCircle } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Check, Share2, Copy, MessageCircle, ChevronDown, Ruler, Frame } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ProductCard from '@/components/product/ProductCard';
@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getProductById, products, type PaintingFrameId } from '@/data/products';
+import { getPaintingCartProduct } from '@/lib/painting-selection';
 import SEO from '@/components/SEO';
 import { useCart } from '@/context/CartContext';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
@@ -82,15 +83,7 @@ const ProductDetail: React.FC = () => {
   const selectedFrameName = frameOptions?.find(f => f.id === frameId)?.name;
 
   // Each size + frame combination is a distinct cart line item
-  const cartProduct = selectedSize
-    ? {
-        ...product,
-        id: `${product.id}--${selectedSize.label.replace(/[^0-9x]/g, '')}--${frameId}`,
-        name: `${product.name} — ${selectedSize.label}, ${selectedFrameName}`,
-        price: unitPrice,
-        originalPrice: undefined,
-      }
-    : product;
+  const cartProduct = getPaintingCartProduct(product, sizeIndex, frameId);
 
   const discount = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -292,14 +285,23 @@ const ProductDetail: React.FC = () => {
 
                 {/* Size & Frame Selection (Vastu Paintings) */}
                 {sizeOptions && frameOptions && (
-                  <div className="space-y-3 mb-5">
+                  <section aria-label="Customize your painting" className="mb-5 overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-sm">
+                    <div className="flex items-center gap-3 border-b border-primary/10 bg-primary/5 px-4 py-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Frame className="h-4 w-4" aria-hidden="true" /></span>
+                      <div>
+                        <h2 className="text-base font-display font-semibold">Make it yours</h2>
+                        <p className="text-xs text-muted-foreground">Choose your size and frame finish</p>
+                      </div>
+                    </div>
+                    <div className="space-y-3 p-4">
                     <div>
-                      <label htmlFor="painting-size" className="block text-sm font-medium mb-1.5">Select Size <span className="text-muted-foreground font-normal">(inches)</span></label>
+                      <label htmlFor="painting-size" className="flex items-center gap-1.5 text-xs font-semibold mb-1.5"><Ruler className="h-3.5 w-3.5 text-primary" aria-hidden="true" />Select Size <span className="text-muted-foreground font-normal">(inches)</span></label>
+                      <div className="relative">
                       <select
                         id="painting-size"
                         value={sizeIndex}
                         onChange={(event) => setSizeIndex(Number(event.target.value))}
-                        className="w-full min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full min-h-11 appearance-none rounded-xl border border-primary/20 bg-background pl-3 pr-9 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-ring"
                       >
                         {sizeOptions.map((size, i) => (
                           <option key={size.label} value={i}>
@@ -307,27 +309,40 @@ const ProductDetail: React.FC = () => {
                           </option>
                         ))}
                       </select>
+                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
+                      </div>
                     </div>
                     <div>
-                      <label htmlFor="painting-framing" className="block text-sm font-medium mb-1.5">Select Framing</label>
+                      <label htmlFor="painting-framing" className="flex items-center gap-1.5 text-xs font-semibold mb-1.5"><Frame className="h-3.5 w-3.5 text-primary" aria-hidden="true" />Select Framing</label>
+                      <div className="relative">
                       <select
                         id="painting-framing"
                         value={frameId}
                         onChange={(event) => setFrameId(event.target.value as PaintingFrameId)}
                         aria-describedby="painting-framing-description"
-                        className="w-full min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                        className="w-full min-h-11 appearance-none rounded-xl border border-primary/20 bg-background pl-3 pr-9 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-ring"
                       >
                         {frameOptions.map((frame) => (
                           <option key={frame.id} value={frame.id}>
-                            {frame.name} — ₹{(selectedSize?.prices[frame.id] ?? 0).toLocaleString('en-IN')}
+                            {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — ₹{(selectedSize?.prices[frame.id] ?? 0).toLocaleString('en-IN')}
                           </option>
                         ))}
                       </select>
-                      <p id="painting-framing-description" className="text-xs text-muted-foreground mt-1.5">
+                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
+                      </div>
+                      <p id="painting-framing-description" className="text-xs text-muted-foreground mt-2 leading-relaxed">
                         {frameOptions.find(frame => frame.id === frameId)?.description}
                       </p>
                     </div>
-                  </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-t border-primary/10 bg-primary/5 px-4 py-3">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Your selection</p>
+                        <p className="mt-0.5 text-xs font-medium leading-relaxed">{selectedSize?.label.replace(' inch', '″')} · {selectedFrameName?.replace(' (Pinecone Wood)', '')}</p>
+                      </div>
+                      <span className="shrink-0 text-lg font-bold text-primary">₹{unitPrice.toLocaleString('en-IN')}</span>
+                    </div>
+                  </section>
                 )}
 
                 {/* Quantity Selector */}

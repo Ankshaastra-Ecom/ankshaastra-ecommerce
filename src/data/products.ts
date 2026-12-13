@@ -379,7 +379,7 @@ export interface Product {
   comingSoon?: boolean;
 }
 
-export type PaintingFrameId = 'rolled' | 'gallery-wrap' | 'floating-black' | 'floating-golden';
+export type PaintingFrameId = 'rolled' | 'gallery-wrap' | 'floating-black' | 'floating-white' | 'floating-brown' | 'floating-golden';
 
 export interface PaintingSize {
   label: string;
@@ -397,7 +397,7 @@ export interface PaintingFrame {
 const makeSize = (label: string, rolled: number, gallery: number, floating: number, golden: number): PaintingSize => ({
   label,
   price: rolled,
-  prices: { rolled, 'gallery-wrap': gallery, 'floating-black': floating, 'floating-golden': golden },
+  prices: { rolled, 'gallery-wrap': gallery, 'floating-black': floating, 'floating-white': floating, 'floating-brown': floating, 'floating-golden': golden },
 });
 
 export const PAINTING_SIZES: PaintingSize[] = [
@@ -455,7 +455,9 @@ export const PAINTING_SIZES_LANDSCAPE: PaintingSize[] = GROWTH_PAINTING_SIZES.ma
 export const PAINTING_FRAMES: PaintingFrame[] = [
   { id: 'rolled', name: 'Rolled Canvas', description: 'Unframed canvas roll — frame it your way' },
   { id: 'gallery-wrap', name: 'Gallery Wrap (Pinecone Wood)', description: 'Canvas stretched on pinecone wood frame' },
-  { id: 'floating-black', name: 'Black/Brown/White Floating Frame', description: 'Premium gallery-style floating frame in black, brown or white' },
+  { id: 'floating-black', name: 'Black Floating Frame', description: 'A crisp black finish for a bold, gallery-style look' },
+  { id: 'floating-white', name: 'White Floating Frame', description: 'A clean white finish for a light, understated look' },
+  { id: 'floating-brown', name: 'Brown Floating Frame', description: 'A warm brown finish for a natural, classic look' },
   { id: 'floating-golden', name: 'Golden Floating Frame', description: 'Premium gallery-style floating frame with a golden finish' },
 ];
 
@@ -1034,7 +1036,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Encourages financial stability, opportunities and sustained abundance',
         'Best Direction': 'North',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, or Floating Frame in Black, White, Brown or Golden',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -1050,7 +1052,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Invites prosperity, harmony and auspicious energy',
         'Best Direction': 'North, North-East',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, or Floating Frame in Black, White, Brown or Golden',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -1066,7 +1068,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Symbolises abundance that continuously grows and nourishes',
         'Best Direction': 'North, West, North-West',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, or Floating Frame in Black, White, Brown or Golden',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -1082,7 +1084,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Supports clarity, concentration, wisdom and intellectual growth',
         'Best Direction': 'East, North-East, North, West',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, or Floating Frame in Black, White, Brown or Golden',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -1099,7 +1101,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Encourages action, momentum and continuous progress',
         'Best Direction': 'East, South, South-East',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, or Floating Frame in Black, White, Brown or Golden',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -1116,7 +1118,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Encourages action, momentum and continuous progress',
         'Best Direction': 'North, North-East',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, or Floating Frame in Black, White, Brown or Golden',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -1134,7 +1136,7 @@ const generateProducts = (): Product[] => {
         'Symbolism': 'Lord Kuber, international currencies, abundance tree and magnets',
         'Material': '380 GSM Canvas',
         'Print': '12-Colour Giclée Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, or Floating Frame in Black, White, Brown or Golden',
       },
     },
     {
@@ -1147,7 +1149,7 @@ const generateProducts = (): Product[] => {
         'Symbolism': 'Shree Yantra and blooming lotuses',
         'Material': '380 GSM Canvas',
         'Print': '12-Colour Giclée Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, or Floating Frame in Black, White, Brown or Golden',
       },
     },
   );
@@ -1161,7 +1163,7 @@ const generateProducts = (): Product[] => {
       'Theme': 'Auspicious Entry',
       'Symbolism': 'Traditional sacred Swastik, lotus and golden radiance',
       'Material': 'Canvas Print',
-      'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+      'Framing': 'Rolled Canvas, Gallery Wrap, or Floating Frame in Black, White, Brown or Golden',
     },
   });
 

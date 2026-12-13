@@ -20,7 +20,11 @@ const vidya = [
   [4157, 4967, 6587, 8117, 15677, 19817],
   [4157, 4967, 6857, 8387, 15947, 20087],
 ];
-const frames: PaintingFrameId[] = ['rolled', 'gallery-wrap', 'floating-black', 'floating-golden'];
+const frames: { frame: PaintingFrameId; tier: number }[] = [
+  { frame: 'rolled', tier: 0 }, { frame: 'gallery-wrap', tier: 1 },
+  { frame: 'floating-black', tier: 2 }, { frame: 'floating-white', tier: 2 },
+  { frame: 'floating-brown', tier: 2 }, { frame: 'floating-golden', tier: 3 },
+];
 const artworks = [
   { name: 'Dhan Varsha Vastu Painting', prices: prosperity },
   { name: 'Vyapar Samridhi Vastu Painting', prices: prosperity },
@@ -48,7 +52,7 @@ describe.each(artworks)('$name screenshot-approved prices', ({ name, prices }) =
   it('uses the smallest rolled canvas price for catalog listings', () => {
     expect(product.price).toBe(prices[0][0]);
   });
-  it.each(frames.map((frame, index) => ({ frame, expected: prices[index] })))(
+  it.each(frames.map(({ frame, tier }) => ({ frame, expected: prices[tier] })))(
     'charges the approved $frame price at every size', ({ frame, expected }) => {
       expect(product.sizeOptions?.map(size => size.prices[frame])).toEqual(expected);
       expect(product.frameOptions?.some(option => option.id === frame)).toBe(true);
