@@ -6,6 +6,7 @@ import FeaturedProducts from '@/components/home/FeaturedProducts';
 import BenefitsSection from '@/components/home/BenefitsSection';
 import AboutPreview from '@/components/home/AboutPreview';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
+import ShoppingDiscovery from '@/components/home/ShoppingDiscovery';
 import SEO from '@/components/SEO';
 
 const Index: React.FC = () => {
@@ -26,7 +27,7 @@ const Index: React.FC = () => {
     <div className="min-h-screen flex flex-col">
       <SEO
         title="Ankshaastra — Authentic Rudraksha, Crystals & Spiritual Products"
-        description="Shop lab-certified Rudraksha, healing crystal bracelets, sacred Yantras, gemstones & spiritual products. Energized with Vedic mantras. Free shipping on all orders."
+        description="Shop lab-certified Rudraksha, healing crystal bracelets, sacred Yantras, gemstones & spiritual products. Energized with Vedic mantras. Free shipping across India."
         canonical="/"
         jsonLd={jsonLd}
       />
@@ -34,6 +35,7 @@ const Index: React.FC = () => {
       <main className="flex-1">
         <HeroSection />
         <FeaturedProducts />
+        <ShoppingDiscovery />
         <BenefitsSection />
         <AboutPreview />
         <TestimonialsSection />

@@ -14,6 +14,8 @@ import MobileImageCarousel from '@/components/product/MobileImageCarousel';
 import AddToCartAnimation from '@/components/cart/AddToCartAnimation';
 import { useIsMobile } from '@/hooks/use-mobile';
 import StickyAddToCart from '@/components/product/StickyAddToCart';
+import PincodeChecker from '@/components/checkout/PincodeChecker';
+import DeliveryPolicySummary from '@/components/product/DeliveryPolicySummary';
 import AuthenticityBadge from '@/components/product/AuthenticityBadge';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -190,7 +192,7 @@ const ProductDetail: React.FC = () => {
                       <div className="absolute inset-0 bg-black/0 group-hover/zoom:bg-black/10 transition-colors flex items-center justify-center">
                         <ZoomIn className="w-8 h-8 text-white opacity-0 group-hover/zoom:opacity-80 transition-opacity" />
                       </div>
-                      {discount > 0 && (
+                      {!product.sizeOptions?.length && discount > 0 && (
                         <Badge className="absolute top-2 left-2 md:top-4 md:left-4 text-xs md:text-sm bg-destructive text-destructive-foreground">
                           -{discount}% OFF
                         </Badge>
@@ -261,12 +263,12 @@ const ProductDetail: React.FC = () => {
                   <span className="text-4xl font-bold text-primary">
                     ₹{unitPrice.toLocaleString()}
                   </span>
-                  {product.originalPrice && (
+                  {!product.sizeOptions?.length && product.originalPrice && (
                     <span className="text-xl text-muted-foreground line-through">
                       ₹{product.originalPrice.toLocaleString()}
                     </span>
                   )}
-                  {discount > 0 && (
+                  {!product.sizeOptions?.length && discount > 0 && (
                     <Badge variant="secondary" className="text-sage">
                       You save ₹{(product.originalPrice! - product.price).toLocaleString()}
                     </Badge>
@@ -367,28 +369,10 @@ const ProductDetail: React.FC = () => {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex flex-col sm:flex-row gap-4 mb-8">
-                  <Button
-                    size="lg"
-                    className="btn-gold flex-1 py-6 text-base"
-                    onClick={handleAddToCart}
-                    disabled={!product.inStock || isInCart(cartProduct.id)}
-                  >
-                    <ShoppingCart className="w-5 h-5 mr-2" />
-                    {product.comingSoon ? 'Coming Soon' : isInCart(cartProduct.id) ? 'In Cart' : 'Add to Cart'}
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="flex-1 py-6 text-base"
-                    onClick={handleBuyNow}
-                    disabled={!product.inStock}
-                  >
-                    Buy Now
-                  </Button>
-                  <Button size="lg" variant="outline" className="px-4">
-                    <Heart className="w-5 h-5" />
-                  </Button>
+                <div className="flex flex-wrap items-center gap-2 mb-6">
+                  <Button size="lg" className="flex-1 min-h-12 text-base" onClick={handleBuyNow} disabled={!product.inStock}>Buy Now</Button>
+                  <Button size="icon" variant="outline" className="w-12 h-12 shrink-0 border-primary/40 text-primary" aria-label={isInCart(cartProduct.id) ? 'In Cart' : 'Add to Cart'} title={isInCart(cartProduct.id) ? 'In Cart' : 'Add to Cart'} onClick={handleAddToCart} disabled={!product.inStock || isInCart(cartProduct.id)}><ShoppingCart className="w-5 h-5" /></Button>
+                  <Button size="icon" variant="outline" className="w-12 h-12" aria-label="Save to wishlist"><Heart className="w-5 h-5" /></Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button size="lg" variant="outline" className="px-4">
@@ -430,7 +414,7 @@ const ProductDetail: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4 p-4 bg-muted/50 rounded-lg">
                   <div className="text-center">
                     <Truck className="w-6 h-6 mx-auto text-primary mb-2" />
-                    <p className="text-xs text-muted-foreground">Free Shipping on All Orders</p>
+                    <p className="text-xs text-muted-foreground">Free Shipping Across India</p>
                   </div>
                   <div className="text-center">
                     <Shield className="w-6 h-6 mx-auto text-primary mb-2" />
@@ -441,6 +425,8 @@ const ProductDetail: React.FC = () => {
                 {/* Frequently Bought Together */}
                 {/* Authenticity Guarantee */}
                 <AuthenticityBadge />
+                <div className="mt-4"><PincodeChecker /></div>
+                <DeliveryPolicySummary />
 
                 <div className="mt-8">
                   <FrequentlyBoughtTogether currentProduct={product} />

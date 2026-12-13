@@ -45,6 +45,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, compact = false }) =
     });
   };
 
+  const newArrival = ['Export Business Booster Vastu Painting', 'Sacred Swastik Vastu Painting', 'Shree Yantra & Blooming Lotus Vastu Painting'].includes(product.name);
   const discount = product.originalPrice 
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
@@ -66,11 +67,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, compact = false }) =
       <article aria-label={product.name} className="rounded-xl border border-border bg-card overflow-hidden flex flex-col">
         <Link to={`/product/${product.id}`} className="block relative aspect-[3/2] sm:aspect-[5/4] bg-muted overflow-hidden" aria-label={`View ${product.name}`}>
           <WatermarkImage src={product.image} alt={product.name} className="w-full h-full object-contain" />
+          {newArrival && <span className="absolute top-2 right-2 bg-primary text-primary-foreground px-2 py-1 rounded-md text-[9px] sm:text-[10px] font-semibold">New</span>}
           {product.bestSeller && <span className="absolute top-2 left-2 bg-card/95 text-primary px-2 py-1 rounded-md text-[9px] sm:text-[10px] font-semibold">Best Seller</span>}
         </Link>
         <div className="p-2.5 sm:p-3 flex flex-col flex-1">
           <Link to={`/product/${product.id}`} className="font-display font-semibold text-xs sm:text-base leading-snug line-clamp-2 min-h-[2.6em] hover:text-primary">{product.name}</Link>
           <p className="text-primary font-bold text-sm sm:text-lg mt-1 mb-2">{needsOptions ? 'From ' : ''}₹{product.price.toLocaleString('en-IN')}</p>
+          {!needsOptions && discount > 0 && <p className="text-[10px] sm:text-xs text-muted-foreground mb-2"><span className="line-through">₹{product.originalPrice!.toLocaleString('en-IN')}</span><span className="text-sage ml-1.5">Save ₹{(product.originalPrice! - product.price).toLocaleString('en-IN')}</span></p>}
           <div className="mt-auto flex gap-1.5">
             <Button className="flex-1 min-h-11 h-11 px-2 text-xs sm:text-sm font-semibold" disabled={unavailable} onClick={() => purchase(true)}>Buy Now</Button>
             <Button variant="outline" size="icon" aria-label={!needsOptions && isInCart(product.id) ? 'In Cart' : 'Add to Cart'} title={!needsOptions && isInCart(product.id) ? 'In Cart' : 'Add to Cart'} className="shrink-0 w-11 h-11 border-primary/40 text-primary" disabled={unavailable || (!needsOptions && isInCart(product.id))} onClick={() => purchase(false)}><ShoppingCart className="w-4 h-4" /></Button>
@@ -111,6 +114,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, compact = false }) =
               </Badge>
             )}
           </div>
+
+          {newArrival && <Badge className="absolute bottom-3 left-3 bg-primary text-primary-foreground text-xs">New</Badge>}
 
           {/* Quick Actions */}
           <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none group-hover:pointer-events-auto">

@@ -38,16 +38,16 @@ const CONFIGS: Record<string, LandingConfig> = {
     bullets: [
       'Authenticity certificate with every bead',
       'Pre-charged with Vedic mantras before dispatch',
-      'Free worldwide shipping, COD available in India',
+      'Free shipping across India, COD available in India',
       'Guidance on wearing rituals over WhatsApp',
     ],
     faqs: [
       { q: 'How do I know which Mukhi suits me?', a: 'Use our free Rudraksha recommendation tool — it maps your birth details and intention to the right Mukhi, or message us on WhatsApp for a personal suggestion.' },
       { q: 'Are the beads original?', a: 'Yes. Every bead is sourced from verified Nepali and Indonesian suppliers and checked for natural mukhi lines before dispatch.' },
-      { q: 'Do you ship outside India?', a: 'Yes, shipping is free worldwide. Indian orders include a GST invoice.' },
+      { q: 'Do you ship outside India?', a: 'Yes, shipping is free across India. For international orders, please contact us for shipping charges. Indian orders include a GST invoice.' },
     ],
     seoTitle: 'Original Rudraksha Beads — Certified & Energized',
-    seoDescription: 'Buy original 1 to 14 Mukhi Rudraksha beads, certified and energized with Vedic mantras. Free worldwide shipping, COD available. Find your Mukhi free.',
+    seoDescription: 'Buy original 1 to 14 Mukhi Rudraksha beads, certified and energized with Vedic mantras. Free shipping across India, COD available. Find your Mukhi free.',
   },
   bracelets: {
     category: 'crystals',
@@ -61,7 +61,7 @@ const CONFIGS: Record<string, LandingConfig> = {
     bullets: [
       '100% natural stones, never dyed glass',
       'Cleansed and energized before dispatch',
-      'Free worldwide shipping, COD available in India',
+      'Free shipping across India, COD available in India',
       'Wear-and-care guidance included',
     ],
     faqs: [
@@ -70,7 +70,7 @@ const CONFIGS: Record<string, LandingConfig> = {
       { q: 'What size do the bracelets come in?', a: 'Standard stretch fit that suits most wrists. Message us on WhatsApp for custom sizing.' },
     ],
     seoTitle: 'Natural Crystal Bracelets — Energized & Genuine Stones',
-    seoDescription: 'Shop natural crystal bracelets — Amethyst, Pyrite, Tiger Eye, Rose Quartz, 7 Chakra. Genuine stones, energized before dispatch, free worldwide shipping.',
+    seoDescription: 'Shop natural crystal bracelets — Amethyst, Pyrite, Tiger Eye, Rose Quartz, 7 Chakra. Genuine stones, energized before dispatch, free shipping across India.',
   },
 };
 
@@ -196,7 +196,7 @@ const Landing: React.FC = () => {
             </div>
             <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">Start your journey today</h2>
             <p className="opacity-80 mb-7 flex items-center justify-center gap-2 text-sm">
-              <Truck className="w-4 h-4" /> Free worldwide shipping • COD available in India
+              <Truck className="w-4 h-4" /> Free shipping across India • COD available in India
             </p>
             <Button asChild size="lg" className="btn-gold rounded-full px-8 py-6 text-base">
               <Link to={config.ctaHref}>{config.ctaLabel}</Link>

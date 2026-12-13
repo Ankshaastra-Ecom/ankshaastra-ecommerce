@@ -10,7 +10,7 @@ import PageHero from '@/components/layout/PageHero';
 const ShippingPolicy: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col">
-      <SEO title="Shipping Policy" description="Free shipping on all orders at Ankshaastra. 4-day dispatch, 7-15 days domestic delivery, 20-30 days international. Read our shipping details." canonical="/shipping-policy" />
+      <SEO title="Shipping Policy" description="Free shipping across India at Ankshaastra. 4-day dispatch, 7-15 days domestic delivery, 20-30 days international. Read our shipping details." canonical="/shipping-policy" />
       <Header />
       <main className="flex-1">
         <PageHero title="Shipping Policy" updated="February 2026" icon={Truck} />
@@ -62,7 +62,7 @@ const ShippingPolicy: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground">Delivery Duration</h4>
-                    <p>Standard delivery time is typically <strong>7-15 days</strong> from the date of dispatch. International orders may take longer due to customs procedures.</p>
+                    <p>Standard delivery time is typically <strong>7-15 days</strong> from the date of dispatch. International delivery is estimated at 20–30 days after dispatch and may be affected by customs procedures.</p>
                   </div>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-4">
@@ -110,7 +110,7 @@ const ShippingPolicy: React.FC = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
-                <p><strong className="text-foreground">Transparent Pricing:</strong> Shipping charges are calculated based on the destination and weight of your order. Free shipping may be available on orders above a certain value, and we'll communicate any such promotions on our website.</p>
+                <p><strong className="text-foreground">Transparent Pricing:</strong> Shipping is free across India on every order, with no minimum spend. For international orders, contact us for shipping charges before ordering.</p>
                 <p>You can also contact us at <a href="mailto:social@ankshaastra.com" className="text-primary hover:underline">social@ankshaastra.com</a> to enquire about any offers and we shall be happy to assist you.</p>
               </AccordionContent>
             </AccordionItem>

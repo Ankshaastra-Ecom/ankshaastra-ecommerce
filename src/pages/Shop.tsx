@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { Filter, ChevronDown, Grid3X3, LayoutList, SlidersHorizontal, X } from 'lucide-react';
 import allProductsBanner from '@/assets/banners/all-products-banner.jpg';
 import rudrakshaBanner from '@/assets/banners/rudraksha-banner.jpg';
@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/sheet';
 import { products, categories } from '@/data/products';
 import SEO from '@/components/SEO';
+import { matchesDiscovery, intentions } from '@/lib/shop-discovery';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import PullToRefreshIndicator from '@/components/ui/PullToRefreshIndicator';
 
@@ -48,7 +49,12 @@ const categoryBanners: Record<string, string> = {
 
 const Shop: React.FC = () => {
   const { category } = useParams<{ category?: string }>();
-  const [sortBy, setSortBy] = useState('featured');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sortBy = searchParams.get('sort') || 'featured';
+  const query = searchParams.get('q') || '';
+  const intention = searchParams.get('intention') || '';
+  const setParam = (key: string, value: string) => setSearchParams(previous => { const next = new URLSearchParams(previous); if (value) next.set(key, value); else next.delete(key); return next; }, { preventScrollReset: true });
+  const setSortBy = (value: string) => setParam('sort', value);
   const [priceRange, setPriceRange] = useState([0, 60000]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>(category ? [category] : []);
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -65,7 +71,7 @@ const Shop: React.FC = () => {
   const currentCategory = categories.find(c => c.id === category);
 
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    let result = products.filter(p => matchesDiscovery(p, query, intention));
 
     // Filter by category
     if (selectedCategories.length > 0) {
@@ -104,7 +110,7 @@ const Shop: React.FC = () => {
     }
 
     return result;
-  }, [category, selectedCategories, priceRange, inStockOnly, sortBy]);
+  }, [category, selectedCategories, priceRange, inStockOnly, sortBy, query, intention]);
 
   const handleCategoryChange = (categoryId: string) => {
     setSelectedCategories(prev =>
@@ -118,6 +124,7 @@ const Shop: React.FC = () => {
     setSelectedCategories([]);
     setPriceRange([0, 60000]);
     setInStockOnly(false);
+    setSearchParams(previous => { const next = new URLSearchParams(previous); ['q', 'intention'].forEach(k => next.delete(k)); return next; });
   };
 
   const FiltersContent = () => (
@@ -181,8 +188,8 @@ const Shop: React.FC = () => {
 
   const shopTitle = currentCategory ? `Buy ${currentCategory.name} Online` : 'Shop All Spiritual Products';
   const shopDesc = currentCategory
-    ? `Browse authentic ${currentCategory.name} at Ankshaastra. ${currentCategory.description}. Free shipping on all orders.`
-    : 'Browse 50+ authentic Rudraksha, crystal bracelets, Yantras & spiritual products. Lab-certified, energized with Vedic mantras. Free shipping on all orders.';
+    ? `Browse authentic ${currentCategory.name} at Ankshaastra. ${currentCategory.description}. Free shipping across India.`
+    : 'Browse 50+ authentic Rudraksha, crystal bracelets, Yantras & spiritual products. Lab-certified, energized with Vedic mantras. Free shipping across India.';
 
   return (
     <div className="min-h-screen flex flex-col" ref={containerRef}>
@@ -274,7 +281,7 @@ const Shop: React.FC = () => {
 
                   {/* Sort */}
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger aria-label="Sort products" className="w-[180px] min-h-11">
                       <SelectValue placeholder="Sort by" />
                     </SelectTrigger>
                     <SelectContent>
@@ -289,6 +296,10 @@ const Shop: React.FC = () => {
                 </div>
               </div>
 
+              <div className="grid sm:grid-cols-2 gap-3 mb-5">
+                <Input aria-label="Search products" placeholder="Search products or benefits" value={query} onChange={e => setParam('q', e.target.value)} className="min-h-11" />
+                <select aria-label="Shop by intention" value={intention} onChange={e => setParam('intention', e.target.value)} className="min-h-11 rounded-md border border-input bg-background px-3 text-sm"><option value="">All intentions</option>{intentions.map(i => <option key={i.id} value={i.id}>{i.label}</option>)}</select>
+              </div>
               {/* Active Filters */}
               {(selectedCategories.length > 0 || inStockOnly || priceRange[0] > 0 || priceRange[1] < 60000) && (
                 <div className="flex flex-wrap items-center gap-2 mb-6">

@@ -66,7 +66,7 @@ const TermsConditions: React.FC = () => {
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
                 <p>Orders are processed within 4 business days. Standard delivery takes 7–15 days domestically and 10–20 days internationally.</p>
-                <p>Shipping charges are based on destination and order weight. Free shipping promotions may apply for qualifying orders.</p>
+                <p>Shipping is free across India without a minimum spend. Contact us for international shipping charges before ordering.</p>
                 <p>For detailed shipping information, please refer to our <Link to="/shipping-policy" className="text-primary hover:underline">Shipping Policy</Link>.</p>
               </AccordionContent>
             </AccordionItem>

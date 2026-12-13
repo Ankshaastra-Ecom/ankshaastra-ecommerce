@@ -10,6 +10,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { products } from '@/data/products';
 import WatermarkImage from '@/components/product/WatermarkImage';
+import { Button } from '@/components/ui/button';
+import { matchesDiscovery } from '@/lib/shop-discovery';
 import { Badge } from '@/components/ui/badge';
 
 interface SearchDialogProps {
@@ -39,7 +41,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
     if (query.length < 1) return [];
     const q = query.toLowerCase();
     return products
-      .filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+      .filter(p => matchesDiscovery(p, q))
       .slice(0, 8);
   }, [query]);
 
@@ -123,6 +125,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
           </div>
         )}
 
+        {query.trim() && <Button variant="outline" className="mx-4 mb-4 min-h-11" onClick={() => { saveRecentSearch(query.trim()); onOpenChange(false); navigate(`/shop?q=${encodeURIComponent(query.trim())}`); }}>View all results & filters</Button>}
         {/* Empty state with suggestions */}
         {query.length === 0 && (
           <div className="border-t border-border p-4 space-y-4">

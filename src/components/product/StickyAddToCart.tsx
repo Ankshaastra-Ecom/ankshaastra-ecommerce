@@ -42,7 +42,7 @@ const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart,
             <Button
               size="sm"
               variant="outline"
-              className="text-xs px-3"
+              className="text-xs px-4 min-h-11 bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={onBuyNow}
               disabled={!product.inStock}
             >
@@ -50,12 +50,12 @@ const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart,
             </Button>
             <Button
               size="sm"
-              className="btn-gold text-xs px-3"
+              className="w-11 h-11 border border-primary/40 bg-card text-primary"
+              aria-label={isInCart(product.id) ? 'In Cart' : 'Add to Cart'}
               onClick={onAddToCart}
               disabled={!product.inStock || isInCart(product.id)}
             >
-              <ShoppingCart className="w-3.5 h-3.5 mr-1" />
-              {isInCart(product.id) ? 'In Cart' : 'Add'}
+              <ShoppingCart className="w-4 h-4" />
             </Button>
           </div>
         </motion.div>

@@ -15,7 +15,7 @@ const benefits = [
   {
     icon: Truck,
     title: 'Free Shipping',
-    description: 'Free shipping on all orders — no minimum required',
+    description: 'Free shipping across India — no minimum required',
   },
   {
     icon: Headphones,

@@ -55,7 +55,7 @@ const Header: React.FC = () => {
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
       {/* Top bar */}
       <div className="bg-secondary text-secondary-foreground py-2 text-center text-sm hidden md:block">
-        <span className="font-spiritual">✨ Free Shipping on All Orders | Authentic & Energized Products ✨</span>
+        <span className="font-spiritual">✨ Free Shipping Across India | Authentic & Energized Products ✨</span>
       </div>
 
       <div className="container-custom">

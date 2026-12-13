@@ -13,3 +13,7 @@
 - About, Contact and policy pages open with the shared `src/components/layout/PageHero.tsx` band and `card-spiritual` accordion items, keeping customer-service pages visually consistent.
 - The header logo is a transparent PNG (`src/assets/logo.png`) so it blends with the sticky translucent header.
 - Homepage carousel slides are full-bleed photos under a deep-purple gradient overlay, avoiding empty letterbox space.
+
+- Discovery uses `src/lib/shop-discovery.ts` for shared search/intention matching and deterministic ritual pairings; never claim these are historical co-purchases.
+- Offer totals use `src/lib/shopping-offers.ts` in cart, mini cart, checkout and pairings so bracelet-only quantity tiers, non-stacking coupons and prepaid savings stay consistent.
+- PIN checking validates format only, not courier serviceability; delivery copy follows the shipping policy.

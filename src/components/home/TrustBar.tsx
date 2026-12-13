@@ -4,7 +4,7 @@ import { ShieldCheck, Truck, Star, BadgeIndianRupee } from 'lucide-react';
 const items = [
   { icon: Star, title: '4.8/5 Rated', sub: '2,400+ reviews' },
   { icon: ShieldCheck, title: '100% Authentic', sub: 'Certified & energized' },
-  { icon: Truck, title: 'Free Shipping', sub: 'Worldwide, always' },
+  { icon: Truck, title: 'Free Shipping', sub: 'Across India, no minimum' },
   { icon: BadgeIndianRupee, title: 'COD & UPI', sub: 'Pay your way' },
 ];
 

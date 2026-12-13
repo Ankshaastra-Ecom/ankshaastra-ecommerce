@@ -6,6 +6,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { getOrderSavings } from '@/lib/shopping-offers';
 import { useCart } from '@/context/CartContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
@@ -38,6 +39,7 @@ const Cart: React.FC = () => {
   const applyVoucher = async () => {
     if (!couponCode.trim()) return;
     setValidating(true);
+    if (/^WELCOME(10)?$/i.test(couponCode.trim())) { setValidating(false); toast({ title: 'First-order offer', description: 'Apply WELCOME in checkout after signing in to verify eligibility.' }); return; }
     const { data, error } = await supabase
       .from('vouchers')
       .select('*')
@@ -113,8 +115,9 @@ const Cart: React.FC = () => {
   }
 
   const shipping = 0; // Always free shipping
-  const discount = applied?.discount ?? 0;
-  const grandTotal = Math.max(0, state.total + shipping - discount);
+  const savings = getOrderSavings(state.items, applied?.discount ?? 0);
+  const discount = savings.discount;
+  const grandTotal = savings.total + shipping;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -188,15 +191,17 @@ const Cart: React.FC = () => {
                       <div className="col-span-2 flex justify-center mb-4 md:mb-0">
                         <div className="flex items-center border border-border rounded-lg">
                           <button
+                            aria-label={`Decrease ${item.product.name} quantity`}
                             onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                            className="p-2 hover:bg-muted transition-colors"
+                            className="w-11 h-11 grid place-items-center hover:bg-muted transition-colors"
                           >
                             <Minus className="w-4 h-4" />
                           </button>
                           <span className="w-10 text-center font-medium">{item.quantity}</span>
                           <button
+                            aria-label={`Increase ${item.product.name} quantity`}
                             onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                            className="p-2 hover:bg-muted transition-colors"
+                            className="w-11 h-11 grid place-items-center hover:bg-muted transition-colors"
                           >
                             <Plus className="w-4 h-4" />
                           </button>
@@ -296,12 +301,12 @@ const Cart: React.FC = () => {
                   </div>
                   {discount > 0 && (
                     <div className="flex justify-between text-sage">
-                      <span>Discount ({applied?.code})</span>
+                      <span>{savings.label}</span>
                       <span>-₹{discount.toLocaleString()}</span>
                     </div>
                   )}
                   <p className="text-xs text-sage">
-                    ✓ Free shipping on all orders!
+                    ✓ Free shipping across India • Extra 2% off with prepaid payment
                   </p>
                   <div className="divider-spiritual" />
                   <div className="flex justify-between text-lg font-bold text-foreground">

@@ -4,11 +4,13 @@ import { ShoppingCart, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
+import { getOrderSavings } from '@/lib/shopping-offers';
 import { Badge } from '@/components/ui/badge';
 
 const MiniCart: React.FC = () => {
   const { state, updateQuantity, removeItem } = useCart();
   const navigate = useNavigate();
+  const savings = getOrderSavings(state.items);
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -78,10 +80,11 @@ const MiniCart: React.FC = () => {
 
             <div className="border-t pt-4 space-y-3">
               <div className="flex justify-between items-center">
-                <span className="font-medium">Subtotal</span>
-                <span className="font-bold text-lg text-primary">₹{state.total.toLocaleString()}</span>
+                <span className="font-medium">Total</span>
+                <span className="font-bold text-lg text-primary">₹{savings.total.toLocaleString()}</span>
               </div>
-              <p className="text-xs text-muted-foreground">Shipping calculated at checkout</p>
+              {savings.discount > 0 && <p className="text-xs text-sage">{savings.label}: save ₹{savings.discount.toLocaleString()}</p>}
+              <p className="text-xs text-muted-foreground">Free shipping across India</p>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="outline" onClick={() => { setOpen(false); navigate('/cart'); }}>
                   View Cart

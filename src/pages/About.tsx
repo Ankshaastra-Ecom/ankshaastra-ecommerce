@@ -112,7 +112,7 @@ const About: React.FC = () => {
                   'Free expert consultation for product selection',
                   'Secure packaging ensuring safe delivery',
                   '7-day hassle-free return policy',
-                  'Pan-India free shipping on orders above ₹2,000',
+                  'Pan-India free shipping without a minimum spend',
                   'Dedicated customer support team',
                 ].map((item, index) => (
                   <div key={index} className="flex items-start gap-3 p-4 bg-card rounded-lg shadow-soft">

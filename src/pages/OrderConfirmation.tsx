@@ -251,8 +251,6 @@ export const trackPurchase = (order: StoredOrder) => {
   try {
     w.dataLayer = w.dataLayer || [];
     w.dataLayer.push({ event: 'purchase', ecommerce: payload });
-    if (typeof w.fbq === 'function') w.fbq('track', 'Purchase', payload);
-    if (typeof w.gtag === 'function') w.gtag('event', 'purchase', payload);
   } catch {
     /* analytics is optional */
   }

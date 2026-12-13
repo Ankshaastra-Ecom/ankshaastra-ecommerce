@@ -3117,6 +3117,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, CreditCard, Truck, MapPin, ChevronRight, ShieldCheck, Loader2, Tag, FileText } from 'lucide-react';
+import { getOrderSavings, isFirstOrderEligible } from '@/lib/shopping-offers';
+import DeliveryPolicySummary from '@/components/product/DeliveryPolicySummary';
 import CheckoutProgress from '@/components/checkout/CheckoutProgress';
 import PincodeChecker from '@/components/checkout/PincodeChecker';
 import Header from '@/components/layout/Header';
@@ -3144,7 +3146,7 @@ const Checkout: React.FC = () => {
   const [orderNumber, setOrderNumber] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [couponCode, setCouponCode] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number; flatAmount?: number } | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number; flatAmount?: number; maxDiscount?: number } | null>(null);
   const [couponError, setCouponError] = useState('');
   const [pincodeVerified, setPincodeVerified] = useState(false);
   const [shippingInfo, setShippingInfo] = useState({
@@ -3176,10 +3178,12 @@ const Checkout: React.FC = () => {
 
 
   const shipping = 0; // Always free shipping
-  const discountAmount = appliedCoupon
-    ? appliedCoupon.flatAmount ?? Math.round(state.total * appliedCoupon.discount / 100)
-    : 0;
-  const grandTotal = Math.max(0, state.total - discountAmount + shipping);
+  const couponDiscount = appliedCoupon ? Math.min(appliedCoupon.maxDiscount ?? Infinity, appliedCoupon.flatAmount ?? Math.round(state.total * appliedCoupon.discount / 100)) : 0;
+  const savings = getOrderSavings(state.items, couponDiscount, paymentMethod === 'upi' || paymentMethod === 'card');
+  const discountAmount = savings.discount;
+  const grandTotal = savings.total + shipping;
+
+  React.useEffect(() => { setAppliedCoupon(previous => previous && /^WELCOME(10)?$/i.test(previous.code) ? null : previous); }, [user?.id]);
 
   // Load voucher from cart page if applied there
   React.useEffect(() => {
@@ -3188,7 +3192,7 @@ const Checkout: React.FC = () => {
     if (saved) {
       try {
         const v = JSON.parse(saved);
-        setAppliedCoupon({ code: v.code, discount: 0, flatAmount: v.discount });
+        if (!/^WELCOME(10)?$/i.test(v.code)) setAppliedCoupon({ code: v.code, discount: 0, flatAmount: v.discount });
       } catch {}
     }
   }, []);
@@ -3208,11 +3212,19 @@ const Checkout: React.FC = () => {
       return;
     }
 
+    // First-order offers require a signed-in identity so own-order RLS can verify history.
+    const welcome = code === 'WELCOME' || code === 'WELCOME10';
+    if (welcome) {
+      if (!user) { setCouponError('Sign in to verify your first-order WELCOME offer.'); return; }
+      const { count, error: historyError } = await supabase.from('orders').select('id', { count: 'exact', head: true }).eq('user_id', user.id).neq('status', 'cancelled');
+      if (historyError) { setCouponError('Could not verify first-order eligibility. Please try again.'); return; }
+      if (!isFirstOrderEligible(!!user, count)) { setCouponError('WELCOME is available only on your first order.'); return; }
+    }
     // Validate against database vouchers
     const { data, error } = await supabase
       .from('vouchers')
       .select('*')
-      .eq('code', code)
+      .eq('code', welcome ? 'WELCOME10' : code)
       .eq('is_active', true)
       .maybeSingle();
 
@@ -3237,8 +3249,8 @@ const Checkout: React.FC = () => {
       flat = Number(data.discount_value);
     }
 
-    setAppliedCoupon({ code, discount: 0, flatAmount: flat });
-    localStorage.setItem('applied_voucher', JSON.stringify({ code, discount: flat, description: data.description }));
+    setAppliedCoupon(data.discount_type === 'percentage' ? { code, discount: Number(data.discount_value), maxDiscount: data.max_discount ? Number(data.max_discount) : undefined } : { code, discount: 0, flatAmount: flat });
+    if (!welcome) localStorage.setItem('applied_voucher', JSON.stringify({ code, discount: flat, description: data.description }));
     toast({ title: '🎉 Coupon Applied!', description: `You save ₹${flat.toLocaleString()}` });
   };
 
@@ -3271,6 +3283,7 @@ const Checkout: React.FC = () => {
   const handleShippingSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (validateShipping()) {
+      if (!pincodeVerified) { setErrors(previous => ({ ...previous, pincode: 'Check your Indian PIN code format before continuing.' })); return; }
       setCurrentStep('payment');
     }
   };
@@ -3288,7 +3301,7 @@ const Checkout: React.FC = () => {
       `*Shipping Address:*\n${shippingInfo.address}\n${shippingInfo.city}, ${shippingInfo.state} - ${shippingInfo.pincode}\n\n` +
       `*Items:*\n${itemsList}\n\n` +
       `*Subtotal:* ₹${state.total.toLocaleString()}\n` +
-      (appliedCoupon ? `*Discount (${appliedCoupon.code}):* -₹${discountAmount.toLocaleString()}\n` : '') +
+      (discountAmount > 0 ? `*Discount (${savings.label} + prepaid savings):* -₹${discountAmount.toLocaleString()}\n` : '') +
       `*Shipping:* ${shipping === 0 ? 'FREE' : `₹${shipping}`}\n` +
       `*Total:* ₹${grandTotal.toLocaleString()}\n\n` +
       `*Payment:* ${paymentMethod === 'cod' ? 'Cash on Delivery' : paymentMethod === 'upi' ? 'UPI' : 'Card'}`;
@@ -3364,7 +3377,7 @@ const Checkout: React.FC = () => {
           shipping,
           discount: discountAmount,
           total: grandTotal,
-          notes: appliedCoupon ? `Coupon: ${appliedCoupon.code} (${appliedCoupon.discount}% off, -₹${discountAmount})` : null,
+          notes: discountAmount > 0 ? `${savings.label}; prepaid saving ₹${savings.prepaidDiscount}; total saving ₹${discountAmount}` : null,
           status: 'pending',
           payment_status: 'pending',
         });
@@ -3667,7 +3680,7 @@ const Checkout: React.FC = () => {
                         <Input
                           id="pincode"
                           value={shippingInfo.pincode}
-                          onChange={(e) => setShippingInfo({ ...shippingInfo, pincode: e.target.value })}
+                          onChange={(e) => { setPincodeVerified(false); setShippingInfo({ ...shippingInfo, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) }); }}
                           className={errors.pincode ? 'border-destructive' : ''}
                         />
                         {errors.pincode && <p className="text-sm text-destructive mt-1">{errors.pincode}</p>}
@@ -3695,7 +3708,7 @@ const Checkout: React.FC = () => {
                     </Button>
                     {!pincodeVerified && shippingInfo.pincode.length === 6 && (
                       <p className="text-xs text-muted-foreground text-center mt-2">
-                        Please verify delivery availability for your pincode
+                        Please check your Indian PIN code format
                       </p>
                     )}
                   </form>
@@ -3710,6 +3723,7 @@ const Checkout: React.FC = () => {
                     Payment Method
                   </h2>
                   <form onSubmit={handlePaymentSubmit}>
+                    <p className="mb-4 rounded-lg bg-primary/5 border border-primary/20 p-3 text-sm text-primary">Pay with UPI or card for an extra 2% off after your eligible offer.</p>
                     <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod} className="space-y-4">
                       <div className={`flex items-center space-x-4 p-4 border rounded-lg cursor-pointer transition-colors ${
                         paymentMethod === 'cod' ? 'border-primary bg-primary/5' : 'border-border'
@@ -3747,6 +3761,7 @@ const Checkout: React.FC = () => {
                       </span>
                     </div>
 
+                    <DeliveryPolicySummary />
                     <div className="flex gap-4 mt-6">
                       <Button 
                         type="button" 
@@ -3877,6 +3892,7 @@ const Checkout: React.FC = () => {
                         <Input
                           value={couponCode}
                           onChange={(e) => { setCouponCode(e.target.value); setCouponError(''); }}
+                          aria-label="Coupon Code"
                           placeholder="Enter code"
                           className="flex-1 text-sm"
                         />
@@ -3894,12 +3910,8 @@ const Checkout: React.FC = () => {
                       <span>Subtotal</span>
                       <span>₹{state.total.toLocaleString()}</span>
                     </div>
-                    {appliedCoupon && (
-                      <div className="flex justify-between text-sage">
-                        <span>Discount ({appliedCoupon.code})</span>
-                        <span>-₹{discountAmount.toLocaleString()}</span>
-                      </div>
-                    )}
+                    {savings.baseDiscount > 0 && <div className="flex justify-between text-sage"><span>{savings.label}</span><span>-₹{savings.baseDiscount.toLocaleString()}</span></div>}
+                    {savings.prepaidDiscount > 0 && <div className="flex justify-between text-sage"><span>Extra prepaid saving (2%)</span><span>-₹{savings.prepaidDiscount.toLocaleString()}</span></div>}
                     <div className="flex justify-between text-muted-foreground">
                       <span>Shipping</span>
                       <span className="text-sage font-medium">FREE</span>
