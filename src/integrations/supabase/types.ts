@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.4"
   }
   public: {
     Tables: {
@@ -23,6 +23,7 @@ export type Database = {
           order_id: string | null
           used_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_used: number
           created_at?: string
@@ -64,6 +65,7 @@ export type Database = {
           sender_name: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           balance: number
@@ -104,6 +106,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -142,6 +145,7 @@ export type Database = {
           quantity: number
           total: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           order_id: string
@@ -201,6 +205,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -260,6 +265,7 @@ export type Database = {
           question: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           answer?: string | null
           answered_at?: string | null
@@ -299,6 +305,7 @@ export type Database = {
           stock_quantity: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -340,6 +347,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -363,6 +371,7 @@ export type Database = {
           total_referrals: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -392,6 +401,7 @@ export type Database = {
           referrer_id: string
           reward_claimed: boolean
         }
+        ComputedFields: never
         Insert: {
           converted_at?: string | null
           created_at?: string
@@ -423,6 +433,7 @@ export type Database = {
           message: string | null
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           alert_type?: string
           created_at?: string
@@ -455,6 +466,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -476,6 +488,7 @@ export type Database = {
           user_id: string
           voucher_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           discount_applied: number
@@ -519,6 +532,7 @@ export type Database = {
           valid_from: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -560,6 +574,7 @@ export type Database = {
           product_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
