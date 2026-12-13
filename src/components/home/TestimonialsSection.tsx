@@ -34,7 +34,7 @@ const testimonials = [
 
 const TestimonialsSection: React.FC = () => {
   return (
-    <section className="py-20 bg-secondary/30 overflow-hidden">
+    <section className="py-8 md:py-12 bg-secondary/30 overflow-hidden">
       <div className="container-custom">
         {/* Section Header */}
         <div className="text-center mb-12">

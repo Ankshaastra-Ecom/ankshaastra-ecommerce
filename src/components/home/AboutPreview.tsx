@@ -14,7 +14,7 @@ const AboutPreview: React.FC = () => {
   ];
 
   return (
-    <section className="py-20 bg-background overflow-hidden">
+    <section className="py-8 md:py-12 bg-background overflow-hidden">
       <div className="container-custom">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Image Side */}

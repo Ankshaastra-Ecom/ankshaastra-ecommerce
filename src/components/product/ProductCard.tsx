@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Star, ShoppingCart, Heart, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,9 +12,11 @@ import { toast } from '@/hooks/use-toast';
 
 interface ProductCardProps {
   product: Product;
+  compact?: boolean;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, compact = false }) => {
+  const navigate = useNavigate();
   const { addItem, isInCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { user } = useAuth();
@@ -46,6 +48,39 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const discount = product.originalPrice 
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
+
+  if (compact) {
+    const needsOptions = !!product.sizeOptions?.length;
+    const unavailable = !product.inStock || !!product.comingSoon;
+    const purchase = (buyNow: boolean) => {
+      if (unavailable) return;
+      if (needsOptions) {
+        navigate(`/product/${product.id}`);
+        return;
+      }
+      if (!isInCart(product.id)) addItem(product);
+      if (buyNow) navigate('/checkout');
+      else toast({ title: 'Added to Cart', description: `${product.name} has been added to your cart.` });
+    };
+    return (
+      <article aria-label={product.name} className="rounded-xl border border-border bg-card overflow-hidden flex flex-col">
+        <Link to={`/product/${product.id}`} className="block relative aspect-[3/2] sm:aspect-[5/4] bg-muted overflow-hidden" aria-label={`View ${product.name}`}>
+          <WatermarkImage src={product.image} alt={product.name} className="w-full h-full object-contain" />
+          {product.bestSeller && <span className="absolute top-2 left-2 bg-card/95 text-primary px-2 py-1 rounded-md text-[9px] sm:text-[10px] font-semibold">Best Seller</span>}
+        </Link>
+        <div className="p-2.5 sm:p-3 flex flex-col flex-1">
+          <Link to={`/product/${product.id}`} className="font-display font-semibold text-xs sm:text-base leading-snug line-clamp-2 min-h-[2.6em] hover:text-primary">{product.name}</Link>
+          <p className="text-primary font-bold text-sm sm:text-lg mt-1 mb-2">{needsOptions ? 'From ' : ''}₹{product.price.toLocaleString('en-IN')}</p>
+          <div className="mt-auto grid gap-1.5">
+            <Button className="min-h-11 h-11 px-2 text-xs sm:text-sm" disabled={unavailable} onClick={() => purchase(true)}>Buy Now</Button>
+            <Button variant="outline" className="min-h-11 h-11 px-1 text-[11px] sm:text-sm" disabled={unavailable || (!needsOptions && isInCart(product.id))} onClick={() => purchase(false)}>{!needsOptions && isInCart(product.id) ? 'In Cart' : 'Add to Cart'}</Button>
+          </div>
+          {needsOptions && <p className="text-[10px] text-muted-foreground text-center mt-1.5">Select size & frame first</p>}
+          {unavailable && <p className="text-xs text-muted-foreground mt-1">{product.comingSoon ? 'Coming Soon' : 'Out of Stock'}</p>}
+        </div>
+      </article>
+    );
+  }
 
   return (
     <Link to={`/product/${product.id}`} className="group">
