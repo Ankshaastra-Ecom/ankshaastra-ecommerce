@@ -42,6 +42,19 @@ import vyaparSamridhiSceneryAsset from '@/assets/paintings/vyapar-samridhi-scene
 import vyaparSamridhiSizeGuideAsset from '@/assets/paintings/vyapar-samridhi-size-guide.webp.asset.json';
 import vijayGatiWhiteSizeGuideAsset from '@/assets/paintings/vijay-gati-white-size-guide.webp.asset.json';
 import gicleePrintQualityAsset from '@/assets/paintings/giclee-print-quality.webp.asset.json';
+import exportBooster1 from '@/assets/paintings/export-business-booster-1.asset.json';
+import exportBooster2 from '@/assets/paintings/export-business-booster-2.asset.json';
+import exportBooster3 from '@/assets/paintings/export-business-booster-3.asset.json';
+import exportBooster4 from '@/assets/paintings/export-business-booster-4.asset.json';
+import exportBooster5 from '@/assets/paintings/export-business-booster-5.asset.json';
+import exportBooster6 from '@/assets/paintings/export-business-booster-6.asset.json';
+import shreeLotus2 from '@/assets/paintings/shree-yantra-lotus-2.asset.json';
+import shreeLotus6 from '@/assets/paintings/shree-yantra-lotus-6.asset.json';
+import swastik1 from '@/assets/paintings/sacred-swastik-1.asset.json';
+import swastik2 from '@/assets/paintings/sacred-swastik-2.asset.json';
+import swastik3 from '@/assets/paintings/sacred-swastik-3.asset.json';
+import swastik4 from '@/assets/paintings/sacred-swastik-4.asset.json';
+import swastik5 from '@/assets/paintings/sacred-swastik-5.asset.json';
 
 // Bracelet images
 import amazonite1 from '@/assets/bracelets/amazonite-1.webp';
@@ -366,7 +379,7 @@ export interface Product {
   comingSoon?: boolean;
 }
 
-export type PaintingFrameId = 'rolled' | 'gallery-wrap' | 'floating-black';
+export type PaintingFrameId = 'rolled' | 'gallery-wrap' | 'floating-black' | 'floating-golden';
 
 export interface PaintingSize {
   label: string;
@@ -381,23 +394,59 @@ export interface PaintingFrame {
   description: string;
 }
 
-const makeSize = (label: string, rolled: number, gallery: number, floating: number): PaintingSize => ({
+const makeSize = (label: string, rolled: number, gallery: number, floating: number, golden: number): PaintingSize => ({
   label,
   price: rolled,
-  prices: { rolled, 'gallery-wrap': gallery, 'floating-black': floating },
+  prices: { rolled, 'gallery-wrap': gallery, 'floating-black': floating, 'floating-golden': golden },
 });
 
 export const PAINTING_SIZES: PaintingSize[] = [
-  makeSize('12 x 8 inch', 917, 1727, 3437),
-  makeSize('12 x 17 inch', 1457, 2537, 4697),
-  makeSize('17 x 23 inch', 2537, 3887, 6587),
-  makeSize('23 x 33 inch', 4067, 5597, 8117),
-  makeSize('33 x 47 inch', 7577, 9917, 15677),
-  makeSize('40 x 57 inch', 9467, 14147, 19817),
+  makeSize('12 x 8 inch', 2897, 3437, 4697, 4697),
+  makeSize('12 x 17 inch', 3257, 3977, 5687, 5687),
+  makeSize('17 x 23 inch', 4067, 5057, 7577, 7847),
+  makeSize('23 x 33 inch', 5327, 6407, 9377, 9647),
+  makeSize('33 x 47 inch', 7757, 10187, 18017, 18287),
+  makeSize('40 x 57 inch', 9197, 14237, 22787, 23057),
+];
+
+const GROWTH_PAINTING_SIZES: PaintingSize[] = [
+  makeSize('12 x 8 inch', 2807, 3347, 4427, 4427),
+  makeSize('12 x 17 inch', 3167, 3797, 5327, 5327),
+  makeSize('17 x 23 inch', 3887, 4787, 7127, 7397),
+  makeSize('23 x 33 inch', 5057, 6047, 8747, 9017),
+  makeSize('33 x 47 inch', 7307, 9557, 16937, 17207),
+  makeSize('40 x 57 inch', 8657, 13337, 21437, 21707),
+];
+
+const VIDYA_PAINTING_SIZES: PaintingSize[] = [
+  makeSize('12 x 8 inch', 2627, 3167, 4157, 4157),
+  makeSize('12 x 17 inch', 2987, 3617, 4967, 4967),
+  makeSize('17 x 23 inch', 3707, 4517, 6587, 6857),
+  makeSize('23 x 33 inch', 4697, 5597, 8117, 8387),
+  makeSize('33 x 47 inch', 6767, 8837, 15677, 15947),
+  makeSize('40 x 57 inch', 8027, 12347, 19817, 20087),
+];
+
+const EXPORT_PAINTING_SIZES: PaintingSize[] = [
+  makeSize('12 x 8 inch', 2987, 3617, 5057, 5057),
+  makeSize('12 x 17 inch', 3437, 4247, 6137, 6137),
+  makeSize('17 x 23 inch', 4337, 5507, 8207, 8477),
+  makeSize('23 x 33 inch', 5687, 7037, 10187, 10457),
+  makeSize('33 x 47 inch', 8387, 11087, 19637, 19907),
+  makeSize('40 x 57 inch', 10007, 15407, 24767, 25037),
+];
+
+const SWASTIK_PAINTING_SIZES: PaintingSize[] = [
+  makeSize('12 x 8 inch', 2717, 3257, 4247, 4247),
+  makeSize('12 x 17 inch', 3077, 3707, 5147, 5147),
+  makeSize('17 x 23 inch', 3797, 4607, 6767, 7037),
+  makeSize('23 x 33 inch', 4787, 5777, 8387, 8657),
+  makeSize('33 x 47 inch', 6947, 9107, 16127, 16397),
+  makeSize('40 x 57 inch', 8297, 12707, 20447, 20717),
 ];
 
 // Landscape artworks use the same prices with reversed dimensions
-export const PAINTING_SIZES_LANDSCAPE: PaintingSize[] = PAINTING_SIZES.map(s => ({
+export const PAINTING_SIZES_LANDSCAPE: PaintingSize[] = GROWTH_PAINTING_SIZES.map(s => ({
   ...s,
   label: s.label.replace(/^(\d+) x (\d+)/, '$2 x $1'),
 }));
@@ -406,7 +455,8 @@ export const PAINTING_SIZES_LANDSCAPE: PaintingSize[] = PAINTING_SIZES.map(s => 
 export const PAINTING_FRAMES: PaintingFrame[] = [
   { id: 'rolled', name: 'Rolled Canvas', description: 'Unframed canvas roll — frame it your way' },
   { id: 'gallery-wrap', name: 'Gallery Wrap (Pinecone Wood)', description: 'Canvas stretched on pinecone wood frame' },
-  { id: 'floating-black', name: 'Floating Black Frame', description: 'Premium gallery-style floating frame' },
+  { id: 'floating-black', name: 'Black/Brown/White Floating Frame', description: 'Premium gallery-style floating frame in black, brown or white' },
+  { id: 'floating-golden', name: 'Golden Floating Frame', description: 'Premium gallery-style floating frame with a golden finish' },
 ];
 
 const yantraImageMap: Record<string, string> = {
@@ -965,7 +1015,14 @@ const generateProducts = (): Product[] => {
   });
 
   // Vastu Paintings
-  const paintingItems = [
+  const paintingItems: Array<{
+    name: string;
+    images: string[];
+    description: string;
+    benefits: string[];
+    specifications: Record<string, string>;
+    landscape?: boolean;
+  }> = [
     {
       name: 'Dhan Varsha Vastu Painting',
       images: [dhanVarsha1, dhanVarsha2, dhanVarshaSceneryAsset.url, dhanVarshaSizeGuideAsset.url],
@@ -977,7 +1034,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Encourages financial stability, opportunities and sustained abundance',
         'Best Direction': 'North',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap or Floating Black Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -993,7 +1050,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Invites prosperity, harmony and auspicious energy',
         'Best Direction': 'North, North-East',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap or Floating Black Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -1009,7 +1066,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Symbolises abundance that continuously grows and nourishes',
         'Best Direction': 'North, West, North-West',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap or Floating Black Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -1025,7 +1082,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Supports clarity, concentration, wisdom and intellectual growth',
         'Best Direction': 'East, North-East, North, West',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap or Floating Black Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -1042,7 +1099,7 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Encourages action, momentum and continuous progress',
         'Best Direction': 'East, South, South-East',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap or Floating Black Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
@@ -1059,15 +1116,62 @@ const generateProducts = (): Product[] => {
         'Vastu Significance': 'Encourages action, momentum and continuous progress',
         'Best Direction': 'North, North-East',
         'Material': 'Premium Canvas Print',
-        'Framing': 'Rolled Canvas, Gallery Wrap or Floating Black Frame',
+        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
         'Finish': 'Matte, fade-resistant inks',
         'Status': 'Pre-Charged with Vedic Mantras'
       }
     },
   ];
 
+  paintingItems.push(
+    {
+      name: 'Export Business Booster Vastu Painting',
+      images: [exportBooster1.url, exportBooster2.url, exportBooster3.url, exportBooster4.url, exportBooster5.url, exportBooster6.url],
+      description: 'Lord Kuber sits beneath an abundance tree adorned with international currencies, while magnetic symbols represent the attraction of business opportunities. This Vastu-inspired canvas brings together themes of global trade, prosperity and continuous growth. A meaningful visual focus for entrepreneurs, export businesses and workspaces dedicated to international connections.',
+      benefits: ['Export business spaces', 'Entrepreneurial workspaces', 'International trade offices', 'Business reception areas'],
+      specifications: {
+        'Theme': 'Global Trade & Abundance',
+        'Symbolism': 'Lord Kuber, international currencies, abundance tree and magnets',
+        'Material': '380 GSM Canvas',
+        'Print': '12-Colour Giclée Print',
+        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+      },
+    },
+    {
+      name: 'Shree Yantra & Blooming Lotus Vastu Painting',
+      images: [shreeLotus2.url, shreeLotus6.url],
+      description: 'Sacred Shree Yantra geometry meets blooming golden lotuses against a rich red background, bringing together traditional symbols of abundance, purity and prosperity. This Vastu-inspired canvas creates a welcoming visual focus for homes and business spaces. Its detailed artwork offers a meaningful expression of spiritual beauty and positive intention.',
+      benefits: ['Home living spaces', 'Business reception areas', 'Meditation spaces', 'Prosperity-focused interiors'],
+      specifications: {
+        'Theme': 'Prosperity & Sacred Geometry',
+        'Symbolism': 'Shree Yantra and blooming lotuses',
+        'Material': '380 GSM Canvas',
+        'Print': '12-Colour Giclée Print',
+        'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+      },
+    },
+  );
+
+  paintingItems.push({
+    name: 'Sacred Swastik Vastu Painting',
+    images: [swastik1.url, swastik2.url, swastik3.url, swastik4.url, swastik5.url],
+    description: 'A traditional sacred Swastik rises above a blooming lotus, surrounded by golden radiance and ornamental detail. The artwork brings together Hindu symbols of auspicious beginnings, purity, growth and prosperity. This Vastu-inspired canvas offers a warm, welcoming visual focus for entrances, family homes and spaces dedicated to spiritual reflection.',
+    benefits: ['Home entrances', 'Family living spaces', 'Spiritual reflection spaces', 'Welcoming reception areas'],
+    specifications: {
+      'Theme': 'Auspicious Entry',
+      'Symbolism': 'Traditional sacred Swastik, lotus and golden radiance',
+      'Material': 'Canvas Print',
+      'Framing': 'Rolled Canvas, Gallery Wrap, Black/Brown/White Floating Frame or Golden Floating Frame',
+    },
+  });
+
   (paintingItems as Array<typeof paintingItems[number] & { landscape?: boolean }>).forEach((item, i) => {
-    const sizes = item.landscape ? PAINTING_SIZES_LANDSCAPE : PAINTING_SIZES;
+    const sizes = item.landscape ? PAINTING_SIZES_LANDSCAPE
+      : item.name === 'Manokamna Siddhi Vastu Painting' ? GROWTH_PAINTING_SIZES
+      : item.name === 'Vidya Siddhi Vastu Painting' ? VIDYA_PAINTING_SIZES
+      : item.name === 'Export Business Booster Vastu Painting' ? EXPORT_PAINTING_SIZES
+      : item.name === 'Sacred Swastik Vastu Painting' ? SWASTIK_PAINTING_SIZES
+      : PAINTING_SIZES;
     // Product photos first, its own scenery and sizing guide next, then the shared print-quality image.
     const images = [...item.images, gicleePrintQualityAsset.url];
     products.push({

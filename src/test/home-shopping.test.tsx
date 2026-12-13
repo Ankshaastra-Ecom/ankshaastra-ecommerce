@@ -33,7 +33,7 @@ describe('homepage product actions', () => {
     expect(addItem).not.toHaveBeenCalled(); expect(screen.getByText('Checkout screen')).toBeInTheDocument();
   });
   it.each(['Buy Now', 'Add to Cart'])('%s requires painting options before adding an item', name => {
-    showCard({ ...product, sizeOptions: [{ label: '12×8', price: 1000, prices: { rolled: 1000, 'gallery-wrap': 2000, 'floating-black': 3000 } }] });
+    showCard({ ...product, sizeOptions: [{ label: '12×8', price: 1000, prices: { rolled: 1000, 'gallery-wrap': 2000, 'floating-black': 3000, 'floating-golden': 3300 } }] });
     fireEvent.click(screen.getByRole('button', { name }));
     expect(addItem).not.toHaveBeenCalled(); expect(screen.getByText('Choose options screen')).toBeInTheDocument();
   });
