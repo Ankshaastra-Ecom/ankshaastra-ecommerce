@@ -184,6 +184,7 @@ export type Database = {
       orders: {
         Row: {
           created_at: string
+          discount: number
           id: string
           notes: string | null
           order_number: string
@@ -208,6 +209,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          discount?: number
           id?: string
           notes?: string | null
           order_number: string
@@ -231,6 +233,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          discount?: number
           id?: string
           notes?: string | null
           order_number?: string

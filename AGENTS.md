@@ -17,3 +17,4 @@
 - Discovery uses `src/lib/shop-discovery.ts` for shared search/intention matching and deterministic ritual pairings; never claim these are historical co-purchases.
 - Offer totals use `src/lib/shopping-offers.ts` in cart, mini cart, checkout and pairings so bracelet-only quantity tiers, non-stacking coupons and prepaid savings stay consistent.
 - PIN checking validates format only, not courier serviceability; delivery copy follows the shipping policy.
+- Orders persist the combined offer saving in the numeric `discount` column, defaulting to zero, so checkout and invoices share the same recorded amount.
