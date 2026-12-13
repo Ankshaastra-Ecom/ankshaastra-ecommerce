@@ -292,49 +292,40 @@ const ProductDetail: React.FC = () => {
 
                 {/* Size & Frame Selection (Vastu Paintings) */}
                 {sizeOptions && frameOptions && (
-                  <div className="space-y-5 mb-6">
+                  <div className="space-y-3 mb-5">
                     <div>
-                      <p className="font-medium mb-2">Select Size <span className="text-muted-foreground text-sm font-normal">(inches)</span></p>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      <label htmlFor="painting-size" className="block text-sm font-medium mb-1.5">Select Size <span className="text-muted-foreground font-normal">(inches)</span></label>
+                      <select
+                        id="painting-size"
+                        value={sizeIndex}
+                        onChange={(event) => setSizeIndex(Number(event.target.value))}
+                        className="w-full min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      >
                         {sizeOptions.map((size, i) => (
-                          <button
-                            key={size.label}
-                            type="button"
-                            onClick={() => setSizeIndex(i)}
-                            className={`rounded-lg border px-3 py-2 text-left transition-colors min-h-[44px] ${
-                              i === sizeIndex
-                                ? 'border-primary bg-primary/10 text-foreground'
-                                : 'border-border hover:border-primary/50'
-                            }`}
-                          >
-                            <span className="block text-sm font-medium">{size.label.replace(' inch', '')}</span>
-                            <span className="block text-xs text-muted-foreground">₹{size.prices[frameId].toLocaleString()}</span>
-                          </button>
+                          <option key={size.label} value={i}>
+                            {size.label.replace(' inch', '')} — ₹{size.prices[frameId].toLocaleString('en-IN')}
+                          </option>
                         ))}
-                      </div>
+                      </select>
                     </div>
                     <div>
-                      <p className="font-medium mb-2">Select Framing</p>
-                      <div className="grid sm:grid-cols-3 gap-2">
+                      <label htmlFor="painting-framing" className="block text-sm font-medium mb-1.5">Select Framing</label>
+                      <select
+                        id="painting-framing"
+                        value={frameId}
+                        onChange={(event) => setFrameId(event.target.value as PaintingFrameId)}
+                        aria-describedby="painting-framing-description"
+                        className="w-full min-h-11 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                      >
                         {frameOptions.map((frame) => (
-                          <button
-                            key={frame.id}
-                            type="button"
-                            onClick={() => setFrameId(frame.id)}
-                            className={`rounded-lg border px-3 py-3 text-left transition-colors min-h-[44px] ${
-                              frame.id === frameId
-                                ? 'border-primary bg-primary/10'
-                                : 'border-border hover:border-primary/50'
-                            }`}
-                          >
-                            <span className="block text-sm font-medium">{frame.name}</span>
-                            <span className="block text-xs text-muted-foreground">
-                              ₹{(selectedSize?.prices[frame.id] ?? 0).toLocaleString()}
-                            </span>
-                            <span className="block text-[11px] text-muted-foreground mt-0.5">{frame.description}</span>
-                          </button>
+                          <option key={frame.id} value={frame.id}>
+                            {frame.name} — ₹{(selectedSize?.prices[frame.id] ?? 0).toLocaleString('en-IN')}
+                          </option>
                         ))}
-                      </div>
+                      </select>
+                      <p id="painting-framing-description" className="text-xs text-muted-foreground mt-1.5">
+                        {frameOptions.find(frame => frame.id === frameId)?.description}
+                      </p>
                     </div>
                   </div>
                 )}

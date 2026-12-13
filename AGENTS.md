@@ -6,3 +6,5 @@
 - The mobile capsule dock starts hidden and becomes available after pointer interaction or upward scrolling; hidden controls must not be focusable.
 - Homepage carousel uses existing catalog photos and Embla, with manual controls and reduced-motion-aware rotation, avoiding generated hero artwork.
 - Frontend interaction tests use Vitest/jsdom and mocked app contexts, never live customer accounts.
+
+- Painting size and framing controls are native labeled selects for compact mobile selection; retain the existing variant pricing and cart identity.
