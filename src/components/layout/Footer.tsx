@@ -1,4 +1,5 @@
 import React from 'react';
+import { POLICY_PAGES } from '@/lib/shopify-policies';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Facebook, Instagram, Youtube } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -77,10 +78,12 @@ const Footer: React.FC = () => {
             <ul className="space-y-2">
               <li><Link to="/about" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">About Us</Link></li>
               <li><Link to="/contact" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Contact Us</Link></li>
-              <li><Link to="/shipping-policy" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Shipping Policy</Link></li>
-              <li><Link to="/refund-policy" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Refund Policy</Link></li>
-              <li><Link to="/privacy-policy" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Privacy Policy</Link></li>
-              <li><Link to="/terms" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Terms & Conditions</Link></li>
+            </ul>
+            <h4 className="font-display font-bold text-lg mt-6 mb-4">Help & Policies</h4>
+            <ul className="space-y-2">
+              {POLICY_PAGES.map((p) => (
+                <li key={p.slug}><Link to={`/policies/${p.slug}`} className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">{p.label}</Link></li>
+              ))}
             </ul>
           </div>
 

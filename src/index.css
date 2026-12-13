@@ -296,3 +296,13 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+@layer components {
+  .policy-body { @apply text-sm md:text-base leading-relaxed text-foreground/90 space-y-4; }
+  .policy-body h1, .policy-body h2, .policy-body h3 { @apply font-display font-bold text-foreground mt-6; }
+  .policy-body h2 { @apply text-xl; }
+  .policy-body h3 { @apply text-lg; }
+  .policy-body ul { @apply list-disc pl-6 space-y-1; }
+  .policy-body ol { @apply list-decimal pl-6 space-y-1; }
+  .policy-body a { @apply text-primary underline; }
+}
