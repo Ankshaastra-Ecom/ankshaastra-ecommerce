@@ -26,8 +26,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getProductById, products, type PaintingFrameId } from '@/data/products';
+import { getProductById, products, type PaintingFrameId, type Product } from '@/data/products';
 import { getPaintingCartProduct } from '@/lib/painting-selection';
+import { useCommerceProduct } from '@/hooks/useShopifyCommerce';
+import { findVariant } from '@/lib/shopify-storefront';
 import SEO from '@/components/SEO';
 import { useCart } from '@/context/CartContext';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
@@ -55,7 +57,19 @@ const ProductDetail: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [id]);
 
-  const product = id ? getProductById(id) : undefined;
+  const editorialProduct = id ? getProductById(id) : undefined;
+  const editorialSize = editorialProduct?.sizeOptions?.[sizeIndex];
+  const editorialFrame = editorialProduct?.frameOptions?.find(f => f.id === frameId);
+  // Shopify decides the variant, its price and whether it can be bought.
+  const commerce = useCommerceProduct(
+    editorialProduct ?? ({ id: '', name: '', category: '', price: 0, image: '', rating: 0, reviews: 0, description: '', benefits: [], specifications: {}, inStock: false } as Product),
+    editorialSize && editorialFrame ? { size: editorialSize.label, frame: editorialFrame.name } : undefined,
+  );
+  const product = editorialProduct ? commerce.product : undefined;
+  const shopifyPriceFor = (size?: string, frame?: string) => {
+    const v = commerce.shopifyProduct && size && frame ? findVariant(commerce.shopifyProduct, { size, frame }) : undefined;
+    return v ? `₹${Number(v.price.amount).toLocaleString('en-IN')}${v.availableForSale ? '' : ' (sold out)'}` : 'Unavailable';
+  };
 
   const handleCartAnimationComplete = useCallback(() => {
     setShowCartAnimation(false);
@@ -81,11 +95,11 @@ const ProductDetail: React.FC = () => {
   const sizeOptions = product.sizeOptions;
   const frameOptions = product.frameOptions;
   const selectedSize = sizeOptions?.[sizeIndex];
-  const unitPrice = selectedSize ? selectedSize.prices[frameId] : product.price;
+  const unitPrice = product.price;
   const selectedFrameName = frameOptions?.find(f => f.id === frameId)?.name;
 
   // Each size + frame combination is a distinct cart line item
-  const cartProduct = getPaintingCartProduct(product, sizeIndex, frameId);
+  const cartProduct = sizeOptions ? { ...getPaintingCartProduct(product, sizeIndex, frameId), price: product.price, shopifyVariantId: product.shopifyVariantId, inStock: product.inStock } : product;
 
   const discount = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -95,14 +109,12 @@ const ProductDetail: React.FC = () => {
     .filter(p => p.category === product.category && p.id !== product.id)
     .slice(0, 4);
 
-  const handleAddToCart = () => {
-    addItem(cartProduct, quantity);
-    setShowCartAnimation(true);
+  const handleAddToCart = async () => {
+    if (await addItem(cartProduct, quantity)) setShowCartAnimation(true);
   };
 
-  const handleBuyNow = () => {
-    addItem(cartProduct, quantity);
-    navigate('/cart');
+  const handleBuyNow = async () => {
+    if (isInCart(cartProduct.id) || await addItem(cartProduct, quantity)) navigate('/cart');
   };
 
   const productJsonLd = {
@@ -115,7 +127,7 @@ const ProductDetail: React.FC = () => {
     offers: {
       '@type': 'Offer',
       price: unitPrice,
-      priceCurrency: 'INR',
+      priceCurrency: product.currency ?? 'INR',
       availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       seller: { '@type': 'Organization', name: 'Ankshaastra' },
     },
@@ -282,7 +294,7 @@ const ProductDetail: React.FC = () => {
 
                 {/* Stock Status */}
                 <div className="mb-6">
-                  <StockWarning stock={product.stock} inStock={product.inStock} />
+                  <StockWarning stock={undefined} inStock={product.inStock} />
                 </div>
 
                 {/* Size & Frame Selection (Vastu Paintings) */}
@@ -307,7 +319,7 @@ const ProductDetail: React.FC = () => {
                       >
                         {sizeOptions.map((size, i) => (
                           <option key={size.label} value={i}>
-                            {size.label.replace(' inch', '')} — ₹{size.prices[frameId].toLocaleString('en-IN')}
+                            {size.label.replace(' inch', '')} — {shopifyPriceFor(size.label, editorialFrame?.name)}
                           </option>
                         ))}
                       </select>
@@ -326,7 +338,7 @@ const ProductDetail: React.FC = () => {
                       >
                         {frameOptions.map((frame) => (
                           <option key={frame.id} value={frame.id}>
-                            {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — ₹{(selectedSize?.prices[frame.id] ?? 0).toLocaleString('en-IN')}
+                            {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — {shopifyPriceFor(selectedSize?.label, frame.name)}
                           </option>
                         ))}
                       </select>
@@ -342,7 +354,7 @@ const ProductDetail: React.FC = () => {
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Your selection</p>
                         <p className="mt-0.5 text-xs font-medium leading-relaxed">{selectedSize?.label.replace(' inch', '″')} · {selectedFrameName?.replace(' (Pinecone Wood)', '')}</p>
                       </div>
-                      <span className="shrink-0 text-lg font-bold text-primary">₹{unitPrice.toLocaleString('en-IN')}</span>
+                      <span className="shrink-0 text-lg font-bold text-primary">{product.inStock ? `₹${unitPrice.toLocaleString('en-IN')}` : 'Unavailable'}</span>
                     </div>
                   </section>
                 )}

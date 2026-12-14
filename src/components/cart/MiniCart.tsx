@@ -4,13 +4,12 @@ import { ShoppingCart, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
-import { getOrderSavings } from '@/lib/shopping-offers';
+import { formatMoney } from '@/lib/shopify-storefront';
 import { Badge } from '@/components/ui/badge';
 
 const MiniCart: React.FC = () => {
-  const { state, updateQuantity, removeItem } = useCart();
+  const { state, cart, updateQuantity, removeItem } = useCart();
   const navigate = useNavigate();
-  const savings = getOrderSavings(state.items);
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -45,7 +44,7 @@ const MiniCart: React.FC = () => {
           <>
             <div className="flex-1 overflow-y-auto py-4 space-y-4">
               {state.items.map((item) => (
-                <div key={item.product.id} className="flex gap-3 p-3 bg-muted/30 rounded-lg">
+                <div key={item.lineId} className="flex gap-3 p-3 bg-muted/30 rounded-lg">
                   <Link to={`/product/${item.product.id}`} onClick={() => setOpen(false)} className="flex-shrink-0">
                     <img
                       src={item.product.image}
@@ -58,7 +57,7 @@ const MiniCart: React.FC = () => {
                     <Link to={`/product/${item.product.id}`} onClick={() => setOpen(false)} className="font-medium text-sm line-clamp-2 hover:text-primary transition-colors">
                       {item.product.name}
                     </Link>
-                    <p className="text-primary font-bold text-sm mt-1">₹{item.product.price.toLocaleString()}</p>
+                    <p className="text-primary font-bold text-sm mt-1">{formatMoney(Number(item.product.price), item.product.currency)}</p>
                     <div className="flex items-center justify-between mt-2">
                       <div className="flex items-center border border-border rounded-md">
                         <button onClick={() => updateQuantity(item.product.id, Math.max(1, item.quantity - 1))} className="p-1.5 hover:bg-muted transition-colors">
@@ -81,10 +80,9 @@ const MiniCart: React.FC = () => {
             <div className="border-t pt-4 space-y-3">
               <div className="flex justify-between items-center">
                 <span className="font-medium">Total</span>
-                <span className="font-bold text-lg text-primary">₹{savings.total.toLocaleString()}</span>
+                <span className="font-bold text-lg text-primary">{cart ? formatMoney(cart.total) : ''}</span>
               </div>
-              {savings.discount > 0 && <p className="text-xs text-sage">{savings.label}: save ₹{savings.discount.toLocaleString()}</p>}
-              <p className="text-xs text-muted-foreground">Free shipping across India</p>
+              <p className="text-xs text-muted-foreground">Free shipping across India · taxes and final total on Shopify checkout</p>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="outline" onClick={() => { setOpen(false); navigate('/cart'); }}>
                   View Cart

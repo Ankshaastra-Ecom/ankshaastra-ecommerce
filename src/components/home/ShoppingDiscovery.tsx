@@ -8,7 +8,7 @@ export default function ShoppingDiscovery() {
   const [purpose, setPurpose] = useState('');
   const [style, setStyle] = useState('');
   return <section aria-label="Find your spiritual essentials" className="py-6 md:py-8 border-y border-border bg-muted/30">
-    <div className="container-custom mb-5 rounded-xl border border-primary/20 bg-card p-3 text-xs sm:text-sm text-center"><span className="font-semibold text-primary">First order?</span> Use WELCOME for 10% off (up to ₹500), after signing in. <span className="text-muted-foreground">Buy 2 bracelets: 20% off · Buy 3+: 25% off · Extra 2% prepaid.</span></div>
+    <div className="container-custom mb-5 rounded-xl border border-primary/20 bg-card p-3 text-xs sm:text-sm text-center"><span className="font-semibold text-primary">Have a discount code?</span> Apply it in your cart — Shopify checks it instantly. <span className="text-muted-foreground">Free shipping across India.</span></div>
     <div className="container-custom grid lg:grid-cols-[1.4fr_1fr] gap-6">
       <div>
         <p className="text-xs font-semibold tracking-widest uppercase text-primary mb-2">Shop with intention</p>

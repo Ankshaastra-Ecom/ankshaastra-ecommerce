@@ -115,7 +115,7 @@ import { lovable } from '@/integrations/lovable';
 // step. This uses a subdomain of the real store domain (Supabase's email
 // validator rejects made-up TLDs like ".internal") — never shown to the user,
 // never used for real email delivery, no mailbox needs to exist there.
-const PHONE_EMAIL_DOMAIN = 'phone.ankshaastra.in';
+export const PHONE_EMAIL_DOMAIN = 'phone.ankshaastra.in';
 export const normalizePhone = (phone: string) => phone.replace(/\D/g, '').slice(-10);
 export const phoneToPseudoEmail = (phone: string) => `${normalizePhone(phone)}@${PHONE_EMAIL_DOMAIN}`;
 

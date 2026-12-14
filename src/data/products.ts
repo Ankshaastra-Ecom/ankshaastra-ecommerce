@@ -377,6 +377,11 @@ export interface Product {
   sizeOptions?: PaintingSize[];
   frameOptions?: PaintingFrame[];
   comingSoon?: boolean;
+  /** Shopify commerce overlay (set at runtime from the Storefront API). */
+  shopifyVariantId?: string;
+  shopifyMatched?: boolean;
+  currency?: string;
+  commerceLoading?: boolean;
 }
 
 export type PaintingFrameId = 'rolled' | 'gallery-wrap' | 'floating-black' | 'floating-white' | 'floating-brown' | 'floating-golden';

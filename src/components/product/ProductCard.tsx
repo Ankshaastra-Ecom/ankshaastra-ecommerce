@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Product } from '@/data/products';
 import WatermarkImage from '@/components/product/WatermarkImage';
+import { useCommerceProduct } from '@/hooks/useShopifyCommerce';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useAuth } from '@/context/AuthContext';
@@ -15,7 +16,9 @@ interface ProductCardProps {
   compact?: boolean;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, compact = false }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, compact = false }) => {
+  // Price, compare-at price and availability come from Shopify.
+  const { product } = useCommerceProduct(editorialProduct);
   const navigate = useNavigate();
   const { addItem, isInCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -38,11 +41,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, compact = false }) =
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem(product);
-    toast({
+    if (product.sizeOptions?.length) { navigate(`/product/${product.id}`); return; }
+    addItem(product).then(ok => ok && toast({
       title: "Added to Cart",
       description: `${product.name} has been added to your cart.`,
-    });
+    }));
   };
 
   const newArrival = ['Export Business Booster Vastu Painting', 'Sacred Swastik Vastu Painting', 'Shree Yantra & Blooming Lotus Vastu Painting'].includes(product.name);
@@ -53,13 +56,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, compact = false }) =
   if (compact) {
     const needsOptions = !!product.sizeOptions?.length;
     const unavailable = !product.inStock || !!product.comingSoon;
-    const purchase = (buyNow: boolean) => {
+    const purchase = async (buyNow: boolean) => {
       if (unavailable) return;
       if (needsOptions) {
         navigate(`/product/${product.id}`);
         return;
       }
-      if (!isInCart(product.id)) addItem(product);
+      if (!isInCart(product.id) && !(await addItem(product))) return;
       if (buyNow) navigate('/checkout');
       else toast({ title: 'Added to Cart', description: `${product.name} has been added to your cart.` });
     };
