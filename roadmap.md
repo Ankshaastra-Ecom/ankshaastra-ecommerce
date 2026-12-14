@@ -20,3 +20,7 @@
 ## Open
 - [ ] Add Kamdhenu Vatsalya with supplied prices; waiting on its product photos.
 - [ ] Master Platform Phase 1 — customer CRM, inventory movement logs, branded GST invoices, Resend email. Waiting on user go-ahead.
+
+## Shopify integration (Dec 14, 2026)
+- Done: Shopify prices/variants/availability, Shopify cart + discount codes, hosted checkout, webhook receiver code, Shopify invoice, tests.
+- Waiting on owner: apply order-sync database change, webhook secret + registration, Shopify inventory/prices, Shopify discounts for offers, COD/invoice-email policy.

@@ -15,7 +15,12 @@
 - Homepage carousel slides are full-bleed photos under a deep-purple gradient overlay, avoiding empty letterbox space.
 
 - Discovery uses `src/lib/shop-discovery.ts` for shared search/intention matching and deterministic ritual pairings; never claim these are historical co-purchases.
-- Offer totals use `src/lib/shopping-offers.ts` in cart, mini cart, checkout and pairings so bracelet-only quantity tiers, non-stacking coupons and prepaid savings stay consistent.
 - PIN checking validates format only, not courier serviceability; delivery copy follows the shipping policy.
 - Orders persist the combined offer saving in the numeric `discount` column, defaulting to zero, so checkout and invoices share the same recorded amount.
 - Policy pages at /policies/:slug render Shopify Storefront shop policies (src/lib/shopify-policies.ts), sanitized with DOMPurify; Shopify admin is the source of truth for policy text.
+
+- Shopify is the commerce source of truth: prices, variants, availability, cart totals and discounts come from the Storefront API (`src/lib/shopify-storefront.ts`); local catalog keeps editorial content only.
+- The cart is a Shopify cart (`src/context/CartContext.tsx`); checkout redirects to Shopify's checkoutUrl. Never write orders from the browser.
+- Shopify orders sync only through the HMAC-verified `shopify-webhook` function into `shopify_*` tables via security-definer upsert functions; legacy `orders`/`order_items` stay as history.
+- Payment method is derived from Shopify gateway names only (`_shared/shopify-orders.ts`), never from payment status.
+- Shopify invoices use Shopify tax lines verbatim (`src/utils/generateShopifyInvoice.ts`); no hardcoded GST split, no invented GSTIN/HSN.
