@@ -3,17 +3,21 @@ import ResponsiveImage from './ResponsiveImage';
 
 /**
  * Vastu Painting product pages only.
- * Web-optimised copies of the supplied artwork live in src/assets/vastu-promo/
+ * Web-optimised copies of the supplied artwork live in src/assets/ (or src/assets/vastu-promo/)
  * (same aspect ratio as the originals; desktop 2560px wide, mobile 1200px wide).
  * Vite bundles them at build time; a missing file just hides that block.
  */
-const files = import.meta.glob('/src/assets/vastu-promo/*.webp', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-}) as Record<string, string>;
+// Works whether the images sit directly in src/assets/ or in src/assets/vastu-promo/.
+const found = import.meta.glob(
+  ['/src/assets/DESKTOP_0*.webp', '/src/assets/MOBILE_0*.webp', '/src/assets/Vastu_Paintings_*.webp',
+   '/src/assets/vastu-promo/*.webp'],
+  { eager: true, query: '?url', import: 'default' },
+) as Record<string, string>;
 
-const urlOf = (name: string): string | undefined => files[`/src/assets/vastu-promo/${name}`];
+const files: Record<string, string> = {};
+for (const [path, url] of Object.entries(found)) files[path.split('/').pop()!] = url;
+
+const urlOf = (name: string): string | undefined => files[name];
 
 // Intrinsic pixel sizes of the bundled files (used to reserve space and avoid layout shift).
 const SIZE = {
