@@ -305,4 +305,12 @@
   .policy-body ul { @apply list-disc pl-6 space-y-1; }
   .policy-body ol { @apply list-decimal pl-6 space-y-1; }
   .policy-body a { @apply text-primary underline; }
+  .product-description { @apply text-muted-foreground leading-relaxed space-y-4; }
+  .product-description h1, .product-description h2, .product-description h3, .product-description h4 { @apply font-display font-bold text-foreground mt-4; }
+  .product-description h1, .product-description h2 { @apply text-xl; }
+  .product-description h3, .product-description h4 { @apply text-lg; }
+  .product-description ul { @apply list-disc pl-6 space-y-1; }
+  .product-description ol { @apply list-decimal pl-6 space-y-1; }
+  .product-description strong, .product-description b { @apply text-foreground font-semibold; }
+  .product-description a { @apply text-primary underline; }
 }
