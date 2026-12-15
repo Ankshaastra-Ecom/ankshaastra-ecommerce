@@ -204,45 +204,42 @@ const Shop: React.FC = () => {
       <main className="flex-1">
         {/* Vastu Paintings promo header (category page only) */}
         {category === 'vastu-paintings' && <VastuHeaderBanner />}
-        {/* Hero Banner */}
-        <div className="relative py-16 md:py-24 overflow-hidden min-h-[220px] md:min-h-[280px]">
-          {/* Banner Image */}
-          {category === 'vastu-paintings' ? (
-            // Vastu page already has its own promo header image above, so no second banner image here
-            <div className="absolute inset-0 bg-foreground" />
-          ) : (
-            <>
-              <img 
-                src={categoryBanners[category || 'all']} 
-                alt={currentCategory ? currentCategory.name : 'All Products'}
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              {/* Dark Overlay */}
-              <div className="absolute inset-0 bg-foreground/60" />
-            </>
-          )}
-          <div className="absolute inset-0 pattern-mandala opacity-10" />
+        {/* Hero Banner (hidden on Vastu Paintings: only the promo header image is shown there) */}
+        {category === 'vastu-paintings' ? (
+          <h1 className="sr-only">Vastu Paintings</h1>
+        ) : (
+          <div className="relative py-16 md:py-24 overflow-hidden min-h-[220px] md:min-h-[280px]">
+            {/* Banner Image */}
+            <img 
+              src={categoryBanners[category || 'all']} 
+              alt={currentCategory ? currentCategory.name : 'All Products'}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            {/* Dark Overlay */}
+            <div className="absolute inset-0 bg-foreground/60" />
+            <div className="absolute inset-0 pattern-mandala opacity-10" />
           
-          <div className="container-custom relative z-10">
-            <nav className="text-sm text-cream/60 mb-4">
-              <Link to="/" className="hover:text-gold transition-colors">Home</Link>
-              <span className="mx-2">/</span>
-              <Link to="/shop" className="hover:text-gold transition-colors">Shop</Link>
+            <div className="container-custom relative z-10">
+              <nav className="text-sm text-cream/60 mb-4">
+                <Link to="/" className="hover:text-gold transition-colors">Home</Link>
+                <span className="mx-2">/</span>
+                <Link to="/shop" className="hover:text-gold transition-colors">Shop</Link>
+                {currentCategory && (
+                  <>
+                    <span className="mx-2">/</span>
+                    <span className="text-cream">{currentCategory.name}</span>
+                  </>
+                )}
+              </nav>
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-cream drop-shadow-lg">
+                {currentCategory ? currentCategory.name : 'All Products'}
+              </h1>
               {currentCategory && (
-                <>
-                  <span className="mx-2">/</span>
-                  <span className="text-cream">{currentCategory.name}</span>
-                </>
+                <p className="text-cream/80 mt-3 max-w-2xl text-lg drop-shadow">{currentCategory.description}</p>
               )}
-            </nav>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-cream drop-shadow-lg">
-              {currentCategory ? currentCategory.name : 'All Products'}
-            </h1>
-            {currentCategory && (
-              <p className="text-cream/80 mt-3 max-w-2xl text-lg drop-shadow">{currentCategory.description}</p>
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="container-custom py-8">
           <div className="flex gap-8">
