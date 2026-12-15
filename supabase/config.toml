@@ -1,25 +1,4 @@
-
-
-
-# project_id = "yscogbrwvkuqenssytsc"
-
-# [functions.send-order-email]
-# verify_jwt = false
-
-# [functions.create-razorpay-order]
-# verify_jwt = false
-
-# [functions.verify-razorpay-payment]
-# verify_jwt = false
-
-# [functions.razorpay-webhook]
-# verify_jwt = false
-
-# [functions.link-guest-order]
-# verify_jwt = true
-
-
-# project_id = "yscogbrwvkuqenssytsc"
+# project_id = "gwjdgenoatwygrpxhmrg"
 
 # [functions.send-order-email]
 # verify_jwt = false
@@ -34,7 +13,7 @@
 # verify_jwt = false
 
 
-project_id = "yscogbrwvkuqenssytsc"
+project_id = "gwjdgenoatwygrpxhmrg"
 
 [functions.send-order-email]
 verify_jwt = false
