@@ -11,6 +11,7 @@ import miscellaneousBanner from '@/assets/banners/miscellaneous-banner.jpg';
 import vastuPaintingsBanner from '@/assets/paintings/vastu-category-hero.webp';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import { VastuHeaderBanner, VastuBottomSections } from '@/components/product/VastuPromo';
 import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -201,6 +202,8 @@ const Shop: React.FC = () => {
       />
       <Header />
       <main className="flex-1">
+        {/* Vastu Paintings promo header (category page only) */}
+        {category === 'vastu-paintings' && <VastuHeaderBanner />}
         {/* Hero Banner */}
         <div className="relative py-16 md:py-24 overflow-hidden min-h-[220px] md:min-h-[280px]">
           {/* Banner Image */}
@@ -352,7 +355,7 @@ const Shop: React.FC = () => {
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer beforeNewsletter={category === 'vastu-paintings' ? <VastuBottomSections /> : undefined} />
     </div>
   );
 };
