@@ -382,6 +382,10 @@ export interface Product {
   shopifyMatched?: boolean;
   currency?: string;
   commerceLoading?: boolean;
+  /** Shopify's description as sanitised-at-render HTML. `description` mirrors Shopify's plain text and is '' until Shopify has answered. */
+  descriptionHtml?: string;
+  /** True only when `description`/`descriptionHtml` came from the mapped Shopify product. */
+  descriptionFromShopify?: boolean;
    /** Original local catalog name, kept when `name` is replaced by the Shopify title for display. */
   editorialName?: string;
 }
