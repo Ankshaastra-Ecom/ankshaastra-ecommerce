@@ -1,4 +1,4 @@
-# Shopify integration (one backend: Lovable Cloud project cosmic-craft-corner)
+# Shopify integration (one backend: own Supabase project gwjdgenoatwygrpxhmrg)
 
 ## Flow
 Product page (local photos/descriptions + Shopify price/availability/variant)
@@ -26,10 +26,10 @@ Reference: https://shopify.dev/docs/apps/build/webhooks
 1. Apply `supabase/pending-migrations/20261214_shopify_order_sync.sql` (additive; new tables + functions only).
 2. Add `SHOPIFY_WEBHOOK_SECRET`.
 3. Register the five webhooks; send a test order; check `shopify_webhook_events` and `shopify_orders`.
-4. Publish the site.
+4. Deploy the site (Vercel) and the function: `supabase functions deploy shopify-webhook --project-ref gwjdgenoatwygrpxhmrg`.
 
 ## Rollback
-- Site: restore the previous version from history and publish (old checkout returns).
+- Site: redeploy the previous commit on Vercel (old checkout returns).
 - Webhooks: delete the five subscriptions in Shopify.
 - Database (only new objects, legacy data untouched):
   `drop function public.upsert_shopify_order(text,text,jsonb,text,text[]); drop function public.record_shopify_refund(text,jsonb); drop function public._shopify_money(jsonb); drop table public.shopify_invoice_emails, public.shopify_webhook_events, public.shopify_refunds, public.shopify_order_line_items, public.shopify_orders;`
