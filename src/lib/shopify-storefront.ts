@@ -71,8 +71,19 @@ export async function fetchAllShopifyProducts(): Promise<ShopifyProduct[]> {
 
 export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+/**
+ * Confirmed local-name -> Shopify product ID mappings. Keyed by the exact local catalog name,
+ * so the mapping must be resolved before any display name is replaced.
+ * An explicit mapping never falls back to fuzzy matching: if the ID is missing from the catalog the product is unmatched.
+ */
+export const SHOPIFY_PRODUCT_ID_OVERRIDES: Record<string, string> = {
+  'Vijay Gati White Vastu Painting': 'gid://shopify/Product/15576197595351',
+};
+
 /** Exact handle or title first, then a handle that starts with the product name (Shopify adds subtitles such as "-global-trade"). */
 export function findShopifyProduct(name: string, catalog: ShopifyProduct[]): ShopifyProduct | undefined {
+  const mappedId = SHOPIFY_PRODUCT_ID_OVERRIDES[name];
+  if (mappedId) return catalog.find(p => p.id === mappedId);
   const slug = slugify(name);
   const short = slug.replace(/-vastu-painting$/, '');
   return catalog.find(p => p.handle === slug || slugify(p.title) === slug)
