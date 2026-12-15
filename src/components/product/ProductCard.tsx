@@ -48,7 +48,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
     }));
   };
 
-  const newArrival = ['Export Business Booster Vastu Painting', 'Sacred Swastik Vastu Painting', 'Shree Yantra & Blooming Lotus Vastu Painting'].includes(product.name);
+    const newArrival = ['Export Business Booster Vastu Painting', 'Sacred Swastik Vastu Painting', 'Shree Yantra & Blooming Lotus Vastu Painting'].includes(editorialProduct.name);
   const discount = product.originalPrice 
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
