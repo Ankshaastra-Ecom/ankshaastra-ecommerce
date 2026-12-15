@@ -1,3 +1,264 @@
+import React, { useState, useMemo, useCallback } from 'react';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { Filter, ChevronDown, Grid3X3, LayoutList, SlidersHorizontal, X } from 'lucide-react';
+import allProductsBanner from '@/assets/banners/all-products-banner.jpg';
+import rudrakshaBanner from '@/assets/banners/rudraksha-banner.jpg';
+import crystalsBanner from '@/assets/banners/crystals-banner.jpg';
+import malaBanner from '@/assets/banners/mala-banner.jpg';
+import gemstonesBanner from '@/assets/banners/gemstones-banner.jpg';
+import yantraBanner from '@/assets/banners/yantra-banner.jpg';
+import miscellaneousBanner from '@/assets/banners/miscellaneous-banner.jpg';
+import vastuPaintingsBanner from '@/assets/paintings/vastu-category-hero.webp';
+import Header from '@/components/layout/Header';
+import Footer from '@/components/layout/Footer';
+import { VastuHeaderBanner, VastuBottomSections } from '@/components/product/VastuPromo';
+import ProductCard from '@/components/product/ProductCard';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Slider } from '@/components/ui/slider';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import { products, categories } from '@/data/products';
+import SEO from '@/components/SEO';
+import { matchesDiscovery, intentions } from '@/lib/shop-discovery';
+import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
+import PullToRefreshIndicator from '@/components/ui/PullToRefreshIndicator';
+
+const categoryBanners: Record<string, string> = {
+  all: allProductsBanner,
+  rudraksha: rudrakshaBanner,
+  crystals: crystalsBanner,
+  mala: malaBanner,
+  gemstones: gemstonesBanner,
+  yantra: yantraBanner,
+  miscellaneous: miscellaneousBanner,
+  'vastu-paintings': vastuPaintingsBanner,
+};
+
+const Shop: React.FC = () => {
+  const { category } = useParams<{ category?: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sortBy = searchParams.get('sort') || 'featured';
+  const query = searchParams.get('q') || '';
+  const intention = searchParams.get('intention') || '';
+  const setParam = (key: string, value: string) => setSearchParams(previous => { const next = new URLSearchParams(previous); if (value) next.set(key, value); else next.delete(key); return next; }, { preventScrollReset: true });
+  const setSortBy = (value: string) => setParam('sort', value);
+  const [priceRange, setPriceRange] = useState([0, 60000]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(category ? [category] : []);
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleRefresh = useCallback(async () => {
+    await new Promise(r => setTimeout(r, 600));
+    setRefreshKey(k => k + 1);
+  }, []);
+
+  const { containerRef, pullDistance, refreshing } = usePullToRefresh({ onRefresh: handleRefresh });
+
+  const currentCategory = categories.find(c => c.id === category);
+
+  const filteredProducts = useMemo(() => {
+    let result = products.filter(p => matchesDiscovery(p, query, intention));
+
+    // Filter by category
+    if (selectedCategories.length > 0) {
+      result = result.filter(p => selectedCategories.includes(p.category));
+    } else if (category) {
+      result = result.filter(p => p.category === category);
+    }
+
+    // Filter by price
+    result = result.filter(p => p.price >= priceRange[0] && p.price <= priceRange[1]);
+
+    // Filter by stock
+    if (inStockOnly) {
+      result = result.filter(p => p.inStock);
+    }
+
+    // Sort
+    switch (sortBy) {
+      case 'price-low':
+        result.sort((a, b) => a.price - b.price);
+        break;
+      case 'price-high':
+        result.sort((a, b) => b.price - a.price);
+        break;
+      case 'rating':
+        result.sort((a, b) => b.rating - a.rating);
+        break;
+      case 'newest':
+        result.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+        break;
+      case 'bestseller':
+        result.sort((a, b) => (b.bestSeller ? 1 : 0) - (a.bestSeller ? 1 : 0));
+        break;
+      default:
+        result.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+    }
+
+    return result;
+  }, [category, selectedCategories, priceRange, inStockOnly, sortBy, query, intention]);
+
+  const handleCategoryChange = (categoryId: string) => {
+    setSelectedCategories(prev =>
+      prev.includes(categoryId)
+        ? prev.filter(c => c !== categoryId)
+        : [...prev, categoryId]
+    );
+  };
+
+  const clearFilters = () => {
+    setSelectedCategories([]);
+    setPriceRange([0, 60000]);
+    setInStockOnly(false);
+    setSearchParams(previous => { const next = new URLSearchParams(previous); ['q', 'intention'].forEach(k => next.delete(k)); return next; });
+  };
+
+  const FiltersContent = () => (
+    <div className="space-y-6">
+      {/* Categories */}
+      <div>
+        <h3 className="font-display font-semibold text-foreground mb-4">Categories</h3>
+        <div className="space-y-3">
+          {categories.map((cat) => (
+            <label key={cat.id} className="flex items-center gap-3 cursor-pointer">
+              <Checkbox
+                checked={selectedCategories.includes(cat.id)}
+                onCheckedChange={() => handleCategoryChange(cat.id)}
+              />
+              <span className="text-sm text-foreground">{cat.name}</span>
+              <span className="text-xs text-muted-foreground ml-auto">
+                ({products.filter(p => p.category === cat.id).length})
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Price Range */}
+      <div>
+        <h3 className="font-display font-semibold text-foreground mb-4">Price Range</h3>
+        <div className="px-2">
+          <Slider
+            value={priceRange}
+            onValueChange={setPriceRange}
+            min={0}
+            max={60000}
+            step={500}
+            className="mb-4"
+          />
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <span>₹{priceRange[0].toLocaleString()}</span>
+            <span>₹{priceRange[1].toLocaleString()}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Availability */}
+      <div>
+        <h3 className="font-display font-semibold text-foreground mb-4">Availability</h3>
+        <label className="flex items-center gap-3 cursor-pointer">
+          <Checkbox
+            checked={inStockOnly}
+            onCheckedChange={(checked) => setInStockOnly(checked as boolean)}
+          />
+          <span className="text-sm text-foreground">In Stock Only</span>
+        </label>
+      </div>
+
+      {/* Clear Filters */}
+      <Button variant="outline" className="w-full" onClick={clearFilters}>
+        Clear All Filters
+      </Button>
+    </div>
+  );
+
+  const shopTitle = currentCategory ? `Buy ${currentCategory.name} Online` : 'Shop All Spiritual Products';
+  const shopDesc = currentCategory
+    ? `Browse authentic ${currentCategory.name} at Ankshaastra. ${currentCategory.description}. Free shipping across India.`
+    : 'Browse 50+ authentic Rudraksha, crystal bracelets, Yantras & spiritual products. Lab-certified, energized with Vedic mantras. Free shipping across India.';
+
+  return (
+    <div className="min-h-screen flex flex-col" ref={containerRef}>
+      <PullToRefreshIndicator pullDistance={pullDistance} refreshing={refreshing} />
+      <SEO
+        title={shopTitle}
+        description={shopDesc}
+        canonical={category ? `/shop/${category}` : '/shop'}
+      />
+      <Header />
+      <main className="flex-1">
+        {/* Vastu Paintings promo header (category page only) */}
+        {category === 'vastu-paintings' && <VastuHeaderBanner />}
+        {/* Hero Banner */}
+        <div className="relative py-16 md:py-24 overflow-hidden min-h-[220px] md:min-h-[280px]">
+          {/* Banner Image */}
+          {category === 'vastu-paintings' ? (
+            // Vastu page already has its own promo header image above, so no second banner image here
+            <div className="absolute inset-0 bg-foreground" />
+          ) : (
+            <>
+              <img 
+                src={categoryBanners[category || 'all']} 
+                alt={currentCategory ? currentCategory.name : 'All Products'}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              {/* Dark Overlay */}
+              <div className="absolute inset-0 bg-foreground/60" />
+            </>
+          )}
+          <div className="absolute inset-0 pattern-mandala opacity-10" />
+          
+          <div className="container-custom relative z-10">
+            <nav className="text-sm text-cream/60 mb-4">
+              <Link to="/" className="hover:text-gold transition-colors">Home</Link>
+              <span className="mx-2">/</span>
+              <Link to="/shop" className="hover:text-gold transition-colors">Shop</Link>
+              {currentCategory && (
+                <>
+                  <span className="mx-2">/</span>
+                  <span className="text-cream">{currentCategory.name}</span>
+                </>
+              )}
+            </nav>
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-cream drop-shadow-lg">
+              {currentCategory ? currentCategory.name : 'All Products'}
+            </h1>
+            {currentCategory && (
+              <p className="text-cream/80 mt-3 max-w-2xl text-lg drop-shadow">{currentCategory.description}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="container-custom py-8">
+          <div className="flex gap-8">
+            {/* Desktop Sidebar */}
+            <aside className="hidden lg:block w-64 flex-shrink-0">
+              <div className="sticky top-24">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="font-display font-bold text-lg text-foreground flex items-center gap-2">
+                    <SlidersHorizontal className="w-5 h-5" />
+                    Filters
+                  </h2>
+                </div>
+                <FiltersContent />
+              </div>
+            </aside>
+
             {/* Main Content */}
             <div className="flex-1">
               {/* Toolbar */}
