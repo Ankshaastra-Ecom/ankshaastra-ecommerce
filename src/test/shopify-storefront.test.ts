@@ -7,12 +7,12 @@ const v = (id: string, size: string, frame: string, price: string, available = t
   selectedOptions: [{ name: 'Size (Inches)', value: size }, { name: 'Framing', value: frame }],
 });
 const painting: ShopifyProduct = {
-  id: 'p1', handle: 'dhan-varsha-vastu-painting', title: 'Dhan Varsha Vastu Painting', availableForSale: true, options: [],
+  id: 'p1', handle: 'dhan-varsha-vastu-painting', title: 'Dhan Varsha Vastu Painting', availableForSale: true, description: '', descriptionHtml: '', options: [],
   variants: [v('v1', '8x12', 'Rolled Canvas', '1187.0'), v('v2', '17x12', 'Brown Floating Frame', '5000.0'), v('v3', '17x12', 'Black Floating Frame', '5000.0', false)],
 };
 const catalog: ShopifyProduct[] = [painting,
-  { id: 'p2', handle: 'export-business-booster-vastu-painting-global-trade', title: 'Export Business Booster', availableForSale: true, options: [], variants: [] },
-  { id: 'p3', handle: 'pyrite-bracelet', title: 'Pyrite Bracelet', availableForSale: true, options: [], variants: [{ ...v('v9', '', '', '1277.0'), selectedOptions: [{ name: 'Title', value: 'Default Title' }] }] },
+  { id: 'p2', handle: 'export-business-booster-vastu-painting-global-trade', title: 'Export Business Booster', availableForSale: true, description: '', descriptionHtml: '', options: [], variants: [] },
+  { id: 'p3', handle: 'pyrite-bracelet', title: 'Pyrite Bracelet', availableForSale: true, description: '', descriptionHtml: '', options: [], variants: [{ ...v('v9', '', '', '1277.0'), selectedOptions: [{ name: 'Title', value: 'Default Title' }] }] },
 ];
 
 describe('product and variant matching', () => {
