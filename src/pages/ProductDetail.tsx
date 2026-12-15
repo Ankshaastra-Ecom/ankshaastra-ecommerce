@@ -583,7 +583,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Check, Share2, Copy, MessageCircle, ChevronDown, Ruler, Frame } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import { VastuHeaderBanner, VastuBottomSections } from '@/components/product/VastuPromo';
+import { VastuBottomSections } from '@/components/product/VastuPromo';
 import ProductCard from '@/components/product/ProductCard';
 import WatermarkImage from '@/components/product/WatermarkImage';
 import ImageZoom from '@/components/product/ImageZoom';
@@ -737,7 +737,6 @@ const ProductDetail: React.FC = () => {
         breadcrumbs={breadcrumbs}
       />
       <Header />
-      {product.category === 'vastu-paintings' && <VastuHeaderBanner />}
       <main className="flex-1">
         {/* Breadcrumb */}
         <div className="bg-muted/30 py-4">
