@@ -17,6 +17,9 @@ export interface ShopifyProduct {
   handle: string;
   title: string;
   availableForSale: boolean;
+  /** Plain-text and HTML descriptions exactly as stored in Shopify admin (may be empty). */
+  description: string;
+  descriptionHtml: string;
   options: { name: string; values: string[] }[];
   variants: ShopifyVariant[];
 }
@@ -41,7 +44,7 @@ const PRODUCTS_QUERY = `
     products(first: 100, after: $cursor) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        id handle title availableForSale
+        id handle title availableForSale description descriptionHtml
         options { name optionValues { name } }
         variants(first: 100) { nodes { id title availableForSale price { amount currencyCode } compareAtPrice { amount currencyCode } selectedOptions { name value } } }
       }
@@ -57,6 +60,7 @@ export async function fetchAllShopifyProducts(): Promise<ShopifyProduct[]> {
     for (const n of data.products.nodes) {
       all.push({
         id: n.id, handle: n.handle, title: n.title, availableForSale: n.availableForSale,
+        description: n.description ?? '', descriptionHtml: n.descriptionHtml ?? '',
         options: n.options.map((o: any) => ({ name: o.name, values: o.optionValues.map((v: any) => v.name) })),
         variants: n.variants.nodes,
       });
@@ -78,6 +82,10 @@ export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(
  */
 export const SHOPIFY_PRODUCT_ID_OVERRIDES: Record<string, string> = {
   'Vijay Gati White Vastu Painting': 'gid://shopify/Product/15576197595351',
+  // Local page is the Goddess Lakshmi (Raja Ravi Varma / Gajalakshmi) painting. Pinned to the Lakshmi record so title,
+  // description, prices and variants all come from ONE product. The sibling record
+  // "Vyapar Samridhi Vastu Painting - Business Profits" (gid://shopify/Product/15576195399895) is deliberately NOT mapped.
+  'Vyapar Samridhi Vastu Painting': 'gid://shopify/Product/15576197562583',
 };
 
 /** Exact handle or title first, then a handle that starts with the product name (Shopify adds subtitles such as "-global-trade"). */
@@ -91,7 +99,7 @@ export function findShopifyProduct(name: string, catalog: ShopifyProduct[]): Sho
     ?? (short !== slug ? catalog.find(p => p.handle === short || p.handle.startsWith(`${short}-`)) : undefined);
 }
 
-export const optionKind = (name: string): 'size' | 'frame' | null =>
+const optionKind = (name: string): 'size' | 'frame' | null =>
   /size|dimension/i.test(name) ? 'size' : /fram|finish/i.test(name) ? 'frame' : null;
 
 /** "12 x 8 inch", "8x12" and "8 X 12" are the same canvas: compare sorted dimensions. */
