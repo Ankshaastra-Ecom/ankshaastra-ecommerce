@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Product } from '@/data/products';
-import { paintingVariantCaption, resolvePaintingSelection } from '@/lib/painting-default-variant';
 import { fetchAllShopifyProducts, findShopifyProduct, findVariant, type ShopifyProduct, type ShopifyVariant } from '@/lib/shopify-storefront';
 
 export function useShopifyCatalog() {
@@ -12,20 +11,34 @@ export const withShopifyTitle = (product: Product, sp: ShopifyProduct): Product 
   sp.title?.trim() ? { ...product, name: sp.title.trim(), editorialName: product.editorialName ?? product.name } : product;
 
 /**
- * Replaces the local catalog's name, price, compare-at price and availability with Shopify's.
- * Editorial content (photos, descriptions) stays local. Unmatched products keep their local name and become unavailable.
+ * Shopify's description replaces the local one. Applied last so no earlier spread can restore local text.
+ * An empty Shopify description stays empty; the old local marketing text is never shown as a fallback.
+ */
+export const withShopifyDescription = (product: Product, sp: ShopifyProduct): Product => ({
+  ...product,
+  description: sp.description?.trim() ?? '',
+  descriptionHtml: sp.descriptionHtml ?? '',
+  descriptionFromShopify: true,
+});
+
+/** Local text is unverified: until a mapped Shopify product answers it is not exposed as the description. */
+const withoutLocalDescription = (product: Product): Product => ({ ...product, description: '', descriptionHtml: '', descriptionFromShopify: false });
+
+/**
+ * Replaces the local catalog's name, price, compare-at price, availability and description with Shopify's.
+ * Editorial content (photos, benefits, specifications) stays local. Unmatched products keep their local name and become unavailable.
  * The match is always resolved from the local name first; the Shopify title is only applied afterwards.
  */
 export function applyShopifyCommerce(product: Product, catalog: ShopifyProduct[] | undefined, variant?: ShopifyVariant): Product {
-  if (!catalog) return { ...product, commerceLoading: true };
+  if (!catalog) return { ...withoutLocalDescription(product), commerceLoading: true };
   const sp = findShopifyProduct(product.editorialName ?? product.name, catalog);
-  if (!sp) return { ...product, inStock: false, shopifyMatched: false, shopifyVariantId: undefined };
+  if (!sp) return { ...withoutLocalDescription(product), inStock: false, shopifyMatched: false, shopifyVariantId: undefined };
   const v = variant ?? findVariant(sp, {});
   const prices = sp.variants.map(x => Number(x.price.amount));
   const price = v ? Number(v.price.amount) : Math.min(...prices);
   const compare = v?.compareAtPrice ? Number(v.compareAtPrice.amount) : undefined;
   return {
-    ...withShopifyTitle(product, sp),
+    ...withShopifyDescription(withShopifyTitle(product, sp), sp),
     price,
     originalPrice: compare && compare > price ? compare : undefined,
     inStock: v ? v.availableForSale : sp.availableForSale,
@@ -35,25 +48,13 @@ export function applyShopifyCommerce(product: Product, catalog: ShopifyProduct[]
   };
 }
 
-/**
- * Commerce view of one product. Vastu paintings resolve their variant through the shared default-variant resolver,
- * so a card and the product page always show the same variant; `requestedVariantId` is the variant named in a link.
- */
-export function commerceView(product: Product, catalog: ShopifyProduct[] | undefined, requestedVariantId?: string | null) {
-  const isPainting = !!product.sizeOptions?.length;
-  const sp = catalog ? findShopifyProduct(product.editorialName ?? product.name, catalog) : undefined;
-  if (!isPainting || !catalog || !sp) {
-    return { product: applyShopifyCommerce(product, catalog), shopifyProduct: sp, variant: undefined as ShopifyVariant | undefined, selection: isPainting ? resolvePaintingSelection(product, undefined) : undefined, caption: '' };
-  }
-  const selection = resolvePaintingSelection(product, sp, requestedVariantId);
-  const variant = selection?.variant;
-  const view = variant
-    ? applyShopifyCommerce(product, catalog, variant)
-    : { ...withShopifyTitle(product, sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined };
-  return { product: view, shopifyProduct: sp, variant, selection, caption: paintingVariantCaption(product, selection) };
-}
+export type DescriptionStatus = 'loading' | 'error' | 'unmatched' | 'ready';
 
-export function useCommerceProduct(product: Product, requestedVariantId?: string | null) {
+export function useCommerceProduct(product: Product, choice?: { size?: string; frame?: string }) {
   const { data, isError } = useShopifyCatalog();
-  return { ...commerceView(product, isError ? [] : data, requestedVariantId), isError };
+  const sp = data ? findShopifyProduct(product.editorialName ?? product.name, data) : undefined;
+  const variant = sp && choice ? findVariant(sp, choice) : undefined;
+  const descriptionStatus: DescriptionStatus = isError ? 'error' : !data ? 'loading' : sp ? 'ready' : 'unmatched';
+  if (choice && sp && !variant) return { product: { ...withShopifyDescription(withShopifyTitle(product, sp), sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined }, shopifyProduct: sp, variant, isError, descriptionStatus };
+  return { product: applyShopifyCommerce(product, isError ? [] : data, variant), shopifyProduct: sp, variant, isError, descriptionStatus };
 }
