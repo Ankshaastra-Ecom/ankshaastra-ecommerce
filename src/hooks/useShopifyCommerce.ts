@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Product } from '@/data/products';
+import { paintingVariantCaption, resolvePaintingSelection } from '@/lib/painting-default-variant';
 import { fetchAllShopifyProducts, findShopifyProduct, findVariant, type ShopifyProduct, type ShopifyVariant } from '@/lib/shopify-storefront';
 
 export function useShopifyCatalog() {
@@ -34,10 +35,25 @@ export function applyShopifyCommerce(product: Product, catalog: ShopifyProduct[]
   };
 }
 
-export function useCommerceProduct(product: Product, choice?: { size?: string; frame?: string }) {
+/**
+ * Commerce view of one product. Vastu paintings resolve their variant through the shared default-variant resolver,
+ * so a card and the product page always show the same variant; `requestedVariantId` is the variant named in a link.
+ */
+export function commerceView(product: Product, catalog: ShopifyProduct[] | undefined, requestedVariantId?: string | null) {
+  const isPainting = !!product.sizeOptions?.length;
+  const sp = catalog ? findShopifyProduct(product.editorialName ?? product.name, catalog) : undefined;
+  if (!isPainting || !catalog || !sp) {
+    return { product: applyShopifyCommerce(product, catalog), shopifyProduct: sp, variant: undefined as ShopifyVariant | undefined, selection: isPainting ? resolvePaintingSelection(product, undefined) : undefined, caption: '' };
+  }
+  const selection = resolvePaintingSelection(product, sp, requestedVariantId);
+  const variant = selection?.variant;
+  const view = variant
+    ? applyShopifyCommerce(product, catalog, variant)
+    : { ...withShopifyTitle(product, sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined };
+  return { product: view, shopifyProduct: sp, variant, selection, caption: paintingVariantCaption(product, selection) };
+}
+
+export function useCommerceProduct(product: Product, requestedVariantId?: string | null) {
   const { data, isError } = useShopifyCatalog();
-  const sp = data ? findShopifyProduct(product.editorialName ?? product.name, data) : undefined;
-  const variant = sp && choice ? findVariant(sp, choice) : undefined;
-  if (choice && sp && !variant) return { product: { ...withShopifyTitle(product, sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined }, shopifyProduct: sp, variant, isError };
-  return { product: applyShopifyCommerce(product, isError ? [] : data, variant), shopifyProduct: sp, variant, isError };
+  return { ...commerceView(product, isError ? [] : data, requestedVariantId), isError };
 }

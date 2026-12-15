@@ -9,6 +9,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { products } from '@/data/products';
+import { commerceView, useShopifyCatalog } from '@/hooks/useShopifyCommerce';
+import { productPath } from '@/lib/painting-default-variant';
 import WatermarkImage from '@/components/product/WatermarkImage';
 import { Button } from '@/components/ui/button';
 import { matchesDiscovery } from '@/lib/shop-discovery';
@@ -28,6 +30,8 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
   const [query, setQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const navigate = useNavigate();
+  const { data: catalogData, isError: catalogError } = useShopifyCatalog();
+  const catalog = catalogError ? [] : catalogData;
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -51,11 +55,11 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
     localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
   };
 
-  const handleSelect = (productId: string, productName: string) => {
+  const handleSelect = (path: string, productName: string) => {
     saveRecentSearch(productName);
     onOpenChange(false);
     setQuery('');
-    navigate(`/product/${productId}`);
+    navigate(path);
   };
 
   const handleSearchTerm = (term: string) => {
@@ -91,14 +95,19 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
         {/* Autocomplete results */}
         {results.length > 0 && (
           <div className="border-t border-border max-h-80 overflow-y-auto">
-            {results.map((product) => {
+            {results.map((editorial) => {
+              // Paintings show the Shopify price of the variant their link opens.
+              const painting = editorial.sizeOptions?.length ? commerceView(editorial, catalog) : undefined;
+              const product = painting ? { ...painting.product, name: editorial.name } : editorial;
+              const priceLoading = !!painting && !!painting.product.commerceLoading;
+              const unavailable = !!painting && !priceLoading && !painting.product.inStock;
               const discount = product.originalPrice
                 ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
                 : 0;
               return (
                 <button
                   key={product.id}
-                  onClick={() => handleSelect(product.id, product.name)}
+                  onClick={() => handleSelect(productPath(product.id, painting?.variant), product.name)}
                   className="w-full flex items-center gap-3 p-3 hover:bg-muted/50 transition-colors text-left"
                 >
                   <div className="w-12 h-12 rounded-md overflow-hidden bg-muted flex-shrink-0">
@@ -114,8 +123,11 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
                     </div>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <span className="text-sm font-semibold text-primary">₹{product.price.toLocaleString()}</span>
-                    {discount > 0 && (
+                    {priceLoading ? <span role="status" aria-label="Loading price" className="block h-4 w-14 rounded bg-muted animate-pulse" />
+                      : unavailable ? <span className="text-xs font-medium text-muted-foreground">Unavailable</span>
+                      : <span className="text-sm font-semibold text-primary">₹{product.price.toLocaleString('en-IN')}</span>}
+                    {painting?.caption && !unavailable && <p className="text-[10px] text-muted-foreground">{painting.caption}</p>}
+                    {!priceLoading && !unavailable && discount > 0 && (
                       <p className="text-[10px] text-muted-foreground line-through">₹{product.originalPrice!.toLocaleString()}</p>
                     )}
                   </div>

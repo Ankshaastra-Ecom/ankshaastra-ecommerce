@@ -37,7 +37,7 @@ const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart,
           <div className="bg-card/95 backdrop-blur-md border-t border-border px-4 py-3 flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground truncate">{product.name}</p>
-              <p className="text-base font-bold text-primary">₹{product.price.toLocaleString()}</p>
+              <p className="text-base font-bold text-primary">{product.sizeOptions?.length && product.commerceLoading ? '…' : product.sizeOptions?.length && !product.inStock ? 'Unavailable' : `₹${product.price.toLocaleString('en-IN')}`}</p>
             </div>
             <Button
               size="sm"

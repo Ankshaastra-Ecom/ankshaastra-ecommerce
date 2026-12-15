@@ -579,7 +579,7 @@
 
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Check, Share2, Copy, MessageCircle, ChevronDown, Ruler, Frame } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -611,6 +611,7 @@ import { getProductById, products, type PaintingFrameId, type Product } from '@/
 import { getPaintingCartProduct } from '@/lib/painting-selection';
 import { useCommerceProduct } from '@/hooks/useShopifyCommerce';
 import { findVariant } from '@/lib/shopify-storefront';
+import { DEFAULT_PAINTING_FRAME, DEFAULT_PAINTING_SIZE_INDEX, paintingVariantFor, variantNumericId } from '@/lib/painting-default-variant';
 import SEO from '@/components/SEO';
 import { useCart } from '@/context/CartContext';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
@@ -624,8 +625,7 @@ const ProductDetail: React.FC = () => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [showCartAnimation, setShowCartAnimation] = useState(false);
-  const [sizeIndex, setSizeIndex] = useState(0);
-  const [frameId, setFrameId] = useState<PaintingFrameId>('gallery-wrap');
+  const [searchParams, setSearchParams] = useSearchParams();
   const isMobile = useIsMobile();
   const recentlyViewed = useRecentlyViewed(id);
 
@@ -633,22 +633,29 @@ const ProductDetail: React.FC = () => {
   useEffect(() => {
     setSelectedImageIndex(0);
     setQuantity(1);
-    setSizeIndex(0);
-    setFrameId('gallery-wrap');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [id]);
 
   const editorialProduct = id ? getProductById(id) : undefined;
-  const editorialSize = editorialProduct?.sizeOptions?.[sizeIndex];
-  const editorialFrame = editorialProduct?.frameOptions?.find(f => f.id === frameId);
-  // Shopify decides the variant, its price and whether it can be bought.
+  // Shopify decides the variant, its price and whether it can be bought. The selected variant lives in the URL
+  // (?variant=), so a card link opens exactly the variant it priced; without it the shared default resolver decides.
   const commerce = useCommerceProduct(
     editorialProduct ?? ({ id: '', name: '', category: '', price: 0, image: '', rating: 0, reviews: 0, description: '', benefits: [], specifications: {}, inStock: false } as Product),
-    editorialSize && editorialFrame ? { size: editorialSize.label, frame: editorialFrame.name } : undefined,
+    searchParams.get('variant'),
   );
+  const sizeIndex = commerce.selection?.sizeIndex ?? DEFAULT_PAINTING_SIZE_INDEX;
+  const frameId: PaintingFrameId = commerce.selection?.frameId ?? DEFAULT_PAINTING_FRAME;
+  const editorialFrame = editorialProduct?.frameOptions?.find(f => f.id === frameId);
   const product = editorialProduct ? commerce.product : undefined;
+  const variantAt = (size: number, frame: PaintingFrameId) => editorialProduct ? paintingVariantFor(editorialProduct, commerce.shopifyProduct, size, frame) : undefined;
+  const selectVariant = (size: number, frame: PaintingFrameId) => {
+    const v = variantAt(size, frame);
+    if (!v) return;
+    setSearchParams(prev => { const next = new URLSearchParams(prev); next.set('variant', variantNumericId(v.id)); return next; }, { replace: true });
+  };
   const shopifyPriceFor = (size?: string, frame?: string) => {
     const v = commerce.shopifyProduct && size && frame ? findVariant(commerce.shopifyProduct, { size, frame }) : undefined;
+    if (!commerce.shopifyProduct && !commerce.isError && product?.commerceLoading) return '…';
     return v ? `₹${Number(v.price.amount).toLocaleString('en-IN')}${v.availableForSale ? '' : ' (sold out)'}` : 'Unavailable';
   };
 
@@ -677,6 +684,9 @@ const ProductDetail: React.FC = () => {
   const frameOptions = product.frameOptions;
   const selectedSize = sizeOptions?.[sizeIndex];
   const unitPrice = product.price;
+  const isPainting = !!sizeOptions?.length;
+  const priceLoading = isPainting && !!product.commerceLoading;
+  const paintingUnavailable = isPainting && !priceLoading && !product.inStock;
   const selectedFrameName = frameOptions?.find(f => f.id === frameId)?.name;
 
   // Each size + frame combination is a distinct cart line item
@@ -785,7 +795,7 @@ const ProductDetail: React.FC = () => {
                       <div className="absolute inset-0 bg-black/0 group-hover/zoom:bg-black/10 transition-colors flex items-center justify-center">
                         <ZoomIn className="w-8 h-8 text-white opacity-0 group-hover/zoom:opacity-80 transition-opacity" />
                       </div>
-                      {!product.sizeOptions?.length && discount > 0 && (
+                      {!priceLoading && !paintingUnavailable && discount > 0 && (
                         <Badge className="absolute top-2 left-2 md:top-4 md:left-4 text-xs md:text-sm bg-destructive text-destructive-foreground">
                           -{discount}% OFF
                         </Badge>
@@ -853,15 +863,21 @@ const ProductDetail: React.FC = () => {
 
                 {/* Price */}
                 <div className="flex items-center gap-4 mb-6">
-                  <span className="text-4xl font-bold text-primary">
-                    ₹{unitPrice.toLocaleString()}
-                  </span>
-                  {!product.sizeOptions?.length && product.originalPrice && (
+                  {priceLoading ? (
+                    <span role="status" aria-label="Loading price" className="block h-10 w-32 rounded bg-muted animate-pulse" />
+                  ) : paintingUnavailable ? (
+                    <span className="text-2xl font-semibold text-muted-foreground">Unavailable</span>
+                  ) : (
+                    <span className="text-4xl font-bold text-primary">
+                      ₹{unitPrice.toLocaleString('en-IN')}
+                    </span>
+                  )}
+                  {!priceLoading && !paintingUnavailable && product.originalPrice && (
                     <span className="text-xl text-muted-foreground line-through">
                       ₹{product.originalPrice.toLocaleString()}
                     </span>
                   )}
-                  {!product.sizeOptions?.length && discount > 0 && (
+                  {!priceLoading && !paintingUnavailable && discount > 0 && (
                     <Badge variant="secondary" className="text-sage">
                       You save ₹{(product.originalPrice! - product.price).toLocaleString()}
                     </Badge>
@@ -895,11 +911,12 @@ const ProductDetail: React.FC = () => {
                       <select
                         id="painting-size"
                         value={sizeIndex}
-                        onChange={(event) => setSizeIndex(Number(event.target.value))}
+                        disabled={priceLoading}
+                        onChange={(event) => selectVariant(Number(event.target.value), frameId)}
                         className="w-full min-h-11 appearance-none rounded-xl border border-primary/20 bg-background pl-3 pr-9 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-ring"
                       >
                         {sizeOptions.map((size, i) => (
-                          <option key={size.label} value={i}>
+                          <option key={size.label} value={i} disabled={!variantAt(i, frameId)}>
                             {size.label.replace(' inch', '')} — {shopifyPriceFor(size.label, editorialFrame?.name)}
                           </option>
                         ))}
@@ -913,12 +930,13 @@ const ProductDetail: React.FC = () => {
                       <select
                         id="painting-framing"
                         value={frameId}
-                        onChange={(event) => setFrameId(event.target.value as PaintingFrameId)}
+                        disabled={priceLoading}
+                        onChange={(event) => selectVariant(sizeIndex, event.target.value as PaintingFrameId)}
                         aria-describedby="painting-framing-description"
                         className="w-full min-h-11 appearance-none rounded-xl border border-primary/20 bg-background pl-3 pr-9 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-ring"
                       >
                         {frameOptions.map((frame) => (
-                          <option key={frame.id} value={frame.id}>
+                          <option key={frame.id} value={frame.id} disabled={!variantAt(sizeIndex, frame.id)}>
                             {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — {shopifyPriceFor(selectedSize?.label, frame.name)}
                           </option>
                         ))}
@@ -935,7 +953,7 @@ const ProductDetail: React.FC = () => {
                         <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Your selection</p>
                         <p className="mt-0.5 text-xs font-medium leading-relaxed">{selectedSize?.label.replace(' inch', '″')} · {selectedFrameName?.replace(' (Pinecone Wood)', '')}</p>
                       </div>
-                      <span className="shrink-0 text-lg font-bold text-primary">{product.inStock ? `₹${unitPrice.toLocaleString('en-IN')}` : 'Unavailable'}</span>
+                      <span className="shrink-0 text-lg font-bold text-primary">{priceLoading ? '…' : product.inStock ? `₹${unitPrice.toLocaleString('en-IN')}` : 'Unavailable'}</span>
                     </div>
                   </section>
                 )}

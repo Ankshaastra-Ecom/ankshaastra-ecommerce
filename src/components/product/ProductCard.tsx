@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Product } from '@/data/products';
 import WatermarkImage from '@/components/product/WatermarkImage';
 import { useCommerceProduct } from '@/hooks/useShopifyCommerce';
+import { productPath } from '@/lib/painting-default-variant';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useAuth } from '@/context/AuthContext';
@@ -18,7 +19,12 @@ interface ProductCardProps {
 
 const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, compact = false }) => {
   // Price, compare-at price and availability come from Shopify.
-  const { product } = useCommerceProduct(editorialProduct);
+  const { product, variant, caption } = useCommerceProduct(editorialProduct);
+  // Paintings show the price of the variant their link opens, never a local or "from" price.
+  const isPainting = !!product.sizeOptions?.length;
+  const priceLoading = isPainting && !!product.commerceLoading;
+  const paintingUnavailable = isPainting && !priceLoading && !product.inStock;
+  const href = productPath(product.id, isPainting ? variant : undefined);
   const navigate = useNavigate();
   const { addItem, isInCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
@@ -41,7 +47,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (product.sizeOptions?.length) { navigate(`/product/${product.id}`); return; }
+    if (product.sizeOptions?.length) { navigate(href); return; }
     addItem(product).then(ok => ok && toast({
       title: "Added to Cart",
       description: `${product.name} has been added to your cart.`,
@@ -55,11 +61,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
 
   if (compact) {
     const needsOptions = !!product.sizeOptions?.length;
-    const unavailable = !product.inStock || !!product.comingSoon;
+    const unavailable = !product.inStock || !!product.comingSoon || priceLoading;
     const purchase = async (buyNow: boolean) => {
       if (unavailable) return;
       if (needsOptions) {
-        navigate(`/product/${product.id}`);
+        navigate(href);
         return;
       }
       if (!isInCart(product.id) && !(await addItem(product))) return;
@@ -68,28 +74,31 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
     };
     return (
       <article aria-label={product.name} className="rounded-xl border border-border bg-card overflow-hidden flex flex-col">
-        <Link to={`/product/${product.id}`} className="block relative aspect-[3/2] sm:aspect-[5/4] bg-muted overflow-hidden" aria-label={`View ${product.name}`}>
+        <Link to={href} className="block relative aspect-[3/2] sm:aspect-[5/4] bg-muted overflow-hidden" aria-label={`View ${product.name}`}>
           <WatermarkImage src={product.image} alt={product.name} className="w-full h-full object-contain" />
           {newArrival && <span className="absolute top-2 right-2 bg-primary text-primary-foreground px-2 py-1 rounded-md text-[9px] sm:text-[10px] font-semibold">New</span>}
           {product.bestSeller && <span className="absolute top-2 left-2 bg-card/95 text-primary px-2 py-1 rounded-md text-[9px] sm:text-[10px] font-semibold">Best Seller</span>}
         </Link>
         <div className="p-2.5 sm:p-3 flex flex-col flex-1">
-          <Link to={`/product/${product.id}`} className="font-display font-semibold text-xs sm:text-base leading-snug line-clamp-2 min-h-[2.6em] hover:text-primary">{product.name}</Link>
-          <p className="text-primary font-bold text-sm sm:text-lg mt-1 mb-2">{needsOptions ? 'From ' : ''}₹{product.price.toLocaleString('en-IN')}</p>
-          {!needsOptions && discount > 0 && <p className="text-[10px] sm:text-xs text-muted-foreground mb-2"><span className="line-through">₹{product.originalPrice!.toLocaleString('en-IN')}</span><span className="text-sage ml-1.5">Save ₹{(product.originalPrice! - product.price).toLocaleString('en-IN')}</span></p>}
+          <Link to={href} className="font-display font-semibold text-xs sm:text-base leading-snug line-clamp-2 min-h-[2.6em] hover:text-primary">{product.name}</Link>
+          {priceLoading ? <span role="status" aria-label="Loading price" className="block h-5 sm:h-7 w-20 rounded bg-muted animate-pulse mt-1 mb-2" />
+            : paintingUnavailable ? <p className="text-muted-foreground font-semibold text-sm sm:text-base mt-1 mb-2">Unavailable</p>
+            : <p className={`text-primary font-bold text-sm sm:text-lg mt-1 ${caption ? 'mb-0.5' : 'mb-2'}`}>₹{product.price.toLocaleString('en-IN')}</p>}
+          {caption && !paintingUnavailable && <p className="text-[10px] sm:text-xs text-muted-foreground mb-2">{caption}</p>}
+          {!priceLoading && !paintingUnavailable && discount > 0 && <p className="text-[10px] sm:text-xs text-muted-foreground mb-2"><span className="line-through">₹{product.originalPrice!.toLocaleString('en-IN')}</span><span className="text-sage ml-1.5">Save ₹{(product.originalPrice! - product.price).toLocaleString('en-IN')}</span></p>}
           <div className="mt-auto flex gap-1.5">
             <Button className="flex-1 min-h-11 h-11 px-2 text-xs sm:text-sm font-semibold" disabled={unavailable} onClick={() => purchase(true)}>Buy Now</Button>
             <Button variant="outline" size="icon" aria-label={!needsOptions && isInCart(product.id) ? 'In Cart' : 'Add to Cart'} title={!needsOptions && isInCart(product.id) ? 'In Cart' : 'Add to Cart'} className="shrink-0 w-11 h-11 border-primary/40 text-primary" disabled={unavailable || (!needsOptions && isInCart(product.id))} onClick={() => purchase(false)}><ShoppingCart className="w-4 h-4" /></Button>
           </div>
           {needsOptions && <p className="text-[10px] text-muted-foreground text-center mt-1.5">Select size & frame first</p>}
-          {unavailable && <p className="text-xs text-muted-foreground mt-1">{product.comingSoon ? 'Coming Soon' : 'Out of Stock'}</p>}
+          {unavailable && !isPainting && <p className="text-xs text-muted-foreground mt-1">{product.comingSoon ? 'Coming Soon' : 'Out of Stock'}</p>}
         </div>
       </article>
     );
   }
 
   return (
-    <Link to={`/product/${product.id}`} className="group">
+    <Link to={href} className="group">
       <div className="card-spiritual overflow-hidden">
         {/* Image Container */}
         <div className="relative aspect-square overflow-hidden bg-muted">
@@ -101,7 +110,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
           
           {/* Badges */}
           <div className="absolute top-3 left-3 flex flex-col gap-2">
-            {discount > 0 && (
+            {discount > 0 && !priceLoading && !paintingUnavailable && (
               <Badge className="bg-destructive text-destructive-foreground text-xs">
                 -{discount}%
               </Badge>
@@ -201,19 +210,26 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
           </div>
 
           {/* Price */}
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-bold text-primary">
-              {product.sizeOptions?.length ? 'From ' : ''}₹{product.price.toLocaleString()}
-            </span>
-            {product.originalPrice && (
-              <span className="text-sm text-muted-foreground line-through">
-                ₹{product.originalPrice.toLocaleString()}
+          {priceLoading ? (
+            <span role="status" aria-label="Loading price" className="block h-7 w-24 rounded bg-muted animate-pulse" />
+          ) : paintingUnavailable ? (
+            <span className="text-base font-semibold text-muted-foreground">Unavailable</span>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="text-lg font-bold text-primary">
+                ₹{product.price.toLocaleString('en-IN')}
               </span>
-            )}
-          </div>
+              {product.originalPrice && (
+                <span className="text-sm text-muted-foreground line-through">
+                  ₹{product.originalPrice.toLocaleString('en-IN')}
+                </span>
+              )}
+            </div>
+          )}
+          {caption && !paintingUnavailable && <p className="text-xs text-muted-foreground mt-0.5">{caption}</p>}
 
           {/* Stock Status */}
-          {product.comingSoon ? (
+          {priceLoading ? null : product.comingSoon ? (
             <p className="text-xs mt-2 text-muted-foreground">○ Launching soon</p>
           ) : !product.inStock ? (
             <p className="text-xs mt-2 text-destructive">○ Out of Stock</p>

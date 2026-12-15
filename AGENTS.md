@@ -24,3 +24,4 @@
 - Shopify orders sync only through the HMAC-verified `shopify-webhook` function into `shopify_*` tables via security-definer upsert functions; legacy `orders`/`order_items` stay as history.
 - Payment method is derived from Shopify gateway names only (`_shared/shopify-orders.ts`), never from payment status.
 - Shopify invoices use Shopify tax lines verbatim (`src/utils/generateShopifyInvoice.ts`); no hardcoded GST split, no invented GSTIN/HSN.
+- Vastu painting cards, search rows and the product page resolve their variant only through `src/lib/painting-default-variant.ts` (via `commerceView`); the selected variant lives in `?variant=` so a link always opens the variant it priced. Never show a local or "From" painting price.
