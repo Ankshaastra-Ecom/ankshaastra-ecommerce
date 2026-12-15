@@ -382,6 +382,8 @@ export interface Product {
   shopifyMatched?: boolean;
   currency?: string;
   commerceLoading?: boolean;
+   /** Original local catalog name, kept when `name` is replaced by the Shopify title for display. */
+  editorialName?: string;
 }
 
 export type PaintingFrameId = 'rolled' | 'gallery-wrap' | 'floating-black' | 'floating-white' | 'floating-brown' | 'floating-golden';
