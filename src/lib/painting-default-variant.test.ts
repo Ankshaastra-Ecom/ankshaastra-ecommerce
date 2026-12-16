@@ -11,7 +11,7 @@ const v = (n: number, size: string, frame: string, price: string, compare: strin
   selectedOptions: [{ name: 'Size (Inches)', value: size }, { name: 'Framing', value: frame }],
 });
 const shopify = (variants: ShopifyVariant[]): ShopifyProduct => ({
-  id: 'gid://shopify/Product/15576197562583', handle: 'vyapar-samridhi-vastu-painting', title: 'Vyapar Samridhi Vastu Painting - Business Profits', description: '', descriptionHtml: '', availableForSale: true, options: [], variants,
+  id: 'gid://shopify/Product/15576195399895', handle: 'vyapar-samridhi-vastu-painting', title: 'Vyapar Samridhi Vastu Painting - Business Profits', description: '', descriptionHtml: '', availableForSale: true, options: [], variants,
 });
 // Shopify writes the smallest canvas as "8 x 12"; the site lists it as "12 x 8 inch".
 const variants = (soldOut: number[] = []) => [
