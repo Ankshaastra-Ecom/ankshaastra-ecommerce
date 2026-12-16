@@ -580,7 +580,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Share2, Copy, MessageCircle, ChevronDown, Ruler, Frame } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Share2, Copy, MessageCircle, ChevronDown, Ruler, Frame, Sparkles, CheckCircle2 } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { VastuBottomSections } from '@/components/product/VastuPromo';
@@ -877,62 +877,92 @@ const ProductDetail: React.FC = () => {
 
                 {/* Size & Frame Selection (Vastu Paintings) */}
                 {sizeOptions && frameOptions && (
-                  <section aria-label="Customize your painting" className="mb-5 overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-sm">
-                    <div className="flex items-center gap-3 border-b border-primary/10 bg-primary/5 px-4 py-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Frame className="h-4 w-4" aria-hidden="true" /></span>
-                      <div>
-                        <h2 className="text-base font-display font-semibold">Make it yours</h2>
-                        <p className="text-xs text-muted-foreground">Choose your size and frame finish</p>
-                      </div>
-                    </div>
-                    <div className="space-y-3 p-4">
-                    <div>
-                      <label htmlFor="painting-size" className="flex items-center gap-1.5 text-xs font-semibold mb-1.5"><Ruler className="h-3.5 w-3.5 text-primary" aria-hidden="true" />Select Size <span className="text-muted-foreground font-normal">(inches)</span></label>
-                      <div className="relative">
-                      <select
-                        id="painting-size"
-                        value={sizeIndex}
-                        onChange={(event) => setSizeIndex(Number(event.target.value))}
-                        className="w-full min-h-11 appearance-none rounded-xl border border-primary/20 bg-background pl-3 pr-9 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-ring"
-                      >
-                        {sizeOptions.map((size, i) => (
-                          <option key={size.label} value={i}>
-                            {size.label.replace(' inch', '')} — {shopifyPriceFor(size.label, editorialFrame?.name)}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
-                      </div>
-                    </div>
-                    <div>
-                      <label htmlFor="painting-framing" className="flex items-center gap-1.5 text-xs font-semibold mb-1.5"><Frame className="h-3.5 w-3.5 text-primary" aria-hidden="true" />Select Framing</label>
-                      <div className="relative">
-                      <select
-                        id="painting-framing"
-                        value={frameId}
-                        onChange={(event) => setFrameId(event.target.value as PaintingFrameId)}
-                        aria-describedby="painting-framing-description"
-                        className="w-full min-h-11 appearance-none rounded-xl border border-primary/20 bg-background pl-3 pr-9 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-ring"
-                      >
-                        {frameOptions.map((frame) => (
-                          <option key={frame.id} value={frame.id}>
-                            {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — {shopifyPriceFor(selectedSize?.label, frame.name)}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
-                      </div>
-                      <p id="painting-framing-description" className="text-xs text-muted-foreground mt-2 leading-relaxed">
-                        {frameOptions.find(frame => frame.id === frameId)?.description}
-                      </p>
-                    </div>
-                    </div>
-                    <div className="flex items-center justify-between gap-3 border-t border-primary/10 bg-primary/5 px-4 py-3">
+                  <section aria-label="Customize your painting" className="relative mb-6 overflow-hidden rounded-[1.25rem] border border-primary/20 bg-card shadow-soft">
+                    <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-accent/10 blur-2xl" aria-hidden="true" />
+                    <div className="relative flex items-center gap-3 border-b border-primary/10 bg-gradient-to-br from-primary/15 via-primary/5 to-accent/10 px-4 py-4 sm:px-5">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-soft">
+                        <Frame className="h-5 w-5" aria-hidden="true" />
+                      </span>
                       <div className="min-w-0">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Your selection</p>
-                        <p className="mt-0.5 text-xs font-medium leading-relaxed">{selectedSize?.label.replace(' inch', '″')} · {selectedFrameName?.replace(' (Pinecone Wood)', '')}</p>
+                        <div className="flex items-center gap-2">
+                          <h2 className="font-display text-lg font-semibold text-foreground">Make it yours</h2>
+                          <Sparkles className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                        </div>
+                        <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">Choose your size and frame finish</p>
                       </div>
-                      <span className="shrink-0 text-lg font-bold text-primary">{product.inStock ? `₹${unitPrice.toLocaleString('en-IN')}` : 'Unavailable'}</span>
+                    </div>
+
+                    <div className="relative space-y-5 p-4 sm:p-5">
+                      <div>
+                        <label htmlFor="painting-size" className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <Ruler className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          Select Size <span className="font-normal text-muted-foreground">(inches)</span>
+                          <span className="ml-auto text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Step 1</span>
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="painting-size"
+                            value={sizeIndex}
+                            onChange={(event) => setSizeIndex(Number(event.target.value))}
+                            className="min-h-12 w-full appearance-none rounded-xl border border-primary/25 bg-background py-3 pl-4 pr-11 text-sm font-medium text-foreground shadow-sm transition-all hover:border-primary/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25 sm:text-base"
+                          >
+                            {sizeOptions.map((size, i) => (
+                              <option key={size.label} value={i}>
+                                {size.label.replace(' inch', '')} — {shopifyPriceFor(size.label, editorialFrame?.name)}
+                              </option>
+                            ))}
+                          </select>
+                          <span className="pointer-events-none absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary/10">
+                            <ChevronDown className="h-4 w-4 text-primary" aria-hidden="true" />
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="painting-framing" className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <Frame className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          Select Framing
+                          <span className="ml-auto text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Step 2</span>
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="painting-framing"
+                            value={frameId}
+                            onChange={(event) => setFrameId(event.target.value as PaintingFrameId)}
+                            aria-describedby="painting-framing-description"
+                            className="min-h-12 w-full appearance-none rounded-xl border border-primary/25 bg-background py-3 pl-4 pr-11 text-sm font-medium text-foreground shadow-sm transition-all hover:border-primary/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25 sm:text-base"
+                          >
+                            {frameOptions.map((frame) => (
+                              <option key={frame.id} value={frame.id}>
+                                {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — {shopifyPriceFor(selectedSize?.label, frame.name)}
+                              </option>
+                            ))}
+                          </select>
+                          <span className="pointer-events-none absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary/10">
+                            <ChevronDown className="h-4 w-4 text-primary" aria-hidden="true" />
+                          </span>
+                        </div>
+                        <p id="painting-framing-description" className="mt-2.5 flex items-start gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                          <Frame className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                          <span>{frameOptions.find(frame => frame.id === frameId)?.description}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div aria-live="polite" aria-atomic="true" className="relative flex items-center justify-between gap-3 overflow-hidden border-t border-primary/10 bg-secondary px-4 py-4 text-secondary-foreground sm:px-5">
+                      <div className="pointer-events-none absolute -bottom-12 -left-8 h-28 w-28 rounded-full bg-primary/20 blur-2xl" aria-hidden="true" />
+                      <div className="relative flex min-w-0 items-center gap-3">
+                        <CheckCircle2 className="h-5 w-5 shrink-0 text-secondary-foreground/80" aria-hidden="true" />
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-secondary-foreground/70">Your selection</p>
+                          <p className="mt-1 text-xs font-medium leading-relaxed sm:text-sm">{selectedSize?.label.replace(' inch', '″')} · {selectedFrameName?.replace(' (Pinecone Wood)', '')}</p>
+                        </div>
+                      </div>
+                      <span className="relative shrink-0 font-display text-xl font-bold sm:text-2xl">{product.inStock ? `₹${unitPrice.toLocaleString('en-IN')}` : 'Unavailable'}</span>
                     </div>
                   </section>
                 )}
