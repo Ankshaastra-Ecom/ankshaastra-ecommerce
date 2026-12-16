@@ -93,7 +93,11 @@ describe('Shopify-backed product description', () => {
     const { container, rerender } = render(<ShopifyDescription status="ready" html={html} />);
     expect(container.textContent).toBe('Intro text.');
     rerender(<ShopifyDescription part="details" status="ready" html={html} />);
-    expect(container.textContent).toContain('Wooden box.');
+    // Each Shopify heading becomes a collapsible row; the first one starts open.
+    expect(screen.getAllByRole('button').map(b => b.textContent)).toEqual(['Benefits', 'Packaging']);
+    expect(screen.getByRole('button', { name: 'Benefits' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Packaging' }).getAttribute('aria-expanded')).toBe('false');
+    expect(container.textContent).toContain('One');
     expect(container.textContent).not.toContain('Intro text.');
     rerender(<ShopifyDescription part="details" status="loading" html={html} />);
     expect(container.innerHTML).toBe('');

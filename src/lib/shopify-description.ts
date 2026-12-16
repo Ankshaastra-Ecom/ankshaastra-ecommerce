@@ -27,3 +27,22 @@ export function splitShopifyDescription(html: string): { intro: string; details:
   root.childNodes.forEach(n => { if (n === heading) after = true; if (after) details += html_(n); else intro += html_(n); });
   return { intro: intro.trim(), details };
 }
+
+/**
+ * Breaks the headed part of a Shopify description into one section per heading, so the
+ * product page can show each as a collapsible row. Content always stays Shopify's own.
+ */
+export function shopifyDescriptionSections(html: string): { title: string; html: string }[] {
+  const { details } = splitShopifyDescription(html);
+  if (!details) return [];
+  const root = new DOMParser().parseFromString(`<div>${details}</div>`, 'text/html').body.firstElementChild;
+  const sections: { title: string; html: string }[] = [];
+  root?.childNodes.forEach(n => {
+    if (n.nodeType === 1 && /^H[1-6]$/.test((n as Element).tagName)) {
+      sections.push({ title: (n.textContent ?? '').trim(), html: '' });
+    } else if (sections.length) {
+      sections[sections.length - 1].html += n.nodeType === 1 ? (n as Element).outerHTML : n.textContent ?? '';
+    }
+  });
+  return sections.filter(s => s.title);
+}

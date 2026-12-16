@@ -1,5 +1,7 @@
 import React from 'react';
-import { splitShopifyDescription } from '@/lib/shopify-description';
+import * as Accordion from '@radix-ui/react-accordion';
+import { Plus } from 'lucide-react';
+import { shopifyDescriptionSections, splitShopifyDescription } from '@/lib/shopify-description';
 import type { DescriptionStatus } from '@/hooks/useShopifyCommerce';
 
 interface Props { html?: string; status: DescriptionStatus; /** 'intro' = opening block beside the price; 'details' = the remaining sections. */ part?: 'intro' | 'details' }
@@ -8,8 +10,26 @@ interface Props { html?: string; status: DescriptionStatus; /** 'intro' = openin
 const ShopifyDescription: React.FC<Props> = ({ html, status, part = 'intro' }) => {
   if (part === 'details') {
     if (status !== 'ready') return null;
-    const { details } = splitShopifyDescription(html ?? '');
-    return details ? <div className="product-description product-description-details" dangerouslySetInnerHTML={{ __html: details }} /> : null;
+    const sections = shopifyDescriptionSections(html ?? '');
+    if (!sections.length) return null;
+    // One collapsible row per Shopify heading; the first opens by default.
+    return (
+      <Accordion.Root type="single" collapsible defaultValue="section-0" className="border-t border-border">
+        {sections.map((s, i) => (
+          <Accordion.Item key={i} value={`section-${i}`} className="border-b border-border">
+            <Accordion.Header className="flex">
+              <Accordion.Trigger className="group flex min-h-12 flex-1 items-center justify-between gap-4 py-3 text-left font-display text-base font-semibold text-foreground">
+                {s.title}
+                <Plus className="h-5 w-5 shrink-0 text-primary transition-transform duration-200 group-data-[state=open]:rotate-45" aria-hidden="true" />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
+              <div className="product-description product-description-details pb-4 text-sm" dangerouslySetInnerHTML={{ __html: s.html }} />
+            </Accordion.Content>
+          </Accordion.Item>
+        ))}
+      </Accordion.Root>
+    );
   }
   if (status === 'loading') {
     return (
