@@ -73,12 +73,13 @@ export function commerceView(product: Product, catalog: ShopifyProduct[] | undef
 }
 
 export function useCommerceProduct(product: Product, choice?: { size?: string; frame?: string }, requestedVariantId?: string | null) {
-  const { data, isError } = useShopifyCatalog();
+  const { data, isError, refetch } = useShopifyCatalog();
+  const retry = () => { void refetch(); };
   const sp = data ? findShopifyProduct(product.editorialName ?? product.name, data) : undefined;
   const descriptionStatus: DescriptionStatus = isError ? 'error' : !data ? 'loading' : sp ? 'ready' : 'unmatched';
   // Without an explicit size/frame choice (cards), paintings open on their default variant.
-  if (!choice && product.sizeOptions?.length) return { ...commerceView(product, isError ? [] : data, requestedVariantId), isError, descriptionStatus };
+  if (!choice && product.sizeOptions?.length) return { ...commerceView(product, isError ? [] : data, requestedVariantId), isError, descriptionStatus, retry };
   const variant = sp && choice ? findVariant(sp, choice) : undefined;
-  if (choice && sp && !variant) return { product: { ...withShopifyDescription(withShopifyTitle(product, sp), sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined }, shopifyProduct: sp, variant, caption: '', isError, descriptionStatus };
-  return { product: applyShopifyCommerce(product, isError ? [] : data, variant), shopifyProduct: sp, variant, caption: '', isError, descriptionStatus };
+  if (choice && sp && !variant) return { product: { ...withShopifyDescription(withShopifyTitle(product, sp), sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined }, shopifyProduct: sp, variant, caption: '', isError, descriptionStatus, retry };
+  return { product: applyShopifyCommerce(product, isError ? [] : data, variant), shopifyProduct: sp, variant, caption: '', isError, descriptionStatus, retry };
 }
