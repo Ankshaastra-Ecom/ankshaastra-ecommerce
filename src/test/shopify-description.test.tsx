@@ -26,28 +26,32 @@ const business: ShopifyProduct = {
 const local = (name: string): Product => products.find(p => p.name === name)!;
 
 describe('Shopify-backed product description', () => {
-  it('pins the Lakshmi painting to the Lakshmi record whatever the catalog order', () => {
-    expect(SHOPIFY_PRODUCT_ID_OVERRIDES['Vyapar Samridhi Vastu Painting']).toBe(lakshmi.id);
-    expect(findShopifyProduct('Vyapar Samridhi Vastu Painting', [business, lakshmi])?.id).toBe(lakshmi.id);
-    expect(findShopifyProduct('Vyapar Samridhi Vastu Painting', [lakshmi, business])?.id).toBe(lakshmi.id);
+  it('pins Vyapar Samridhi to the Active Business Profits record whatever the catalog order', () => {
+    expect(SHOPIFY_PRODUCT_ID_OVERRIDES['Vyapar Samridhi Vastu Painting']).toBe(business.id);
+    expect(findShopifyProduct('Vyapar Samridhi Vastu Painting', [business, lakshmi])?.id).toBe(business.id);
+    expect(findShopifyProduct('Vyapar Samridhi Vastu Painting', [lakshmi, business])?.id).toBe(business.id);
+  });
+  it('never falls back to the Draft Lakshmi listing: if the pinned product is missing the page is unmatched', () => {
+    expect(findShopifyProduct('Vyapar Samridhi Vastu Painting', [lakshmi])).toBeUndefined();
   });
 
   it('description, price and variant all come from the same Shopify product', () => {
     const p = applyShopifyCommerce(local('Vyapar Samridhi Vastu Painting'), [business, lakshmi]);
-    expect(p.descriptionHtml).toBe(LAKSHMI_HTML);
-    expect(p.description).toBe(lakshmi.description);
-    expect(p.price).toBe(1500);
-    expect(p.shopifyVariantId).toBe('lakshmi-v1');
+    expect(p.descriptionHtml).toBe(business.descriptionHtml);
+    expect(p.description).toBe(business.description);
+    expect(p.name).toBe(business.title);
+    expect(p.price).toBe(999);
+    expect(p.shopifyVariantId).toBe('business-v1');
     expect(p.descriptionFromShopify).toBe(true);
   });
 
   it('local text cannot override or reappear (spread order, loading, unmatched, empty)', () => {
     const base = local('Vyapar Samridhi Vastu Painting');
     expect(base.description.length).toBeGreaterThan(0);
-    expect(withShopifyDescription({ ...base, description: 'LOCAL' }, lakshmi).description).toBe(lakshmi.description);
+    expect(withShopifyDescription({ ...base, description: 'LOCAL' }, business).description).toBe(business.description);
     expect(applyShopifyCommerce(base, undefined).description).toBe('');
     expect(applyShopifyCommerce(base, []).description).toBe('');
-    const empty = applyShopifyCommerce(base, [{ ...lakshmi, description: '', descriptionHtml: '' }]);
+    const empty = applyShopifyCommerce(base, [{ ...business, description: '', descriptionHtml: '' }]);
     expect(empty.description).toBe('');
     expect(empty.descriptionHtml).toBe('');
   });
