@@ -99,7 +99,7 @@ export function findShopifyProduct(name: string, catalog: ShopifyProduct[]): Sho
     ?? (short !== slug ? catalog.find(p => p.handle === short || p.handle.startsWith(`${short}-`)) : undefined);
 }
 
-const optionKind = (name: string): 'size' | 'frame' | null =>
+export const optionKind = (name: string): 'size' | 'frame' | null =>
   /size|dimension/i.test(name) ? 'size' : /fram|finish/i.test(name) ? 'frame' : null;
 
 /** "12 x 8 inch", "8x12" and "8 X 12" are the same canvas: compare sorted dimensions. */
