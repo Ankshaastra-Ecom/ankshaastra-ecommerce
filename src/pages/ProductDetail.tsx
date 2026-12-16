@@ -708,7 +708,8 @@ const ProductDetail: React.FC = () => {
       '@type': 'Offer',
       price: unitPrice,
       priceCurrency: product.currency ?? 'INR',
-      availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      // No availability is claimed while Shopify could not be reached.
+      ...(commerce.isError ? {} : { availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }),
       seller: { '@type': 'Organization', name: 'Ankshaastra' },
     },
     aggregateRating: {
@@ -872,7 +873,14 @@ const ProductDetail: React.FC = () => {
 
                 {/* Stock Status */}
                 <div className="mb-6">
-                  <StockWarning stock={undefined} inStock={product.inStock} />
+                  {commerce.isError ? (
+                    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-destructive/10 px-3 py-2">
+                      <span className="text-sm font-medium text-destructive">We couldn't load live price and availability right now.</span>
+                      <Button type="button" size="sm" variant="outline" onClick={commerce.retry}>Retry</Button>
+                    </div>
+                  ) : (
+                    <StockWarning stock={undefined} inStock={product.inStock} />
+                  )}
                 </div>
 
                 {/* Size & Frame Selection (Vastu Paintings) */}
