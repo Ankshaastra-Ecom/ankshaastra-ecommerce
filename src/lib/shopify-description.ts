@@ -8,3 +8,22 @@ import DOMPurify from 'dompurify';
 export function sanitizeShopifyDescription(html: string): string {
   return DOMPurify.sanitize(html ?? '', { FORBID_ATTR: ['style'] });
 }
+
+/**
+ * Splits a sanitised Shopify description at its first heading: the text before it is the
+ * intro (shown beside the price) and the headed sections follow as a full-width block below
+ * the purchase controls, so a long description never pushes size/frame selection off screen.
+ * A description without headings, or one that opens with a heading, is all intro/all details.
+ */
+export function splitShopifyDescription(html: string): { intro: string; details: string } {
+  const clean = sanitizeShopifyDescription(html);
+  const root = new DOMParser().parseFromString(`<div>${clean}</div>`, 'text/html').body.firstElementChild;
+  const heading = root && Array.from(root.children).find(el => /^H[1-6]$/.test(el.tagName));
+  if (!root || !heading) return { intro: clean, details: '' };
+  const html_ = (n: ChildNode) => (n.nodeType === 1 ? (n as Element).outerHTML : n.textContent ?? '');
+  let intro = '';
+  let details = '';
+  let after = false;
+  root.childNodes.forEach(n => { if (n === heading) after = true; if (after) details += html_(n); else intro += html_(n); });
+  return { intro: intro.trim(), details };
+}

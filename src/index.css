@@ -313,4 +313,6 @@
   .product-description ol { @apply list-decimal pl-6 space-y-1; }
   .product-description strong, .product-description b { @apply text-foreground font-semibold; }
   .product-description a { @apply text-primary underline; }
+  .product-description-details > :first-child { @apply mt-0; }
+  .product-description-details h3 { @apply mt-6 pb-1 border-b border-border; }
 }

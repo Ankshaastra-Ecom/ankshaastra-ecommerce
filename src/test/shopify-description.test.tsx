@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { findShopifyProduct, SHOPIFY_PRODUCT_ID_OVERRIDES, type ShopifyProduct } from '@/lib/shopify-storefront';
 import { applyShopifyCommerce, withShopifyDescription } from '@/hooks/useShopifyCommerce';
-import { sanitizeShopifyDescription } from '@/lib/shopify-description';
+import { sanitizeShopifyDescription, splitShopifyDescription } from '@/lib/shopify-description';
 import ShopifyDescription from '@/components/product/ShopifyDescription';
 import { getProductById, products, type Product } from '@/data/products';
 
@@ -81,6 +81,21 @@ describe('Shopify-backed product description', () => {
     expect(container.querySelectorAll('.product-description li').length).toBe(2);
     expect(container.textContent).toContain('classic Raja Ravi Varma style');
     rerender(<ShopifyDescription status="ready" html="" />);
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('shows the opening paragraph by the price and the remaining Shopify sections below', () => {
+    const html = '<p>Intro text.</p><h3>Benefits</h3><ul><li>One</li></ul><h3>Packaging</h3><p>Wooden box.</p>';
+    const { intro, details } = splitShopifyDescription(html);
+    expect(intro).toBe('<p>Intro text.</p>');
+    expect(details).toBe('<h3>Benefits</h3><ul><li>One</li></ul><h3>Packaging</h3><p>Wooden box.</p>');
+    expect(splitShopifyDescription('<p>Only one.</p>')).toEqual({ intro: '<p>Only one.</p>', details: '' });
+    const { container, rerender } = render(<ShopifyDescription status="ready" html={html} />);
+    expect(container.textContent).toBe('Intro text.');
+    rerender(<ShopifyDescription part="details" status="ready" html={html} />);
+    expect(container.textContent).toContain('Wooden box.');
+    expect(container.textContent).not.toContain('Intro text.');
+    rerender(<ShopifyDescription part="details" status="loading" html={html} />);
     expect(container.innerHTML).toBe('');
   });
 });

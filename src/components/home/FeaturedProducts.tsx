@@ -15,7 +15,7 @@ const FeaturedProducts: React.FC = () => {
   return (
     <section id="home-products" aria-label="Shop by category" className="py-6 md:py-10 bg-background">
       <div className="container-custom">
-        <div className="flex gap-2 mb-5" role="group" aria-label="Product categories">
+        <div className="flex gap-2 mb-5 -mx-4 px-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>button]:shrink-0 [&>button]:whitespace-nowrap" role="group" aria-label="Product categories">
           {homeCategories.map(c => (
             <button key={c.id} aria-pressed={category === c.id} className={`min-h-11 rounded-full border px-3 sm:px-5 text-xs sm:text-sm font-medium transition-colors ${category === c.id ? 'bg-primary border-primary text-primary-foreground' : 'bg-card border-border text-foreground hover:border-primary'}`} onClick={() => setParams(previous => { const next = new URLSearchParams(previous); if (c.id === 'all') next.delete('category'); else next.set('category', c.id); return next; }, { preventScrollReset: true })}>{c.label}</button>
           ))}

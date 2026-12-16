@@ -611,6 +611,7 @@ import { getProductById, products, type PaintingFrameId, type Product } from '@/
 import { getPaintingCartProduct } from '@/lib/painting-selection';
 import { useCommerceProduct } from '@/hooks/useShopifyCommerce';
 import ShopifyDescription from '@/components/product/ShopifyDescription';
+import { splitShopifyDescription } from '@/lib/shopify-description';
 import { findVariant } from '@/lib/shopify-storefront';
 import SEO from '@/components/SEO';
 import { useCart } from '@/context/CartContext';
@@ -1027,6 +1028,17 @@ const ProductDetail: React.FC = () => {
             </div>
           </div>
         </section>
+
+        {/* Full description sections from Shopify */}
+        {commerce.descriptionStatus === 'ready' && splitShopifyDescription(product.descriptionHtml ?? '').details && (
+          <section className="py-8" aria-label="Product details">
+            <div className="container-custom">
+              <div className="card-spiritual max-w-3xl mx-auto p-5 md:p-8">
+                <ShopifyDescription part="details" html={product.descriptionHtml} status={commerce.descriptionStatus} />
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Product Tabs */}
         <section className="py-8 bg-muted/30">

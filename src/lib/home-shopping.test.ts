@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getHomeProducts } from './home-shopping';
+import { getHomeProducts, homeCategories } from './home-shopping';
 import type { Product } from '@/data/products';
 const product = (id: string, category: string, bestSeller = false, comingSoon = false) => ({ id, category, bestSeller, comingSoon } as Product);
 
@@ -13,5 +13,9 @@ describe('homepage shopping selection', () => {
   });
   it('does not offer coming-soon products for purchase', () => {
     expect(getHomeProducts([product('soon', 'crystals', true, true)], 'crystals')).toEqual([]);
+  });
+  it('offers Vastu Paintings between Rudraksh and Crystal bracelets', () => {
+    expect(homeCategories.map(c => c.label)).toEqual(['All products', 'Rudraksh', 'Vastu Paintings', 'Crystal bracelets']);
+    expect(getHomeProducts([product('r', 'rudraksha'), product('v', 'vastu-paintings')], 'vastu-paintings').map(p => p.id)).toEqual(['v']);
   });
 });

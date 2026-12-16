@@ -25,3 +25,5 @@
 - Payment method is derived from Shopify gateway names only (`_shared/shopify-orders.ts`), never from payment status.
 - Shopify invoices use Shopify tax lines verbatim (`src/utils/generateShopifyInvoice.ts`); no hardcoded GST split, no invented GSTIN/HSN.
 - Vastu painting cards, search rows and the product page resolve their variant only through `src/lib/painting-default-variant.ts` (via `commerceView`); the selected variant lives in `?variant=` so a link always opens the variant it priced. Never show a local or "From" painting price.
+- Product descriptions come only from Shopify `descriptionHtml`; `splitShopifyDescription` (`src/lib/shopify-description.ts`) shows the text before the first heading beside the price and the headed sections below the purchase controls, keeping size/frame selection near the top.
+- `docs/shopify-descriptions/` holds the HTML drafts sent to Shopify (h3 section headings + lists); the website never reads these files.
