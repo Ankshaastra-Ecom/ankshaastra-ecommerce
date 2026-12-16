@@ -1,11 +1,9 @@
-import React, { useState } from 'react';
-import { Star, ThumbsUp, User, Camera, X } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import React, { useCallback, useEffect, useState } from 'react';
+import useEmblaCarousel from 'embla-carousel-react';
+import { ChevronLeft, ChevronRight, Star, User } from 'lucide-react';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 interface ProductReviewsProps {
-  rating: number;
-  reviewCount: number;
   productName: string;
   productImages?: string[];
 }
@@ -17,7 +15,6 @@ const baseReviews = [
     rating: 5,
     date: '2 weeks ago',
     comment: 'Absolutely beautiful quality! The energy from this product is genuinely positive. Packaging was also very thoughtful and secure.',
-    helpful: 12,
     verified: true,
     photoCount: 2,
   },
@@ -27,7 +24,6 @@ const baseReviews = [
     rating: 5,
     date: '1 month ago',
     comment: 'Authentic product with great craftsmanship. I have been using it daily for my puja and meditation. Highly recommend Ankshaastra!',
-    helpful: 8,
     verified: true,
     photoCount: 1,
   },
@@ -37,7 +33,6 @@ const baseReviews = [
     rating: 4,
     date: '1 month ago',
     comment: 'Good quality product. Delivery was a bit slow but the product itself exceeded my expectations. Will order again.',
-    helpful: 5,
     verified: true,
     photoCount: 0,
   },
@@ -47,152 +42,174 @@ const baseReviews = [
     rating: 5,
     date: '2 months ago',
     comment: 'Received exactly what was shown in the photos. The finish and detailing are premium. Looks stunning on the wall of my office.',
-    helpful: 15,
     verified: true,
     photoCount: 2,
   },
 ];
 
-const ProductReviews: React.FC<ProductReviewsProps> = ({ rating, reviewCount, productName, productImages = [] }) => {
+const ProductReviews: React.FC<ProductReviewsProps> = ({ productName, productImages = [] }) => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxImage, setLightboxImage] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+  const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', containScroll: 'trimSnaps' });
 
-  const ratingDistribution = [
-    { stars: 5, percent: 68 },
-    { stars: 4, percent: 20 },
-    { stars: 3, percent: 8 },
-    { stars: 2, percent: 3 },
-    { stars: 1, percent: 1 },
-  ];
-
-  // Customer photos are drawn from the real product gallery
   const gallery = productImages.filter(Boolean);
   let cursor = 0;
-  const sampleReviews = baseReviews.map((r) => {
+  const sampleReviews = baseReviews.map((review) => {
     const photos: string[] = [];
     if (gallery.length) {
-      for (let i = 0; i < r.photoCount; i++) {
+      for (let index = 0; index < review.photoCount; index++) {
         photos.push(gallery[cursor % gallery.length]);
         cursor++;
       }
     }
-    return { ...r, photos };
+    return { ...review, photos };
   });
 
-  const allPhotos = Array.from(new Set(sampleReviews.flatMap(r => r.photos)));
+  useEffect(() => {
+    if (!emblaApi) return;
 
-  const openLightbox = (img: string) => {
-    setLightboxImage(img);
+    const updateCarouselState = () => {
+      setSelectedIndex(emblaApi.selectedScrollSnap());
+      setScrollSnaps(emblaApi.scrollSnapList());
+      setCanScrollPrev(emblaApi.canScrollPrev());
+      setCanScrollNext(emblaApi.canScrollNext());
+    };
+
+    updateCarouselState();
+    emblaApi.on('select', updateCarouselState);
+    emblaApi.on('reInit', updateCarouselState);
+    return () => {
+      emblaApi.off('select', updateCarouselState);
+      emblaApi.off('reInit', updateCarouselState);
+    };
+  }, [emblaApi]);
+
+  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+  const scrollTo = useCallback((index: number) => emblaApi?.scrollTo(index), [emblaApi]);
+
+  const openLightbox = (image: string) => {
+    setLightboxImage(image);
     setLightboxOpen(true);
   };
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <h3 className="text-2xl font-display font-bold mb-8 text-center">Customer Reviews</h3>
+    <div className="mx-auto max-w-5xl">
+      <h2 className="mb-6 text-center font-display text-2xl font-bold text-foreground md:mb-8 md:text-3xl">
+        Customer Reviews
+      </h2>
 
-      {/* Summary */}
-      <div className="grid sm:grid-cols-2 gap-8 mb-10">
-        <div className="text-center sm:text-left">
-          <div className="text-5xl font-bold text-foreground mb-2">{rating.toFixed(1)}</div>
-          <div className="flex items-center justify-center sm:justify-start gap-1 mb-2">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                className={`w-5 h-5 ${i < Math.floor(rating) ? 'text-gold fill-gold' : 'text-muted-foreground'}`}
-              />
+      <div aria-label="Customer reviews" aria-roledescription="carousel" role="region">
+        <div className="touch-pan-y overflow-hidden" ref={emblaRef}>
+          <div className="-ml-4 flex">
+            {sampleReviews.map((review, index) => (
+              <div
+                aria-label={`${index + 1} of ${sampleReviews.length}`}
+                aria-roledescription="slide"
+                className="min-w-0 flex-[0_0_100%] pl-4 sm:flex-[0_0_50%] lg:flex-[0_0_33.333333%]"
+                key={review.id}
+                role="group"
+              >
+                <article className="flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-soft">
+                  <div className="mb-4 flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                        <User className="h-5 w-5 text-primary" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-medium text-foreground">{review.name}</span>
+                          {review.verified && (
+                            <span className="rounded-full bg-sage/10 px-2 py-0.5 text-xs text-sage">Verified</span>
+                          )}
+                        </div>
+                        <span className="text-xs text-muted-foreground">{review.date}</span>
+                      </div>
+                    </div>
+                    <div aria-label={`${review.rating} out of 5 stars`} className="flex shrink-0 items-center gap-0.5">
+                      {[...Array(5)].map((_, starIndex) => (
+                        <Star
+                          aria-hidden="true"
+                          className={`h-4 w-4 ${starIndex < review.rating ? 'fill-gold text-gold' : 'text-muted-foreground'}`}
+                          key={starIndex}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <p className="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground">{review.comment}</p>
+
+                  {review.photos.length > 0 && (
+                    <div className="flex gap-2">
+                      {review.photos.map((photo, photoIndex) => (
+                        <button
+                          aria-label={`Open ${productName} review photo ${photoIndex + 1}`}
+                          className="h-14 w-14 shrink-0 overflow-hidden rounded-md border border-border transition-colors hover:border-primary"
+                          key={`${review.id}-${photoIndex}`}
+                          onClick={() => openLightbox(photo)}
+                          type="button"
+                        >
+                          <img src={photo} alt="" className="h-full w-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              </div>
             ))}
           </div>
-          <p className="text-sm text-muted-foreground">Based on {reviewCount} reviews</p>
         </div>
-        <div className="space-y-2">
-          {ratingDistribution.map(({ stars, percent }) => (
-            <div key={stars} className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground w-12">{stars} star</span>
-              <Progress value={percent} className="flex-1 h-2" />
-              <span className="text-sm text-muted-foreground w-10 text-right">{percent}%</span>
-            </div>
-          ))}
-        </div>
-      </div>
 
-      {/* Photo Gallery Strip */}
-      {allPhotos.length > 0 && (
-        <div className="mb-8">
-          <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-            <Camera className="w-4 h-4 text-primary" />
-            Customer Photos ({allPhotos.length})
-          </h4>
-          <div className="flex gap-2 overflow-x-auto pb-2">
-            {allPhotos.map((photo, i) => (
+        <div className="mt-5 flex items-center justify-center gap-1">
+          <button
+            aria-label="Previous reviews"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={!canScrollPrev}
+            onClick={scrollPrev}
+            type="button"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+
+          <div className="flex items-center justify-center">
+            {scrollSnaps.map((_, index) => (
               <button
-                key={i}
-                onClick={() => openLightbox(photo)}
-                className="flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-lg overflow-hidden border-2 border-border hover:border-primary transition-colors"
+                aria-current={index === selectedIndex ? 'true' : undefined}
+                aria-label={`Go to review slide ${index + 1}`}
+                className="flex h-11 w-11 items-center justify-center"
+                key={index}
+                onClick={() => scrollTo(index)}
+                type="button"
               >
-                <img src={photo} alt={`Customer photo ${i + 1}`} className="w-full h-full object-cover" />
+                <span
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    index === selectedIndex ? 'w-6 bg-primary' : 'w-2 bg-muted-foreground/30'
+                  }`}
+                />
               </button>
             ))}
           </div>
+
+          <button
+            aria-label="Next reviews"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={!canScrollNext}
+            onClick={scrollNext}
+            type="button"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
-      )}
-
-      {/* Individual Reviews */}
-      <div className="space-y-6">
-        {sampleReviews.map((review) => (
-          <div key={review.id} className="bg-card rounded-lg p-5 shadow-soft border border-border">
-            <div className="flex items-start justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <User className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">{review.name}</span>
-                    {review.verified && (
-                      <span className="text-xs bg-sage/10 text-sage px-2 py-0.5 rounded-full">Verified</span>
-                    )}
-                  </div>
-                  <span className="text-xs text-muted-foreground">{review.date}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-0.5">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-4 h-4 ${i < review.rating ? 'text-gold fill-gold' : 'text-muted-foreground'}`}
-                  />
-                ))}
-              </div>
-            </div>
-            <p className="text-muted-foreground text-sm leading-relaxed mb-3">{review.comment}</p>
-
-            {/* Review Photos */}
-            {review.photos.length > 0 && (
-              <div className="flex gap-2 mb-3">
-                {review.photos.map((photo, i) => (
-                  <button
-                    key={i}
-                    onClick={() => openLightbox(photo)}
-                    className="w-14 h-14 md:w-16 md:h-16 rounded-md overflow-hidden border border-border hover:border-primary transition-colors"
-                  >
-                    <img src={photo} alt={`Review photo ${i + 1}`} className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <button className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors">
-              <ThumbsUp className="w-3.5 h-3.5" />
-              Helpful ({review.helpful})
-            </button>
-          </div>
-        ))}
       </div>
 
-      {/* Photo Lightbox */}
       <Dialog open={lightboxOpen} onOpenChange={setLightboxOpen}>
-        <DialogContent className="max-w-lg p-2 bg-background/95 backdrop-blur-md">
-          <img src={lightboxImage} alt="Review photo" className="w-full h-auto rounded-lg" />
+        <DialogContent className="max-w-lg bg-background/95 p-2 backdrop-blur-md">
+          <DialogTitle className="sr-only">{productName} review photo</DialogTitle>
+          <img src={lightboxImage} alt={`${productName} review`} className="h-auto w-full rounded-lg" />
         </DialogContent>
       </Dialog>
     </div>

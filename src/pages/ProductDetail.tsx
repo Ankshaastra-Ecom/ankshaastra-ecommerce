@@ -580,7 +580,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Check, Share2, Copy, MessageCircle, ChevronDown, Ruler, Frame } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Share2, Copy, MessageCircle, ChevronDown, Ruler, Frame } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { VastuBottomSections } from '@/components/product/VastuPromo';
@@ -590,7 +590,6 @@ import ImageZoom from '@/components/product/ImageZoom';
 import ProductReviews from '@/components/product/ProductReviews';
 import StockWarning from '@/components/product/StockWarning';
 import FrequentlyBoughtTogether from '@/components/product/FrequentlyBoughtTogether';
-import ProductQuestions from '@/components/product/ProductQuestions';
 import MobileImageCarousel from '@/components/product/MobileImageCarousel';
 import AddToCartAnimation from '@/components/cart/AddToCartAnimation';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -606,7 +605,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getProductById, products, type PaintingFrameId, type Product } from '@/data/products';
 import { getPaintingCartProduct } from '@/lib/painting-selection';
 import { useCommerceProduct } from '@/hooks/useShopifyCommerce';
@@ -1032,67 +1030,13 @@ const ProductDetail: React.FC = () => {
           </div>
         </section>
 
-        {/* Product Tabs */}
-        <section className="py-8 bg-muted/30">
+        {/* Customer Reviews */}
+        <section className="py-10 md:py-12 bg-muted/30">
           <div className="container-custom">
-            <Tabs defaultValue="benefits" className="w-full">
-              <TabsList className="w-full max-w-2xl mx-auto grid grid-cols-4 mb-8">
-                <TabsTrigger value="benefits">Benefits</TabsTrigger>
-                <TabsTrigger value="specifications">Specifications</TabsTrigger>
-                <TabsTrigger value="reviews">Reviews</TabsTrigger>
-                <TabsTrigger value="qa">Q&A</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="benefits" className="animate-fade-in">
-                <div className="max-w-3xl mx-auto">
-                  <h3 className="text-2xl font-display font-bold mb-6 text-center">Spiritual Benefits</h3>
-                  <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    {product.benefits.map((benefit, index) => (
-                      <div key={index} className="flex items-center gap-3 p-4 bg-card rounded-lg shadow-soft">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                          <Check className="w-5 h-5 text-primary" />
-                        </div>
-                        <span className="font-medium">{benefit}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="specifications" className="animate-fade-in">
-                <div className="max-w-2xl mx-auto">
-                  <h3 className="text-2xl font-display font-bold mb-6 text-center">Product Specifications</h3>
-                  <div className="bg-card rounded-lg shadow-soft overflow-hidden">
-                    {Object.entries(product.specifications).map(([key, value], index) => (
-                      <div
-                        key={key}
-                        className={`flex justify-between p-4 ${
-                          index !== Object.entries(product.specifications).length - 1
-                            ? 'border-b border-border'
-                            : ''
-                        }`}
-                      >
-                        <span className="font-medium text-foreground">{key}</span>
-                        <span className="text-muted-foreground">{value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="reviews" className="animate-fade-in">
-                <ProductReviews
-                  rating={product.rating}
-                  reviewCount={product.reviews}
-                  productName={product.name}
-                  productImages={product.images?.length ? product.images : [product.image]}
-                />
-              </TabsContent>
-
-              <TabsContent value="qa" className="animate-fade-in">
-                <ProductQuestions productId={product.id} />
-              </TabsContent>
-            </Tabs>
+            <ProductReviews
+              productName={product.name}
+              productImages={product.images?.length ? product.images : [product.image]}
+            />
           </div>
         </section>
 

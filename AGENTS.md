@@ -27,3 +27,4 @@
 - Vastu painting cards, search rows and the product page resolve their variant only through `src/lib/painting-default-variant.ts` (via `commerceView`); the selected variant lives in `?variant=` so a link always opens the variant it priced. Never show a local or "From" painting price.
 - Product descriptions come only from Shopify `descriptionHtml`; the text before the first heading shows beside the price and each headed section becomes a collapsible row (`shopifyDescriptionSections`, `src/lib/shopify-description.ts`) under the trust badges, so Shopify headings control the rows and size/frame selection stays near the top.
 - `docs/shopify-descriptions/` holds the HTML drafts sent to Shopify (h3 section headings + lists); the website never reads these files.
+- Product pages render `ProductReviews` directly below the purchase details; its Embla slider replaces the former product tabs and vertical review list to keep reviews concise and swipeable on mobile.
