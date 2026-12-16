@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Product } from '@/data/products';
 import { fetchAllShopifyProducts, findShopifyProduct, findVariant, type ShopifyProduct, type ShopifyVariant } from '@/lib/shopify-storefront';
+import { paintingVariantCaption, resolvePaintingSelection } from '@/lib/painting-default-variant';
 
 export function useShopifyCatalog() {
   return useQuery({ queryKey: ['shopify-catalog'], queryFn: fetchAllShopifyProducts, staleTime: 5 * 60_000 });
@@ -50,11 +51,34 @@ export function applyShopifyCommerce(product: Product, catalog: ShopifyProduct[]
 
 export type DescriptionStatus = 'loading' | 'error' | 'unmatched' | 'ready';
 
-export function useCommerceProduct(product: Product, choice?: { size?: string; frame?: string }) {
+/**
+ * One view of a product for cards, search and wishlist.
+ * Paintings resolve to a single Shopify variant (a variant named in the link, else the default Gallery Wrap, else the first
+ * buyable one) and take their price, availability and caption from that variant, never a "from" price.
+ * Other products use their only variant. While the catalog is loading, `product.commerceLoading` is true.
+ */
+export function commerceView(product: Product, catalog: ShopifyProduct[] | undefined, requestedVariantId?: string | null) {
+  const sp = catalog ? findShopifyProduct(product.editorialName ?? product.name, catalog) : undefined;
+  const selection = resolvePaintingSelection(product, sp, requestedVariantId);
+  const merged = applyShopifyCommerce(product, catalog, selection?.variant);
+  // A painting with nothing buyable has no variant to add to the cart and must not show a price from another variant.
+  const unbuyable = !!sp && !!selection && !selection.available;
+  return {
+    product: unbuyable ? { ...merged, inStock: false, shopifyVariantId: undefined } : merged,
+    shopifyProduct: sp,
+    variant: selection ? selection.variant : sp ? findVariant(sp, {}) : undefined,
+    selection,
+    caption: paintingVariantCaption(product, selection),
+  };
+}
+
+export function useCommerceProduct(product: Product, choice?: { size?: string; frame?: string }, requestedVariantId?: string | null) {
   const { data, isError } = useShopifyCatalog();
   const sp = data ? findShopifyProduct(product.editorialName ?? product.name, data) : undefined;
-  const variant = sp && choice ? findVariant(sp, choice) : undefined;
   const descriptionStatus: DescriptionStatus = isError ? 'error' : !data ? 'loading' : sp ? 'ready' : 'unmatched';
-  if (choice && sp && !variant) return { product: { ...withShopifyDescription(withShopifyTitle(product, sp), sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined }, shopifyProduct: sp, variant, isError, descriptionStatus };
-  return { product: applyShopifyCommerce(product, isError ? [] : data, variant), shopifyProduct: sp, variant, isError, descriptionStatus };
+  // Without an explicit size/frame choice (cards), paintings open on their default variant.
+  if (!choice && product.sizeOptions?.length) return { ...commerceView(product, isError ? [] : data, requestedVariantId), isError, descriptionStatus };
+  const variant = sp && choice ? findVariant(sp, choice) : undefined;
+  if (choice && sp && !variant) return { product: { ...withShopifyDescription(withShopifyTitle(product, sp), sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined }, shopifyProduct: sp, variant, caption: '', isError, descriptionStatus };
+  return { product: applyShopifyCommerce(product, isError ? [] : data, variant), shopifyProduct: sp, variant, caption: '', isError, descriptionStatus };
 }
