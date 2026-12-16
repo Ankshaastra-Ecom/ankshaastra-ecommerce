@@ -82,10 +82,10 @@ export const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(
  */
 export const SHOPIFY_PRODUCT_ID_OVERRIDES: Record<string, string> = {
   'Vijay Gati White Vastu Painting': 'gid://shopify/Product/15576197595351',
-  // Local page is the Goddess Lakshmi (Raja Ravi Varma / Gajalakshmi) painting. Pinned to the Lakshmi record so title,
-  // description, prices and variants all come from ONE product. The sibling record
-  // "Vyapar Samridhi Vastu Painting - Business Profits" (gid://shopify/Product/15576195399895) is deliberately NOT mapped.
-  'Vyapar Samridhi Vastu Painting': 'gid://shopify/Product/15576197562583',
+  // Pinned to the Active listing "Vyapar Samridhi Vastu Painting - Business Profits". Do NOT point this at the Draft
+  // "... - Goddess Lakshmi for Wealth & Prosperity" listing (gid://shopify/Product/15576197562583): the Storefront API does
+  // not return Draft products, so the page loses its title, description and stock (shown as "Out of Stock").
+  'Vyapar Samridhi Vastu Painting': 'gid://shopify/Product/15576195399895',
 };
 
 /** Exact handle or title first, then a handle that starts with the product name (Shopify adds subtitles such as "-global-trade"). */
