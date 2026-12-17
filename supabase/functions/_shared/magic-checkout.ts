@@ -39,10 +39,11 @@ export function validateStartInput(body: unknown): { cartId: string } {
 
 /**
  * UNVERIFIED: the guide says cart.token is the "Unique cart token from Shopify cart creation" but not how to read it.
- * Assumption: the token is the id segment of the Storefront cart gid (without the ?key= part).
+ * Assumption: it is everything after "gid://shopify/Cart/", INCLUDING "?key=..." (that is what Shopify's own cart token
+ * looks like, and Razorpay needs the key to read the cart back; without it they answer "invalid cart token").
  */
 export function cartTokenFromId(cartId: string): string {
-  const m = /^gid:\/\/shopify\/Cart\/([^?]+)/.exec(cartId);
+  const m = /^gid:\/\/shopify\/Cart\/(.+)$/.exec(cartId);
   if (!m) throw new MagicCheckoutError('bad_input', 'cartId is invalid');
   return m[1];
 }
