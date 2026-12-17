@@ -14,7 +14,7 @@ const ORDER_TTL_MS = 15 * 60 * 1000;
 export type MagicOutcome =
   | { status: 'redirect'; url: string }
   | { status: 'dismissed' }
-  | { status: 'start_failed'; message: string }       // nothing was charged; safe to offer the standard checkout manually
+  | { status: 'start_failed'; message: string; code?: string }       // nothing was charged; safe to offer the standard checkout manually
   | { status: 'completion_uncertain'; message: string }; // payment may have succeeded; never open a second checkout
 
 export interface MagicDeps {
@@ -77,8 +77,9 @@ export async function openMagicCheckout(cart: ShopifyCart, buyer: MagicBuyer, de
   if (!order || order.fp !== fp || deps.now() - order.at > ORDER_TTL_MS) {
     const { data, error } = await deps.invoke('magic-checkout-start', { cartId: cart.id });
     if (error || !data?.razorpayOrderId || !data?.keyId) {
-      const code = data?.error ?? error?.context?.error;
-      return { status: 'start_failed', message: code === 'unavailable' ? 'An item in your cart is no longer available.' : 'Express checkout is unavailable right now. Your cart is safe.' };
+      const code: string | undefined = data?.error ?? error?.context?.error;
+      console.warn('[magic-checkout] start failed:', code ?? error?.message ?? 'unknown');
+      return { status: 'start_failed', code, message: code === 'unavailable' ? 'An item in your cart is no longer available.' : 'Express checkout is unavailable right now. Your cart is safe.' };
     }
     order = { fp, orderId: data.razorpayOrderId, keyId: data.keyId, at: deps.now() };
     write(deps.storage, ORDER_KEY, order);
@@ -90,6 +91,7 @@ export async function openMagicCheckout(cart: ShopifyCart, buyer: MagicBuyer, de
   return new Promise<MagicOutcome>((resolve) => {
     const rzp = new Razorpay({
       key: order!.keyId,
+      one_click_checkout: true, // required for the Magic popup (address + coupons + COD); without it Razorpay opens the plain checkout
       name: 'Ankshaastra',
       order_id: order!.orderId,
       show_coupons: true,
