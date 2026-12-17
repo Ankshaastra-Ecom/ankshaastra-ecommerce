@@ -1,15 +1,16 @@
+
 // import React, { useState, useEffect, useCallback } from 'react';
 // import { useParams, Link, useNavigate } from 'react-router-dom';
-// import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Check, Share2, Copy, MessageCircle, ChevronDown, Ruler, Frame } from 'lucide-react';
+// import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Share2, Copy, MessageCircle, ChevronDown, Ruler, Frame, Sparkles, CheckCircle2 } from 'lucide-react';
 // import Header from '@/components/layout/Header';
 // import Footer from '@/components/layout/Footer';
+// import { VastuBottomSections } from '@/components/product/VastuPromo';
 // import ProductCard from '@/components/product/ProductCard';
 // import WatermarkImage from '@/components/product/WatermarkImage';
 // import ImageZoom from '@/components/product/ImageZoom';
 // import ProductReviews from '@/components/product/ProductReviews';
 // import StockWarning from '@/components/product/StockWarning';
 // import FrequentlyBoughtTogether from '@/components/product/FrequentlyBoughtTogether';
-// import ProductQuestions from '@/components/product/ProductQuestions';
 // import MobileImageCarousel from '@/components/product/MobileImageCarousel';
 // import AddToCartAnimation from '@/components/cart/AddToCartAnimation';
 // import { useIsMobile } from '@/hooks/use-mobile';
@@ -25,10 +26,10 @@
 //   DropdownMenuItem,
 //   DropdownMenuTrigger,
 // } from '@/components/ui/dropdown-menu';
-// import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 // import { getProductById, products, type PaintingFrameId, type Product } from '@/data/products';
 // import { getPaintingCartProduct } from '@/lib/painting-selection';
 // import { useCommerceProduct } from '@/hooks/useShopifyCommerce';
+// import ShopifyDescription from '@/components/product/ShopifyDescription';
 // import { findVariant } from '@/lib/shopify-storefront';
 // import SEO from '@/components/SEO';
 // import { useCart } from '@/context/CartContext';
@@ -121,14 +122,15 @@
 //     '@context': 'https://schema.org',
 //     '@type': 'Product',
 //     name: product.name,
-//     description: product.description,
+//     ...(product.description ? { description: product.description } : {}),
 //     image: product.images?.[0] || product.image,
 //     brand: { '@type': 'Brand', name: 'Ankshaastra' },
 //     offers: {
 //       '@type': 'Offer',
 //       price: unitPrice,
 //       priceCurrency: product.currency ?? 'INR',
-//       availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+//       // No availability is claimed while Shopify could not be reached.
+//       ...(commerce.isError ? {} : { availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }),
 //       seller: { '@type': 'Organization', name: 'Ankshaastra' },
 //     },
 //     aggregateRating: {
@@ -149,7 +151,7 @@
 //     <div className="min-h-screen flex flex-col">
 //       <SEO
 //         title={`${product.name} — Buy Online`}
-//         description={product.description.slice(0, 155)}
+//         description={product.description ? product.description.slice(0, 155) : `Buy ${product.name} online from Ankshaastra.`}
 //         canonical={`/product/${product.id}`}
 //         ogType="product"
 //         jsonLd={productJsonLd}
@@ -288,73 +290,108 @@
 //                 </div>
 
 //                 {/* Description */}
-//                 <p className="text-muted-foreground mb-6 leading-relaxed">
-//                   {product.description}
-//                 </p>
+//                 <ShopifyDescription html={product.descriptionHtml} status={commerce.descriptionStatus} />
 
 //                 {/* Stock Status */}
 //                 <div className="mb-6">
-//                   <StockWarning stock={undefined} inStock={product.inStock} />
+//                   {commerce.isError ? (
+//                     <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg bg-destructive/10 px-3 py-2">
+//                       <span className="text-sm font-medium text-destructive">We couldn't load live price and availability right now.</span>
+//                       <Button type="button" size="sm" variant="outline" onClick={commerce.retry}>Retry</Button>
+//                     </div>
+//                   ) : (
+//                     <StockWarning stock={undefined} inStock={product.inStock} />
+//                   )}
 //                 </div>
 
 //                 {/* Size & Frame Selection (Vastu Paintings) */}
 //                 {sizeOptions && frameOptions && (
-//                   <section aria-label="Customize your painting" className="mb-5 overflow-hidden rounded-2xl border border-primary/15 bg-card shadow-sm">
-//                     <div className="flex items-center gap-3 border-b border-primary/10 bg-primary/5 px-4 py-3">
-//                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Frame className="h-4 w-4" aria-hidden="true" /></span>
-//                       <div>
-//                         <h2 className="text-base font-display font-semibold">Make it yours</h2>
-//                         <p className="text-xs text-muted-foreground">Choose your size and frame finish</p>
-//                       </div>
-//                     </div>
-//                     <div className="space-y-3 p-4">
-//                     <div>
-//                       <label htmlFor="painting-size" className="flex items-center gap-1.5 text-xs font-semibold mb-1.5"><Ruler className="h-3.5 w-3.5 text-primary" aria-hidden="true" />Select Size <span className="text-muted-foreground font-normal">(inches)</span></label>
-//                       <div className="relative">
-//                       <select
-//                         id="painting-size"
-//                         value={sizeIndex}
-//                         onChange={(event) => setSizeIndex(Number(event.target.value))}
-//                         className="w-full min-h-11 appearance-none rounded-xl border border-primary/20 bg-background pl-3 pr-9 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-ring"
-//                       >
-//                         {sizeOptions.map((size, i) => (
-//                           <option key={size.label} value={i}>
-//                             {size.label.replace(' inch', '')} — {shopifyPriceFor(size.label, editorialFrame?.name)}
-//                           </option>
-//                         ))}
-//                       </select>
-//                       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
-//                       </div>
-//                     </div>
-//                     <div>
-//                       <label htmlFor="painting-framing" className="flex items-center gap-1.5 text-xs font-semibold mb-1.5"><Frame className="h-3.5 w-3.5 text-primary" aria-hidden="true" />Select Framing</label>
-//                       <div className="relative">
-//                       <select
-//                         id="painting-framing"
-//                         value={frameId}
-//                         onChange={(event) => setFrameId(event.target.value as PaintingFrameId)}
-//                         aria-describedby="painting-framing-description"
-//                         className="w-full min-h-11 appearance-none rounded-xl border border-primary/20 bg-background pl-3 pr-9 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-ring"
-//                       >
-//                         {frameOptions.map((frame) => (
-//                           <option key={frame.id} value={frame.id}>
-//                             {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — {shopifyPriceFor(selectedSize?.label, frame.name)}
-//                           </option>
-//                         ))}
-//                       </select>
-//                       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
-//                       </div>
-//                       <p id="painting-framing-description" className="text-xs text-muted-foreground mt-2 leading-relaxed">
-//                         {frameOptions.find(frame => frame.id === frameId)?.description}
-//                       </p>
-//                     </div>
-//                     </div>
-//                     <div className="flex items-center justify-between gap-3 border-t border-primary/10 bg-primary/5 px-4 py-3">
+//                   <section aria-label="Customize your painting" className="relative mb-6 overflow-hidden rounded-[1.25rem] border border-primary/20 bg-card shadow-soft">
+//                     <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-accent/10 blur-2xl" aria-hidden="true" />
+//                     <div className="relative flex items-center gap-3 border-b border-primary/10 bg-gradient-to-br from-primary/15 via-primary/5 to-accent/10 px-4 py-4 sm:px-5">
+//                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-soft">
+//                         <Frame className="h-5 w-5" aria-hidden="true" />
+//                       </span>
 //                       <div className="min-w-0">
-//                         <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Your selection</p>
-//                         <p className="mt-0.5 text-xs font-medium leading-relaxed">{selectedSize?.label.replace(' inch', '″')} · {selectedFrameName?.replace(' (Pinecone Wood)', '')}</p>
+//                         <div className="flex items-center gap-2">
+//                           <h2 className="font-display text-lg font-semibold text-foreground">Make it yours</h2>
+//                           <Sparkles className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+//                         </div>
+//                         <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">Choose your size and frame finish</p>
 //                       </div>
-//                       <span className="shrink-0 text-lg font-bold text-primary">{product.inStock ? `₹${unitPrice.toLocaleString('en-IN')}` : 'Unavailable'}</span>
+//                     </div>
+
+//                     <div className="relative space-y-5 p-4 sm:p-5">
+//                       <div>
+//                         <label htmlFor="painting-size" className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+//                           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+//                             <Ruler className="h-4 w-4" aria-hidden="true" />
+//                           </span>
+//                           Select Size <span className="font-normal text-muted-foreground">(inches)</span>
+//                           <span className="ml-auto text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Step 1</span>
+//                         </label>
+//                         <div className="relative">
+//                           <select
+//                             id="painting-size"
+//                             value={sizeIndex}
+//                             onChange={(event) => setSizeIndex(Number(event.target.value))}
+//                             className="min-h-12 w-full appearance-none rounded-xl border border-primary/25 bg-background py-3 pl-4 pr-11 text-sm font-medium text-foreground shadow-sm transition-all hover:border-primary/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25 sm:text-base"
+//                           >
+//                             {sizeOptions.map((size, i) => (
+//                               <option key={size.label} value={i}>
+//                                 {size.label.replace(' inch', '')} — {shopifyPriceFor(size.label, editorialFrame?.name)}
+//                               </option>
+//                             ))}
+//                           </select>
+//                           <span className="pointer-events-none absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary/10">
+//                             <ChevronDown className="h-4 w-4 text-primary" aria-hidden="true" />
+//                           </span>
+//                         </div>
+//                       </div>
+
+//                       <div>
+//                         <label htmlFor="painting-framing" className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+//                           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+//                             <Frame className="h-4 w-4" aria-hidden="true" />
+//                           </span>
+//                           Select Framing
+//                           <span className="ml-auto text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Step 2</span>
+//                         </label>
+//                         <div className="relative">
+//                           <select
+//                             id="painting-framing"
+//                             value={frameId}
+//                             onChange={(event) => setFrameId(event.target.value as PaintingFrameId)}
+//                             aria-describedby="painting-framing-description"
+//                             className="min-h-12 w-full appearance-none rounded-xl border border-primary/25 bg-background py-3 pl-4 pr-11 text-sm font-medium text-foreground shadow-sm transition-all hover:border-primary/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/25 sm:text-base"
+//                           >
+//                             {frameOptions.map((frame) => (
+//                               <option key={frame.id} value={frame.id}>
+//                                 {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — {shopifyPriceFor(selectedSize?.label, frame.name)}
+//                               </option>
+//                             ))}
+//                           </select>
+//                           <span className="pointer-events-none absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary/10">
+//                             <ChevronDown className="h-4 w-4 text-primary" aria-hidden="true" />
+//                           </span>
+//                         </div>
+//                         <p id="painting-framing-description" className="mt-2.5 flex items-start gap-2 rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+//                           <Frame className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+//                           <span>{frameOptions.find(frame => frame.id === frameId)?.description}</span>
+//                         </p>
+//                       </div>
+//                     </div>
+
+//                     <div aria-live="polite" aria-atomic="true" className="relative flex items-center justify-between gap-3 overflow-hidden border-t border-primary/10 bg-secondary px-4 py-4 text-secondary-foreground sm:px-5">
+//                       <div className="pointer-events-none absolute -bottom-12 -left-8 h-28 w-28 rounded-full bg-primary/20 blur-2xl" aria-hidden="true" />
+//                       <div className="relative flex min-w-0 items-center gap-3">
+//                         <CheckCircle2 className="h-5 w-5 shrink-0 text-secondary-foreground/80" aria-hidden="true" />
+//                         <div className="min-w-0">
+//                           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-secondary-foreground/70">Your selection</p>
+//                           <p className="mt-1 text-xs font-medium leading-relaxed sm:text-sm">{selectedSize?.label.replace(' inch', '″')} · {selectedFrameName?.replace(' (Pinecone Wood)', '')}</p>
+//                         </div>
+//                       </div>
+//                       <span className="relative shrink-0 font-display text-xl font-bold sm:text-2xl">{product.inStock ? `₹${unitPrice.toLocaleString('en-IN')}` : 'Unavailable'}</span>
 //                     </div>
 //                   </section>
 //                 )}
@@ -434,11 +471,15 @@
 //                   </div>
 //                 </div>
 
-//                 {/* Frequently Bought Together */}
+//                 {/* Shopify description sections, one collapsible row per heading */}
+//                 <div className="mt-6">
+//                   <ShopifyDescription part="details" html={product.descriptionHtml} status={commerce.descriptionStatus} />
+//                 </div>
+
 //                 {/* Authenticity Guarantee */}
 //                 <AuthenticityBadge />
 //                 <div className="mt-4"><PincodeChecker /></div>
-//                 <DeliveryPolicySummary />
+//                 {product.category !== 'vastu-paintings' && <DeliveryPolicySummary />}
 
 //                 <div className="mt-8">
 //                   <FrequentlyBoughtTogether currentProduct={product} />
@@ -448,67 +489,13 @@
 //           </div>
 //         </section>
 
-//         {/* Product Tabs */}
-//         <section className="py-8 bg-muted/30">
+//         {/* Customer Reviews */}
+//         <section className="py-10 md:py-12 bg-muted/30">
 //           <div className="container-custom">
-//             <Tabs defaultValue="benefits" className="w-full">
-//               <TabsList className="w-full max-w-2xl mx-auto grid grid-cols-4 mb-8">
-//                 <TabsTrigger value="benefits">Benefits</TabsTrigger>
-//                 <TabsTrigger value="specifications">Specifications</TabsTrigger>
-//                 <TabsTrigger value="reviews">Reviews</TabsTrigger>
-//                 <TabsTrigger value="qa">Q&A</TabsTrigger>
-//               </TabsList>
-
-//               <TabsContent value="benefits" className="animate-fade-in">
-//                 <div className="max-w-3xl mx-auto">
-//                   <h3 className="text-2xl font-display font-bold mb-6 text-center">Spiritual Benefits</h3>
-//                   <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-//                     {product.benefits.map((benefit, index) => (
-//                       <div key={index} className="flex items-center gap-3 p-4 bg-card rounded-lg shadow-soft">
-//                         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-//                           <Check className="w-5 h-5 text-primary" />
-//                         </div>
-//                         <span className="font-medium">{benefit}</span>
-//                       </div>
-//                     ))}
-//                   </div>
-//                 </div>
-//               </TabsContent>
-
-//               <TabsContent value="specifications" className="animate-fade-in">
-//                 <div className="max-w-2xl mx-auto">
-//                   <h3 className="text-2xl font-display font-bold mb-6 text-center">Product Specifications</h3>
-//                   <div className="bg-card rounded-lg shadow-soft overflow-hidden">
-//                     {Object.entries(product.specifications).map(([key, value], index) => (
-//                       <div
-//                         key={key}
-//                         className={`flex justify-between p-4 ${
-//                           index !== Object.entries(product.specifications).length - 1
-//                             ? 'border-b border-border'
-//                             : ''
-//                         }`}
-//                       >
-//                         <span className="font-medium text-foreground">{key}</span>
-//                         <span className="text-muted-foreground">{value}</span>
-//                       </div>
-//                     ))}
-//                   </div>
-//                 </div>
-//               </TabsContent>
-
-//               <TabsContent value="reviews" className="animate-fade-in">
-//                 <ProductReviews
-//                   rating={product.rating}
-//                   reviewCount={product.reviews}
-//                   productName={product.name}
-//                   productImages={product.images?.length ? product.images : [product.image]}
-//                 />
-//               </TabsContent>
-
-//               <TabsContent value="qa" className="animate-fade-in">
-//                 <ProductQuestions productId={product.id} />
-//               </TabsContent>
-//             </Tabs>
+//             <ProductReviews
+//               productName={product.name}
+//               productImages={product.images?.length ? product.images : [product.image]}
+//             />
 //           </div>
 //         </section>
 
@@ -570,12 +557,11 @@
 //         onBuyNow={handleBuyNow}
 //       />
 
-//       <Footer />
+//       <Footer beforeNewsletter={product.category === 'vastu-paintings' ? <VastuBottomSections /> : undefined} />
 //     </div>
 //   );
 // };
 
-// export default ProductDetail;
 
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -608,6 +594,10 @@ import {
 import { getProductById, products, type PaintingFrameId, type Product } from '@/data/products';
 import { getPaintingCartProduct } from '@/lib/painting-selection';
 import { useCommerceProduct } from '@/hooks/useShopifyCommerce';
+import { useShopifyProductContent } from '@/hooks/useShopifyProductContent';
+import { isVerifiedContentMatch, htmlToPlainText } from '@/lib/product-content';
+import { BenefitTags } from '@/components/product/ProductExtraContent';
+import { buildExtraSections } from '@/components/product/buildExtraSections';
 import ShopifyDescription from '@/components/product/ShopifyDescription';
 import { findVariant } from '@/lib/shopify-storefront';
 import SEO from '@/components/SEO';
@@ -646,6 +636,14 @@ const ProductDetail: React.FC = () => {
     editorialSize && editorialFrame ? { size: editorialSize.label, frame: editorialFrame.name } : undefined,
   );
   const product = editorialProduct ? commerce.product : undefined;
+
+  // Description and content metafields are read live from the same Shopify product that supplies this page's price and stock,
+  // and extra content only for an exact mapping. Shopify edits therefore appear without any code change.
+  const verifiedShopify = editorialProduct && commerce.shopifyProduct && isVerifiedContentMatch(editorialProduct.name, commerce.shopifyProduct) ? commerce.shopifyProduct : undefined;
+  const liveContent = useShopifyProductContent(verifiedShopify?.id).data ?? undefined;
+  const descriptionHtml = liveContent ? liveContent.descriptionHtml : product?.descriptionHtml;
+  const descriptionText = liveContent ? htmlToPlainText(liveContent.descriptionHtml) : product?.description;
+  const extraSections = buildExtraSections(liveContent);
   const shopifyPriceFor = (size?: string, frame?: string) => {
     const v = commerce.shopifyProduct && size && frame ? findVariant(commerce.shopifyProduct, { size, frame }) : undefined;
     return v ? `₹${Number(v.price.amount).toLocaleString('en-IN')}${v.availableForSale ? '' : ' (sold out)'}` : 'Unavailable';
@@ -701,7 +699,7 @@ const ProductDetail: React.FC = () => {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    ...(product.description ? { description: product.description } : {}),
+    ...(descriptionText ? { description: descriptionText } : {}),
     image: product.images?.[0] || product.image,
     brand: { '@type': 'Brand', name: 'Ankshaastra' },
     offers: {
@@ -730,7 +728,7 @@ const ProductDetail: React.FC = () => {
     <div className="min-h-screen flex flex-col">
       <SEO
         title={`${product.name} — Buy Online`}
-        description={product.description ? product.description.slice(0, 155) : `Buy ${product.name} online from Ankshaastra.`}
+        description={descriptionText ? descriptionText.slice(0, 155) : `Buy ${product.name} online from Ankshaastra.`}
         canonical={`/product/${product.id}`}
         ogType="product"
         jsonLd={productJsonLd}
@@ -869,7 +867,8 @@ const ProductDetail: React.FC = () => {
                 </div>
 
                 {/* Description */}
-                <ShopifyDescription html={product.descriptionHtml} status={commerce.descriptionStatus} />
+                <ShopifyDescription html={descriptionHtml} status={commerce.descriptionStatus} />
+                <BenefitTags content={liveContent} />
 
                 {/* Stock Status */}
                 <div className="mb-6">
@@ -1052,7 +1051,7 @@ const ProductDetail: React.FC = () => {
 
                 {/* Shopify description sections, one collapsible row per heading */}
                 <div className="mt-6">
-                  <ShopifyDescription part="details" html={product.descriptionHtml} status={commerce.descriptionStatus} />
+                  <ShopifyDescription part="details" html={descriptionHtml} status={commerce.descriptionStatus} extraSections={extraSections} />
                 </div>
 
                 {/* Authenticity Guarantee */}
