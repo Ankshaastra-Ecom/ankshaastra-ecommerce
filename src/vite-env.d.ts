@@ -29,3 +29,8 @@ interface RazorpayInstance {
 interface Window {
   Razorpay: new (options: RazorpayOptions) => RazorpayInstance;
 }
+
+interface ImportMetaEnv {
+  readonly VITE_GA4_MEASUREMENT_ID?: string;
+  readonly VITE_SHOPIFY_CHECKOUT_DOMAIN?: string;
+}
