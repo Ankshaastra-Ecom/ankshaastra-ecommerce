@@ -4,7 +4,7 @@
 import type { ShopifyCart } from '@/lib/shopify-storefront';
 
 /** Off unless VITE_MAGIC_CHECKOUT_ENABLED is exactly "true". A public flag, not a secret. */
-export const MAGIC_CHECKOUT_ENABLED = import.meta.env.VITE_MAGIC_CHECKOUT_ENABLED === 'true';
+export const MAGIC_CHECKOUT_ENABLED = String(import.meta.env.VITE_MAGIC_CHECKOUT_ENABLED ?? '').replace(/["'\s]/g, '').toLowerCase() === 'true';
 export const MAGIC_SCRIPT_URL = 'https://checkout.razorpay.com/v1/magic-checkout.js';
 const SCRIPT_ID = 'razorpay-magic-checkout-js';
 const ORDER_KEY = 'ankshaastra_magic_order';      // reusable Razorpay order for an unchanged cart
