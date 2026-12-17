@@ -48,7 +48,9 @@ const Checkout: React.FC = () => {
     const identity = buyerIdentityFromUser(user);
     await setBuyerIdentity(identity);
     await refresh();
-    magic.start(cart, { email: identity.email, contact: identity.phone });
+    const result = await magic.start(cart, { email: identity.email, contact: identity.phone });
+    // If Magic fails (nothing charged), send the customer to standard Shopify checkout.
+    if (result?.status === 'start_failed' && result.code !== 'unavailable') await goToCheckout();
   };
   const uncertain = magic.outcome?.status === 'completion_uncertain' || (MAGIC_CHECKOUT_ENABLED && magic.pending());
 
