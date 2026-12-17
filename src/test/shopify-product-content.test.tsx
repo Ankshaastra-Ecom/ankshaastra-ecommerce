@@ -159,7 +159,7 @@ describe('product page renders Shopify content', () => {
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Add to Cart' })[0]).not.toBeDisabled());
     fireEvent.click(screen.getAllByRole('button', { name: 'Add to Cart' })[0]);
     await waitFor(() => expect(addItem).toHaveBeenCalled());
-    expect(addItem.mock.calls[0][0]).toMatchObject({ shopifyVariantId: 'gid://v/vpt-62-0-1', price: 1010, inStock: true }); // 12x8 Gallery Wrap
+    expect(addItem.mock.calls[0][0]).toMatchObject({ shopifyVariantId: 'gid://v/vpt-62-0-0', price: 1000, inStock: true }); // lowest-priced 12x8 Rolled Canvas
   });
 });
 

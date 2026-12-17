@@ -17,11 +17,11 @@ const Wishlist: React.FC = () => {
 
   const wishlistProducts = products.filter((p) => wishlistIds.includes(p.id));
   const { data: catalog } = useShopifyCatalog();
-  // Shared painting prices are the default variant's Shopify price, as on the cards; no price is shared until it is known.
+  // Shared painting prices are the lowest available Shopify variant price, as on the cards; no price is shared until it is known.
   const shareText = wishlistProducts.map((p) => {
     if (!p.sizeOptions?.length) return `• ${p.name} - ₹${p.price.toLocaleString()}`;
     const view = commerceView(p, catalog);
-    return view.variant && view.product.inStock ? `• ${p.name} (${view.caption}) - ₹${view.product.price.toLocaleString('en-IN')}` : `• ${p.name}`;
+    return view.variant && view.product.inStock ? `• ${p.name} (${view.caption}) - from ₹${view.product.price.toLocaleString('en-IN')}` : `• ${p.name}`;
   }).join('\n');
   const shareMessage = `My Ankshaastra Wishlist:\n\n${shareText}\n\nExplore: ${window.location.origin}/wishlist`;
 

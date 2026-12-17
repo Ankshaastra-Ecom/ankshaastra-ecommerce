@@ -53,8 +53,8 @@ export type DescriptionStatus = 'loading' | 'error' | 'unmatched' | 'ready';
 
 /**
  * One view of a product for cards, search and wishlist.
- * Paintings resolve to a single Shopify variant (a variant named in the link, else the default Gallery Wrap, else the first
- * buyable one) and take their price, availability and caption from that variant, never a "from" price.
+ * Paintings resolve to a single Shopify variant (a variant named in the link, else the lowest-priced available variant)
+ * and take their price, availability and caption from that variant, never a local price.
  * Other products use their only variant. While the catalog is loading, `product.commerceLoading` is true.
  */
 export function commerceView(product: Product, catalog: ShopifyProduct[] | undefined, requestedVariantId?: string | null) {
@@ -80,6 +80,6 @@ export function useCommerceProduct(product: Product, choice?: { size?: string; f
   // Without an explicit size/frame choice (cards), paintings open on their default variant.
   if (!choice && product.sizeOptions?.length) return { ...commerceView(product, isError ? [] : data, requestedVariantId), isError, descriptionStatus, retry };
   const variant = sp && choice ? findVariant(sp, choice) : undefined;
-  if (choice && sp && !variant) return { product: { ...withShopifyDescription(withShopifyTitle(product, sp), sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined }, shopifyProduct: sp, variant, caption: '', isError, descriptionStatus, retry };
-  return { product: applyShopifyCommerce(product, isError ? [] : data, variant), shopifyProduct: sp, variant, caption: '', isError, descriptionStatus, retry };
+  if (choice && sp && !variant) return { product: { ...withShopifyDescription(withShopifyTitle(product, sp), sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined }, shopifyProduct: sp, variant, selection: undefined, caption: '', isError, descriptionStatus, retry };
+  return { product: applyShopifyCommerce(product, isError ? [] : data, variant), shopifyProduct: sp, variant, selection: undefined, caption: '', isError, descriptionStatus, retry };
 }

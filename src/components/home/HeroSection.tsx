@@ -4,6 +4,7 @@ import useEmblaCarousel from 'embla-carousel-react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { products } from '@/data/products';
+import { commerceView, useShopifyCatalog } from '@/hooks/useShopifyCommerce';
 
 const slides = [
   { category: 'rudraksha', eyebrow: 'Rooted in tradition', title: 'A little ritual.\nA deeper connection.', description: 'Find your Rudraksh. Make space for a meaningful everyday ritual.', action: 'Explore Rudraksh' },
@@ -12,6 +13,7 @@ const slides = [
 ].map(slide => ({ ...slide, product: products.find(p => p.category === slide.category && p.inStock && !p.comingSoon) }));
 
 const HeroSection: React.FC = () => {
+  const { data: catalog } = useShopifyCatalog();
   const [viewport, api] = useEmblaCarousel({ loop: true });
   const [selected, setSelected] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -37,7 +39,9 @@ const HeroSection: React.FC = () => {
       <div className="container-custom py-3 md:py-6">
         <div className="overflow-hidden rounded-2xl border border-border/70 bg-card" ref={viewport}>
           <div className="flex touch-pan-y">
-            {slides.map((slide, index) => (
+            {slides.map((slide, index) => {
+              const painting = slide.product?.sizeOptions?.length ? commerceView(slide.product, catalog) : undefined;
+              return (
               <div key={slide.category} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`} aria-hidden={index !== selected} {...(index !== selected ? { inert: '' } : {})} className="relative min-w-0 flex-[0_0_100%] h-[300px] sm:h-[380px] md:h-[440px] lg:h-[480px] overflow-hidden bg-secondary">
                 {slide.product && <img src={slide.product.image} alt={slide.product.name} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[60%_35%] md:object-center" />}
                 <span aria-hidden="true" className="absolute inset-0  flex items-center justify-center pointer-events-none select-none text-primary-foreground/20 font-display font-bold text-xl tracking-[0.3em] rotate-[-25deg]">Ankshaastra</span>
@@ -50,11 +54,12 @@ const HeroSection: React.FC = () => {
                     <Button asChild variant="secondary" className="min-h-11 h-auto px-5 py-3 text-xs sm:text-sm bg-primary-foreground text-primary hover:bg-primary-foreground/90">
                       <Link tabIndex={index === selected ? 0 : -1} to="/shop">Shop Now<ArrowRight className="w-4 h-4" /></Link>
                     </Button>
-                    {slide.product && <span className="text-[11px] sm:text-xs text-primary-foreground/80">{slide.product.name.split(' ').slice(0, 4).join(' ')} · {slide.product.sizeOptions?.length ? 'from ' : ''}₹{slide.product.price.toLocaleString('en-IN')}</span>}
+                    {slide.product && <span className="text-[11px] sm:text-xs text-primary-foreground/80">{slide.product.name.split(' ').slice(0, 4).join(' ')} · {painting ? painting.product.commerceLoading ? 'Price loading…' : !painting.product.inStock ? 'Unavailable' : `from ₹${painting.product.price.toLocaleString('en-IN')}` : `₹${slide.product.price.toLocaleString('en-IN')}`}</span>}
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
         <div className="flex items-center justify-between mt-1">

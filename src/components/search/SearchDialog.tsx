@@ -96,7 +96,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
         {results.length > 0 && (
           <div className="border-t border-border max-h-80 overflow-y-auto">
             {results.map((editorial) => {
-              // Paintings show the Shopify price of the variant their link opens.
+              // Paintings show the lowest available Shopify price and open that exact variant.
               const painting = editorial.sizeOptions?.length ? commerceView(editorial, catalog) : undefined;
               const product = painting ? { ...painting.product, name: editorial.name } : editorial;
               const priceLoading = !!painting && !!painting.product.commerceLoading;
@@ -125,7 +125,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
                   <div className="text-right flex-shrink-0">
                     {priceLoading ? <span role="status" aria-label="Loading price" className="block h-4 w-14 rounded bg-muted animate-pulse" />
                       : unavailable ? <span className="text-xs font-medium text-muted-foreground">Unavailable</span>
-                      : <span className="text-sm font-semibold text-primary">₹{product.price.toLocaleString('en-IN')}</span>}
+                      : <span className="text-sm font-semibold text-primary">{painting && <span className="mr-1 text-[10px] font-medium uppercase text-muted-foreground">From</span>}₹{product.price.toLocaleString('en-IN')}</span>}
                     {painting?.caption && !unavailable && <p className="text-[10px] text-muted-foreground">{painting.caption}</p>}
                     {!priceLoading && !unavailable && discount > 0 && (
                       <p className="text-[10px] text-muted-foreground line-through">₹{product.originalPrice!.toLocaleString()}</p>

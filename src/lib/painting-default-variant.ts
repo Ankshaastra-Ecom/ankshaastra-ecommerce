@@ -1,9 +1,9 @@
 import type { PaintingFrameId, Product } from '@/data/products';
 import { findVariant, normalizeFrame, normalizeSize, optionKind, type ShopifyProduct, type ShopifyVariant } from '@/lib/shopify-storefront';
 
-/** The variant a Vastu painting opens on: its first size in Gallery Wrap. Cards and the product page both resolve it here. */
+/** Loading and unmatched products start on the first rolled-canvas option until Shopify supplies the cheapest variant. */
 export const DEFAULT_PAINTING_SIZE_INDEX = 0;
-export const DEFAULT_PAINTING_FRAME: PaintingFrameId = 'gallery-wrap';
+export const DEFAULT_PAINTING_FRAME: PaintingFrameId = 'rolled';
 
 export interface PaintingSelection {
   sizeIndex: number;
@@ -36,9 +36,9 @@ function locateVariant(product: Product, variant: ShopifyVariant) {
 /**
  * One resolver for cards and the product page.
  * 1. A variant named in the link wins, even when sold out, so a link never opens a different variant.
- * 2. Otherwise the default (first size, Gallery Wrap) when it can be bought.
- * 3. Otherwise the first buyable variant, walking sizes smallest first and, within a size, Gallery Wrap then the other frames in catalog order.
- * 4. Otherwise the default, marked unavailable.
+ * 2. Otherwise the lowest-priced available variant wins across every size and frame.
+ * 3. Equal prices use catalog size/frame order, making the choice deterministic on every surface.
+ * 4. When nothing can be bought, the cheapest mapped variant is retained only to show its options as unavailable.
  */
 export function resolvePaintingSelection(product: Product, sp: ShopifyProduct | undefined, requestedVariantId?: string | null): PaintingSelection | undefined {
   const sizes = product.sizeOptions;
@@ -51,14 +51,21 @@ export function resolvePaintingSelection(product: Product, sp: ShopifyProduct | 
     if (requested && place) return { ...place, variant: requested, available: requested.availableForSale };
   }
 
-  const frameOrder = [DEFAULT_PAINTING_FRAME, ...frames.map(f => f.id).filter(id => id !== DEFAULT_PAINTING_FRAME)];
+  let cheapestAvailable: PaintingSelection | undefined;
+  let cheapestUnavailable: PaintingSelection | undefined;
   for (let sizeIndex = 0; sizeIndex < sizes.length; sizeIndex++) {
-    for (const frameId of frameOrder) {
-      const variant = paintingVariantFor(product, sp, sizeIndex, frameId);
-      if (variant?.availableForSale) return { sizeIndex, frameId, variant, available: true };
+    for (const frame of frames) {
+      const variant = paintingVariantFor(product, sp, sizeIndex, frame.id);
+      if (!variant) continue;
+      const candidate = { sizeIndex, frameId: frame.id, variant, available: variant.availableForSale };
+      const current = variant.availableForSale ? cheapestAvailable : cheapestUnavailable;
+      if (!current || Number(variant.price.amount) < Number(current.variant!.price.amount)) {
+        if (variant.availableForSale) cheapestAvailable = candidate;
+        else cheapestUnavailable = candidate;
+      }
     }
   }
-  return {
+  return cheapestAvailable ?? cheapestUnavailable ?? {
     sizeIndex: DEFAULT_PAINTING_SIZE_INDEX,
     frameId: DEFAULT_PAINTING_FRAME,
     variant: paintingVariantFor(product, sp, DEFAULT_PAINTING_SIZE_INDEX, DEFAULT_PAINTING_FRAME),
@@ -66,7 +73,7 @@ export function resolvePaintingSelection(product: Product, sp: ShopifyProduct | 
   };
 }
 
-/** "12×8 inches · Gallery Wrap": the frame is Shopify's own option value, the size is the same canvas in the order the selector shows it. */
+/** "12×8 inches · Rolled Canvas": Shopify's frame value and the selector's normalized canvas dimensions. */
 export function paintingVariantCaption(product: Product, selection: PaintingSelection | undefined) {
   if (!selection?.variant) return '';
   const dims = product.sizeOptions?.[selection.sizeIndex]?.label.match(/\d+(\.\d+)?/g) ?? [];

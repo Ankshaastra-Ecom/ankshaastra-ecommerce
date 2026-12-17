@@ -23,20 +23,27 @@ const variants = (soldOut: number[] = []) => [
 ].map(x => soldOut.includes(Number(x.id.split('/').pop())) ? { ...x, availableForSale: false } : x);
 
 describe('painting default variant', () => {
-  it('opens on 12×8 Gallery Wrap at its own Shopify price, not the cheapest variant', () => {
+  it('opens on the lowest-priced available Shopify variant', () => {
     const view = commerceView(local, [shopify(variants())]);
-    expect(view.selection).toMatchObject({ sizeIndex: 0, frameId: 'gallery-wrap', available: true });
-    expect(view.product.price).toBe(3437);
-    expect(view.caption).toBe('12×8 inches · Gallery Wrap');
-    expect(productPath(local.id, view.variant)).toBe(`/product/${local.id}?variant=2`);
+    expect(view.selection).toMatchObject({ sizeIndex: 0, frameId: 'rolled', available: true });
+    expect(view.product.price).toBe(2897);
+    expect(view.caption).toBe('12×8 inches · Rolled Canvas');
+    expect(productPath(local.id, view.variant)).toBe(`/product/${local.id}?variant=1`);
   });
 
-  it('gives the card and the product page link the same variant', () => {
+  it('gives the card and the product page link the same lowest-priced variant', () => {
     const catalog = [shopify(variants())];
     const card = commerceView(local, catalog);
-    const page = commerceView(local, catalog, '2');
+    const page = commerceView(local, catalog, '1');
     expect(page.variant?.id).toBe(card.variant?.id);
     expect(page.product.price).toBe(card.product.price);
+  });
+
+  it('compares every size and frame instead of assuming the first size is cheapest', () => {
+    const discountedLargerCanvas = variants().map(variant => variant.id.endsWith('/4') ? { ...variant, price: { amount: '2500.0', currencyCode: 'INR' } } : variant);
+    const view = commerceView(local, [shopify(discountedLargerCanvas)]);
+    expect(view.selection).toMatchObject({ sizeIndex: 1, frameId: 'rolled', available: true });
+    expect(view.product.price).toBe(2500);
   });
 
   it('keeps a variant named in the link instead of the default', () => {
@@ -52,24 +59,25 @@ describe('painting default variant', () => {
     expect(view.product.inStock).toBe(false);
   });
 
-  it('ignores an unknown variant in the link and uses the default', () => {
-    expect(commerceView(local, [shopify(variants())], '999').variant?.id).toBe('gid://shopify/ProductVariant/2');
+  it('ignores an unknown variant in the link and uses the lowest-priced default', () => {
+    expect(commerceView(local, [shopify(variants())], '999').variant?.id).toBe('gid://shopify/ProductVariant/1');
   });
 
-  it('falls back to the same size in another frame, then the next size, when the default is sold out', () => {
-    expect(resolvePaintingSelection(local, shopify(variants([2])))).toMatchObject({ sizeIndex: 0, frameId: 'rolled', available: true });
-    expect(resolvePaintingSelection(local, shopify(variants([1, 2, 3])))).toMatchObject({ sizeIndex: 1, frameId: 'gallery-wrap', available: true });
+  it('uses the next-lowest available variant when the cheapest is sold out', () => {
+    expect(resolvePaintingSelection(local, shopify(variants([1])))).toMatchObject({ sizeIndex: 1, frameId: 'rolled', available: true });
+    expect(resolvePaintingSelection(local, shopify(variants([1, 4])))).toMatchObject({ sizeIndex: 0, frameId: 'gallery-wrap', available: true });
   });
 
   it('is unavailable, with no variant to buy, when nothing is in stock', () => {
     const view = commerceView(local, [shopify(variants([1, 2, 3, 4, 5]))]);
-    expect(view.selection).toMatchObject({ sizeIndex: 0, frameId: 'gallery-wrap', available: false });
+    expect(view.selection).toMatchObject({ sizeIndex: 0, frameId: 'rolled', available: false });
     expect(view.product.inStock).toBe(false);
+    expect(view.product.shopifyVariantId).toBeUndefined();
   });
 
   it('shows a compare-at price only from the same variant and only when it is higher', () => {
     const catalog = [shopify(variants())];
-    expect(commerceView(local, catalog).product.originalPrice).toBeUndefined(); // 2399 < 3437
+    expect(commerceView(local, catalog).product.originalPrice).toBeUndefined(); // 1599 < 2897
     expect(commerceView(local, catalog, '3').product.originalPrice).toBe(4999);
   });
 

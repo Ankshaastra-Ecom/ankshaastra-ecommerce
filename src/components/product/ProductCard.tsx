@@ -20,7 +20,7 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, compact = false }) => {
   // Price, compare-at price and availability come from Shopify.
   const { product, variant, caption } = useCommerceProduct(editorialProduct);
-  // Paintings show the price of the variant their link opens, never a local or "from" price.
+  // Paintings show the lowest available Shopify variant price, and their link opens that exact variant.
   const isPainting = !!product.sizeOptions?.length;
   const priceLoading = isPainting && !!product.commerceLoading;
   const paintingUnavailable = isPainting && !priceLoading && !product.inStock;
@@ -83,7 +83,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
           <Link to={href} className="font-display font-semibold text-xs sm:text-base leading-snug line-clamp-2 min-h-[2.6em] hover:text-primary">{product.name}</Link>
           {priceLoading ? <span role="status" aria-label="Loading price" className="block h-5 sm:h-7 w-20 rounded bg-muted animate-pulse mt-1 mb-2" />
             : paintingUnavailable ? <p className="text-muted-foreground font-semibold text-sm sm:text-base mt-1 mb-2">Unavailable</p>
-            : <p className={`text-primary font-bold text-sm sm:text-lg mt-1 ${caption ? 'mb-0.5' : 'mb-2'}`}>₹{product.price.toLocaleString('en-IN')}</p>}
+            : <p className={`text-primary font-bold text-sm sm:text-lg mt-1 ${caption ? 'mb-0.5' : 'mb-2'}`}>{isPainting && <span className="mr-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:text-xs">From</span>}₹{product.price.toLocaleString('en-IN')}</p>}
           {caption && !paintingUnavailable && <p className="text-[10px] sm:text-xs text-muted-foreground mb-2">{caption}</p>}
           {!priceLoading && !paintingUnavailable && discount > 0 && <p className="text-[10px] sm:text-xs text-muted-foreground mb-2"><span className="line-through">₹{product.originalPrice!.toLocaleString('en-IN')}</span><span className="text-sage ml-1.5">Save ₹{(product.originalPrice! - product.price).toLocaleString('en-IN')}</span></p>}
           <div className="mt-auto flex gap-1.5">
@@ -217,7 +217,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
           ) : (
             <div className="flex items-center gap-2">
               <span className="text-lg font-bold text-primary">
-                ₹{product.price.toLocaleString('en-IN')}
+                {isPainting && <span className="mr-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">From</span>}₹{product.price.toLocaleString('en-IN')}
               </span>
               {product.originalPrice && (
                 <span className="text-sm text-muted-foreground line-through">
