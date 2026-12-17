@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Cookie, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-const CONSENT_KEY = 'ankshaastra_cookie_consent';
+import { CONSENT_KEY, updateConsent } from '@/lib/tracking';
 
 const CookieConsent: React.FC = () => {
   const [visible, setVisible] = useState(false);
@@ -17,11 +16,13 @@ const CookieConsent: React.FC = () => {
 
   const handleAccept = () => {
     localStorage.setItem(CONSENT_KEY, 'accepted');
+    updateConsent('accepted');
     setVisible(false);
   };
 
   const handleDecline = () => {
     localStorage.setItem(CONSENT_KEY, 'declined');
+    updateConsent('declined');
     setVisible(false);
   };
 
