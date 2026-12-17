@@ -1,0 +1,41 @@
+import { useCallback, useRef, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import type { ShopifyCart } from '@/lib/shopify-storefront';
+import { hasPendingCompletion, loadMagicScript, openMagicCheckout, retryCompletion, type MagicBuyer, type MagicDeps, type MagicOutcome } from '@/lib/magic-checkout';
+
+const liveDeps = (): MagicDeps => ({
+  invoke: async (fn, body) => {
+    const { data, error } = await supabase.functions.invoke(fn, { body: body as Record<string, unknown> });
+    // Failed function calls put the JSON error body in error.context; surface its code when present.
+    let parsed = data;
+    if (error && (error as any).context?.json) { try { parsed = await (error as any).context.json(); } catch { /* keep data */ } }
+    return { data: error ? parsed : data, error };
+  },
+  loadScript: loadMagicScript,
+  getRazorpay: () => (window as any).Razorpay,
+  storage: window.sessionStorage,
+  now: () => Date.now(),
+});
+
+/** Single-flight: repeated clicks while a checkout is starting/open/confirming are ignored. */
+export function useMagicCheckout() {
+  const inFlight = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [outcome, setOutcome] = useState<MagicOutcome | null>(null);
+
+  const run = useCallback(async (fn: () => Promise<MagicOutcome>) => {
+    if (inFlight.current) return;
+    inFlight.current = true; setBusy(true); setOutcome(null);
+    try {
+      const result = await fn();
+      setOutcome(result);
+      if (result.status === 'redirect') window.location.assign(result.url);
+    } catch {
+      setOutcome({ status: 'start_failed', message: 'Something went wrong. Your cart is safe.' });
+    } finally { inFlight.current = false; setBusy(false); }
+  }, []);
+
+  const start = useCallback((cart: ShopifyCart, buyer: MagicBuyer) => run(() => openMagicCheckout(cart, buyer, liveDeps())), [run]);
+  const retry = useCallback(() => run(() => retryCompletion(liveDeps())), [run]);
+  return { start, retry, busy, outcome, pending: () => hasPendingCompletion(window.sessionStorage) };
+}
