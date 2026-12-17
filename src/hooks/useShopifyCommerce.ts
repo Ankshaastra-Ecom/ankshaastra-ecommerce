@@ -53,8 +53,8 @@ export type DescriptionStatus = 'loading' | 'error' | 'unmatched' | 'ready';
 
 /**
  * One view of a product for cards, search and wishlist.
- * Paintings resolve to a single Shopify variant (a variant named in the link, else the lowest-priced available variant)
- * and take their price, availability and caption from that variant, never a local price.
+ * Paintings resolve to a single Shopify variant (a variant named in the link, else 12×8 Rolled Canvas, with the
+ * lowest-priced available variant as its sold-out fallback) and take price, availability and caption from it.
  * Other products use their only variant. While the catalog is loading, `product.commerceLoading` is true.
  */
 export function commerceView(product: Product, catalog: ShopifyProduct[] | undefined, requestedVariantId?: string | null) {

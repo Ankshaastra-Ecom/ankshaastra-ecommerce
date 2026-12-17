@@ -36,9 +36,9 @@ function locateVariant(product: Product, variant: ShopifyVariant) {
 /**
  * One resolver for cards and the product page.
  * 1. A variant named in the link wins, even when sold out, so a link never opens a different variant.
- * 2. Otherwise the lowest-priced available variant wins across every size and frame.
- * 3. Equal prices use catalog size/frame order, making the choice deterministic on every surface.
- * 4. When nothing can be bought, the cheapest mapped variant is retained only to show its options as unavailable.
+ * 2. Otherwise the first catalog size (12×8) in Rolled Canvas is the default whenever it can be bought.
+ * 3. If that option is sold out, the lowest-priced available variant is the fallback; equal prices use catalog order.
+ * 4. When nothing can be bought, the intended 12×8 Rolled Canvas options remain selected and marked unavailable.
  */
 export function resolvePaintingSelection(product: Product, sp: ShopifyProduct | undefined, requestedVariantId?: string | null): PaintingSelection | undefined {
   const sizes = product.sizeOptions;
@@ -49,6 +49,11 @@ export function resolvePaintingSelection(product: Product, sp: ShopifyProduct | 
     const requested = sp.variants.find(v => v.id === requestedVariantId || variantNumericId(v.id) === requestedVariantId);
     const place = requested && locateVariant(product, requested);
     if (requested && place) return { ...place, variant: requested, available: requested.availableForSale };
+  }
+
+  const intendedVariant = paintingVariantFor(product, sp, DEFAULT_PAINTING_SIZE_INDEX, DEFAULT_PAINTING_FRAME);
+  if (intendedVariant?.availableForSale) {
+    return { sizeIndex: DEFAULT_PAINTING_SIZE_INDEX, frameId: DEFAULT_PAINTING_FRAME, variant: intendedVariant, available: true };
   }
 
   let cheapestAvailable: PaintingSelection | undefined;
@@ -65,10 +70,15 @@ export function resolvePaintingSelection(product: Product, sp: ShopifyProduct | 
       }
     }
   }
-  return cheapestAvailable ?? cheapestUnavailable ?? {
+  return cheapestAvailable ?? (intendedVariant ? {
     sizeIndex: DEFAULT_PAINTING_SIZE_INDEX,
     frameId: DEFAULT_PAINTING_FRAME,
-    variant: paintingVariantFor(product, sp, DEFAULT_PAINTING_SIZE_INDEX, DEFAULT_PAINTING_FRAME),
+    variant: intendedVariant,
+    available: false,
+  } : cheapestUnavailable) ?? {
+    sizeIndex: DEFAULT_PAINTING_SIZE_INDEX,
+    frameId: DEFAULT_PAINTING_FRAME,
+    variant: intendedVariant,
     available: false,
   };
 }

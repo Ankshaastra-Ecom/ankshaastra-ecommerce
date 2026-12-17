@@ -23,7 +23,7 @@ const variants = (soldOut: number[] = []) => [
 ].map(x => soldOut.includes(Number(x.id.split('/').pop())) ? { ...x, availableForSale: false } : x);
 
 describe('painting default variant', () => {
-  it('opens on the lowest-priced available Shopify variant', () => {
+  it('opens on 12×8 Rolled Canvas at its own Shopify price', () => {
     const view = commerceView(local, [shopify(variants())]);
     expect(view.selection).toMatchObject({ sizeIndex: 0, frameId: 'rolled', available: true });
     expect(view.product.price).toBe(2897);
@@ -31,7 +31,7 @@ describe('painting default variant', () => {
     expect(productPath(local.id, view.variant)).toBe(`/product/${local.id}?variant=1`);
   });
 
-  it('gives the card and the product page link the same lowest-priced variant', () => {
+  it('gives the card and the product page link the same 12×8 Rolled Canvas variant', () => {
     const catalog = [shopify(variants())];
     const card = commerceView(local, catalog);
     const page = commerceView(local, catalog, '1');
@@ -39,11 +39,11 @@ describe('painting default variant', () => {
     expect(page.product.price).toBe(card.product.price);
   });
 
-  it('compares every size and frame instead of assuming the first size is cheapest', () => {
+  it('keeps 12×8 Rolled Canvas as the default even when another option is discounted lower', () => {
     const discountedLargerCanvas = variants().map(variant => variant.id.endsWith('/4') ? { ...variant, price: { amount: '2500.0', currencyCode: 'INR' } } : variant);
     const view = commerceView(local, [shopify(discountedLargerCanvas)]);
-    expect(view.selection).toMatchObject({ sizeIndex: 1, frameId: 'rolled', available: true });
-    expect(view.product.price).toBe(2500);
+    expect(view.selection).toMatchObject({ sizeIndex: 0, frameId: 'rolled', available: true });
+    expect(view.product.price).toBe(2897);
   });
 
   it('keeps a variant named in the link instead of the default', () => {
@@ -59,7 +59,7 @@ describe('painting default variant', () => {
     expect(view.product.inStock).toBe(false);
   });
 
-  it('ignores an unknown variant in the link and uses the lowest-priced default', () => {
+  it('ignores an unknown variant in the link and uses the 12×8 Rolled Canvas default', () => {
     expect(commerceView(local, [shopify(variants())], '999').variant?.id).toBe('gid://shopify/ProductVariant/1');
   });
 

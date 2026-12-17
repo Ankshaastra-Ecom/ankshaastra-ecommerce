@@ -600,7 +600,7 @@ import { BenefitTags } from '@/components/product/ProductExtraContent';
 import { buildExtraSections } from '@/components/product/buildExtraSections';
 import ShopifyDescription from '@/components/product/ShopifyDescription';
 import { findVariant } from '@/lib/shopify-storefront';
-import { DEFAULT_PAINTING_FRAME, DEFAULT_PAINTING_SIZE_INDEX, paintingVariantFor, variantNumericId } from '@/lib/painting-default-variant';
+import { DEFAULT_PAINTING_FRAME, DEFAULT_PAINTING_SIZE_INDEX, paintingVariantFor, productPath, variantNumericId } from '@/lib/painting-default-variant';
 import SEO from '@/components/SEO';
 import { useCart } from '@/context/CartContext';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
@@ -700,6 +700,7 @@ const ProductDetail: React.FC = () => {
   const relatedProducts = products
     .filter(p => p.category === product.category && p.id !== product.id)
     .slice(0, 4);
+  const shareUrl = `${window.location.origin}${productPath(product.id, isPainting ? commerce.variant : undefined)}`;
 
   const handleAddToCart = async () => {
     if (await addItem(cartProduct, quantity)) setShowCartAnimation(true);
@@ -1032,27 +1033,25 @@ const ProductDetail: React.FC = () => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
                       <DropdownMenuItem onClick={() => {
-                        const url = `${window.location.origin}/product/${product.id}`;
-                        const text = `Check out ${product.name} — ₹${product.price.toLocaleString()} on Ankshaastra!\n${url}`;
+                        const text = `Check out ${product.name} — ₹${product.price.toLocaleString()} on Ankshaastra!\n${shareUrl}`;
                         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
                       }}>
                         <MessageCircle className="w-4 h-4 mr-2" /> Share on WhatsApp
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={async () => {
-                        const url = `${window.location.origin}/product/${product.id}`;
                         if (navigator.share) {
                           try {
-                            await navigator.share({ title: product.name, text: `${product.name} — ₹${product.price.toLocaleString()}`, url });
+                            await navigator.share({ title: product.name, text: `${product.name} — ₹${product.price.toLocaleString()}`, url: shareUrl });
                           } catch {}
                         } else {
-                          await navigator.clipboard.writeText(url);
+                          await navigator.clipboard.writeText(shareUrl);
                           toast({ title: 'Link copied!', description: 'Product link copied to clipboard.' });
                         }
                       }}>
                         <Share2 className="w-4 h-4 mr-2" /> {typeof navigator.share === 'function' ? 'Share via...' : 'Copy Link'}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={async () => {
-                        await navigator.clipboard.writeText(`${window.location.origin}/product/${product.id}`);
+                        await navigator.clipboard.writeText(shareUrl);
                         toast({ title: 'Link copied!', description: 'Product link copied to clipboard.' });
                       }}>
                         <Copy className="w-4 h-4 mr-2" /> Copy Link

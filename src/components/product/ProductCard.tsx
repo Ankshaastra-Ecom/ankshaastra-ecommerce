@@ -20,7 +20,7 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, compact = false }) => {
   // Price, compare-at price and availability come from Shopify.
   const { product, variant, caption } = useCommerceProduct(editorialProduct);
-  // Paintings show the lowest available Shopify variant price, and their link opens that exact variant.
+  // Paintings show their 12×8 Rolled Canvas Shopify price by default, and their link opens that exact variant.
   const isPainting = !!product.sizeOptions?.length;
   const priceLoading = isPainting && !!product.commerceLoading;
   const paintingUnavailable = isPainting && !priceLoading && !product.inStock;

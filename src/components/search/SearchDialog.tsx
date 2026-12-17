@@ -96,7 +96,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
         {results.length > 0 && (
           <div className="border-t border-border max-h-80 overflow-y-auto">
             {results.map((editorial) => {
-              // Paintings show the lowest available Shopify price and open that exact variant.
+              // Paintings show the 12×8 Rolled Canvas Shopify price by default and open that exact variant.
               const painting = editorial.sizeOptions?.length ? commerceView(editorial, catalog) : undefined;
               const product = painting ? { ...painting.product, name: editorial.name } : editorial;
               const priceLoading = !!painting && !!painting.product.commerceLoading;

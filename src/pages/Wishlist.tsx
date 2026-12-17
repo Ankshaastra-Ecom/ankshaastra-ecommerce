@@ -17,7 +17,7 @@ const Wishlist: React.FC = () => {
 
   const wishlistProducts = products.filter((p) => wishlistIds.includes(p.id));
   const { data: catalog } = useShopifyCatalog();
-  // Shared painting prices are the lowest available Shopify variant price, as on the cards; no price is shared until it is known.
+  // Shared painting prices use the same 12×8 Rolled Canvas default as the cards; no price is shared until it is known.
   const shareText = wishlistProducts.map((p) => {
     if (!p.sizeOptions?.length) return `• ${p.name} - ₹${p.price.toLocaleString()}`;
     const view = commerceView(p, catalog);
