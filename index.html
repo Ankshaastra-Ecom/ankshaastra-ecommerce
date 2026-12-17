@@ -26,6 +26,7 @@
     t.src=v;s=b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
+    try { if (localStorage.getItem('ankshaastra_cookie_consent') === 'declined') fbq('consent', 'revoke'); } catch (e) {}
     fbq('init', '1502266021793183');
     fbq('track', 'PageView');
     </script>
