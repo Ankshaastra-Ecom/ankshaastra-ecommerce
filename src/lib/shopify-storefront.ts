@@ -225,6 +225,20 @@ export const formatMoney = (m: Money | number, currency = 'INR') => {
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: code, maximumFractionDigits: amount % 1 ? 2 : 0 }).format(amount);
 };
 
+/**
+ * Asks Shopify for a checkout URL carrying the visitor's cookie choice (encoded by Shopify in `_cs`).
+ * With no choice made, or on any error, the cart's existing URL is used unchanged.
+ */
+export async function checkoutUrlWithConsent(cart: { id: string; checkoutUrl: string }, consent: 'accepted' | 'declined' | null) {
+  if (!consent) return cart.checkoutUrl;
+  const ok = consent === 'accepted';
+  try {
+    const data: any = await storefrontRequest(
+      `query($id: ID!) @inContext(visitorConsent: { analytics: ${ok}, marketing: ${ok} }) { cart(id: $id) { checkoutUrl } }`, { id: cart.id });
+    return (data?.cart?.checkoutUrl as string) || cart.checkoutUrl;
+  } catch { return cart.checkoutUrl; }
+}
+
 /** Indian numbers given without a country code are sent in E.164 form. */
 export function toE164(phone?: string | null) {
   if (!phone) return undefined;
