@@ -1,12 +1,22 @@
 // HTTP plumbing shared by the Magic Checkout functions.
 import { MagicCheckoutError, type MagicEnv } from './magic-checkout.ts';
 
-const ALLOWED_ORIGINS = ['https://ankshaastra.in', 'https://www.ankshaastra.in', 'http://localhost:8080', 'http://localhost:5173'];
+const ALLOWED_ORIGINS = [
+  'https://ankshaastra.in', 'https://www.ankshaastra.in',
+  'http://localhost:8080', 'http://localhost:5173',
+];
+// Vercel preview/production URLs of this project (e.g. ankshaastra-ecommerce-xyz.vercel.app).
+const VERCEL_ORIGIN = /^https:\/\/ankshaastra[a-z0-9-]*\.vercel\.app$/;
+
+function originAllowed(origin: string): boolean {
+  const extra = (Deno.env.get('MAGIC_ALLOWED_ORIGINS') ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  return ALLOWED_ORIGINS.includes(origin) || extra.includes(origin) || VERCEL_ORIGIN.test(origin);
+}
 
 export function corsFor(req: Request): Record<string, string> {
   const origin = req.headers.get('origin') ?? '';
   return {
-    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    'Access-Control-Allow-Origin': originAllowed(origin) ? origin : ALLOWED_ORIGINS[0],
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     Vary: 'Origin',
   };
