@@ -8,6 +8,8 @@ import ShopifyCartSummary from '@/components/cart/ShopifyCartSummary';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
 import { useAuth, PHONE_EMAIL_DOMAIN } from '@/context/AuthContext';
+import { MAGIC_CHECKOUT_ENABLED } from '@/lib/magic-checkout';
+import { useMagicCheckout } from '@/hooks/useMagicCheckout';
 import { checkoutUrlFor, formatMoney, toE164, type BuyerIdentity } from '@/lib/shopify-storefront';
 
 /** Buyer details from the site login. A phone-login placeholder address is never sent as an email. */
@@ -26,6 +28,7 @@ const Checkout: React.FC = () => {
   const { state, cart, isBusy, setBuyerIdentity, refresh } = useCart();
   const { user } = useAuth();
   const [redirecting, setRedirecting] = React.useState(false);
+  const magic = useMagicCheckout();
   const unavailable = state.items.some(i => !i.available);
 
   const goToCheckout = async () => {
@@ -38,6 +41,15 @@ const Checkout: React.FC = () => {
     if (!win) window.location.assign(url);
     setRedirecting(false);
   };
+
+  const startMagic = async () => {
+    if (!cart) return;
+    const identity = buyerIdentityFromUser(user);
+    await setBuyerIdentity(identity);
+    await refresh();
+    magic.start(cart, { email: identity.email, contact: identity.phone });
+  };
+  const uncertain = magic.outcome?.status === 'completion_uncertain' || (MAGIC_CHECKOUT_ENABLED && magic.pending());
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -74,9 +86,34 @@ const Checkout: React.FC = () => {
                 </div>
               </div>
               <ShopifyCartSummary>
-                <Button size="lg" className="w-full btn-gold min-h-12" disabled={isBusy || redirecting || unavailable} onClick={goToCheckout}>
-                  {redirecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><ExternalLink className="w-4 h-4 mr-2" />Continue to secure checkout</>}
-                </Button>
+                {MAGIC_CHECKOUT_ENABLED ? (
+                  <div className="space-y-3">
+                    {uncertain ? (
+                      <>
+                        <p className="text-sm text-destructive" role="alert">{magic.outcome && 'message' in magic.outcome ? magic.outcome.message : 'A payment is awaiting confirmation. Please do not pay again.'}</p>
+                        <Button size="lg" className="w-full btn-gold min-h-12" disabled={magic.busy} onClick={magic.retry}>
+                          {magic.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Retry order confirmation'}
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <Button size="lg" className="w-full btn-gold min-h-12" disabled={isBusy || magic.busy || unavailable} onClick={startMagic}>
+                          {magic.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <><ShieldCheck className="w-4 h-4 mr-2" />Pay securely</>}
+                        </Button>
+                        {magic.outcome?.status === 'start_failed' && (
+                          <>
+                            <p className="text-sm text-destructive" role="alert">{magic.outcome.message}</p>
+                            <Button variant="outline" className="w-full min-h-11" disabled={redirecting} onClick={goToCheckout}>Use standard checkout instead</Button>
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <Button size="lg" className="w-full btn-gold min-h-12" disabled={isBusy || redirecting || unavailable} onClick={goToCheckout}>
+                    {redirecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><ExternalLink className="w-4 h-4 mr-2" />Continue to secure checkout</>}
+                  </Button>
+                )}
               </ShopifyCartSummary>
             </div>
           )}
