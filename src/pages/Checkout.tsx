@@ -10,7 +10,8 @@ import { useCart } from '@/context/CartContext';
 import { useAuth, PHONE_EMAIL_DOMAIN } from '@/context/AuthContext';
 import { MAGIC_CHECKOUT_ENABLED } from '@/lib/magic-checkout';
 import { useMagicCheckout } from '@/hooks/useMagicCheckout';
-import { checkoutUrlFor, formatMoney, toE164, type BuyerIdentity } from '@/lib/shopify-storefront';
+import { getConsent, withAdParams } from '@/lib/tracking';
+import { checkoutUrlFor, checkoutUrlWithConsent, formatMoney, toE164, type BuyerIdentity } from '@/lib/shopify-storefront';
 
 /** Buyer details from the site login. A phone-login placeholder address is never sent as an email. */
 export function buyerIdentityFromUser(user: { email?: string | null; phone?: string | null } | null): BuyerIdentity {
@@ -36,7 +37,7 @@ const Checkout: React.FC = () => {
     setRedirecting(true);
     await setBuyerIdentity(buyerIdentityFromUser(user));
     await refresh();
-    const url = checkoutUrlFor(cart.checkoutUrl);
+    const url = withAdParams(checkoutUrlFor(await checkoutUrlWithConsent(cart, getConsent())));
     const win = window.open(url, '_blank');
     if (!win) window.location.assign(url);
     setRedirecting(false);
