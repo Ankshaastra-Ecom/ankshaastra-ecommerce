@@ -23,15 +23,18 @@ export function useMagicCheckout() {
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<MagicOutcome | null>(null);
 
-  const run = useCallback(async (fn: () => Promise<MagicOutcome>) => {
-    if (inFlight.current) return;
+  const run = useCallback(async (fn: () => Promise<MagicOutcome>): Promise<MagicOutcome | undefined> => {
+    if (inFlight.current) return undefined;
     inFlight.current = true; setBusy(true); setOutcome(null);
     try {
       const result = await fn();
       setOutcome(result);
       if (result.status === 'redirect') window.location.assign(result.url);
+      return result;
     } catch {
-      setOutcome({ status: 'start_failed', message: 'Something went wrong. Your cart is safe.' });
+      const failed: MagicOutcome = { status: 'start_failed', message: 'Something went wrong. Your cart is safe.' };
+      setOutcome(failed);
+      return failed;
     } finally { inFlight.current = false; setBusy(false); }
   }, []);
 
