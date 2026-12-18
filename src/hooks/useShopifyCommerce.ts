@@ -30,6 +30,12 @@ const withoutLocalDescription = (product: Product): Product => ({ ...product, de
  * Editorial content (photos, benefits, specifications) stays local. Unmatched products keep their local name and become unavailable.
  * The match is always resolved from the local name first; the Shopify title is only applied afterwards.
  */
+/** For products flagged galleryFromShopify, the gallery is Shopify's own media list, in Shopify's order. */
+const withShopifyGallery = (product: Product, sp: ShopifyProduct): Product => {
+  const urls = (sp.images ?? []).map(i => i.url).filter(Boolean);
+  return product.galleryFromShopify && urls.length ? { ...product, image: urls[0], images: urls } : product;
+};
+
 export function applyShopifyCommerce(product: Product, catalog: ShopifyProduct[] | undefined, variant?: ShopifyVariant): Product {
   if (!catalog) return { ...withoutLocalDescription(product), commerceLoading: true };
   const sp = findShopifyProduct(product.editorialName ?? product.name, catalog);
@@ -39,7 +45,7 @@ export function applyShopifyCommerce(product: Product, catalog: ShopifyProduct[]
   const price = v ? Number(v.price.amount) : Math.min(...prices);
   const compare = v?.compareAtPrice ? Number(v.compareAtPrice.amount) : undefined;
   return {
-    ...withShopifyDescription(withShopifyTitle(product, sp), sp),
+    ...withShopifyDescription(withShopifyTitle(withShopifyGallery(product, sp), sp), sp),
     price,
     originalPrice: compare && compare > price ? compare : undefined,
     inStock: v ? v.availableForSale : sp.availableForSale,
@@ -80,6 +86,6 @@ export function useCommerceProduct(product: Product, choice?: { size?: string; f
   // Without an explicit size/frame choice (cards), paintings open on their default variant.
   if (!choice && product.sizeOptions?.length) return { ...commerceView(product, isError ? [] : data, requestedVariantId), isError, descriptionStatus, retry };
   const variant = sp && choice ? findVariant(sp, choice) : undefined;
-  if (choice && sp && !variant) return { product: { ...withShopifyDescription(withShopifyTitle(product, sp), sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined }, shopifyProduct: sp, variant, selection: undefined, caption: '', isError, descriptionStatus, retry };
+  if (choice && sp && !variant) return { product: { ...withShopifyDescription(withShopifyTitle(withShopifyGallery(product, sp), sp), sp), inStock: false, shopifyMatched: true, shopifyVariantId: undefined }, shopifyProduct: sp, variant, selection: undefined, caption: '', isError, descriptionStatus, retry };
   return { product: applyShopifyCommerce(product, isError ? [] : data, variant), shopifyProduct: sp, variant, selection: undefined, caption: '', isError, descriptionStatus, retry };
 }
