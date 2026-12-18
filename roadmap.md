@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Done
+- [x] Simplify the post-payment Thank You page; confirmed Magic Checkout orders without a hosted link clear the cart and open it. Verified desktop/mobile, reload, and eight focused tests without a live payment.
 - [x] Verify the shopping improvements with 101 passing tests plus mobile/desktop checks of discovery, cart tiers, prepaid totals, painting choices, and shipping policies. No live payment or order was created.
 - [x] Complete focused carousel messaging, category/intention discovery, Help Me Choose, connected search/filter/sort, new-arrival labels, and compact product purchase actions.
 - [x] Apply approved bracelet quantity tiers (2: 20%; 3+: 25%), larger-saving-only coupons, extra 2% prepaid savings, first-order WELCOME validation, and consistent cart/checkout totals.

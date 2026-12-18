@@ -1,4 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useCart } from '@/context/CartContext';
 import { supabase } from '@/integrations/supabase/client';
 import type { ShopifyCart } from '@/lib/shopify-storefront';
 import { hasPendingCompletion, loadMagicScript, openMagicCheckout, retryCompletion, type MagicBuyer, type MagicDeps, type MagicOutcome } from '@/lib/magic-checkout';
@@ -19,6 +21,8 @@ const liveDeps = (): MagicDeps => ({
 
 /** Single-flight: repeated clicks while a checkout is starting/open/confirming are ignored. */
 export function useMagicCheckout() {
+  const navigate = useNavigate();
+  const { clearCart } = useCart();
   const inFlight = useRef(false);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<MagicOutcome | null>(null);
@@ -29,6 +33,10 @@ export function useMagicCheckout() {
     try {
       const result = await fn();
       setOutcome(result);
+      if (result.status === 'confirmed_no_link') {
+        clearCart();
+        navigate(`/order-confirmation/${encodeURIComponent(result.orderName.replace(/^#/, ''))}`, { replace: true });
+      }
       if (result.status === 'redirect') window.location.assign(result.url);
       return result;
     } catch {
@@ -36,7 +44,7 @@ export function useMagicCheckout() {
       setOutcome(failed);
       return failed;
     } finally { inFlight.current = false; setBusy(false); }
-  }, []);
+  }, [clearCart, navigate]);
 
   const start = useCallback((cart: ShopifyCart, buyer: MagicBuyer) => run(() => openMagicCheckout(cart, buyer, liveDeps())), [run]);
   const retry = useCallback(() => run(() => retryCompletion(liveDeps())), [run]);
