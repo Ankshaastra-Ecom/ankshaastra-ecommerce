@@ -582,6 +582,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import StickyAddToCart from '@/components/product/StickyAddToCart';
 import PincodeChecker from '@/components/checkout/PincodeChecker';
 import DeliveryPolicySummary from '@/components/product/DeliveryPolicySummary';
+import { useExpressCheckout } from '@/hooks/useExpressCheckout';
 import AuthenticityBadge from '@/components/product/AuthenticityBadge';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -610,6 +611,7 @@ const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { addItem, isInCart } = useCart();
+  const express = useExpressCheckout();
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -707,7 +709,7 @@ const ProductDetail: React.FC = () => {
   };
 
   const handleBuyNow = async () => {
-    if (isInCart(cartProduct.id) || await addItem(cartProduct, quantity)) navigate('/cart');
+    if (isInCart(cartProduct.id) || await addItem(cartProduct, quantity)) await express.checkout();
   };
 
   const productJsonLd = {

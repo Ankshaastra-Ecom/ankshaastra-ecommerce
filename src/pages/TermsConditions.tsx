@@ -65,7 +65,7 @@ const TermsConditions: React.FC = () => {
                 <span className="flex items-center gap-2"><Truck className="w-5 h-5 text-primary" /> Shipping & Delivery</span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
-                <p>Orders are processed within 4 business days. Standard delivery takes 7–15 days domestically and 10–20 days internationally.</p>
+                <p>Orders are processed within 4 business days. Standard delivery takes 3–5 days after dispatch domestically (custom, handmade pieces such as Vastu paintings take longer) and 10–20 days internationally.</p>
                 <p>Shipping is free across India without a minimum spend. Contact us for international shipping charges before ordering.</p>
                 <p>For detailed shipping information, please refer to our <Link to="/shipping-policy" className="text-primary hover:underline">Shipping Policy</Link>.</p>
               </AccordionContent>

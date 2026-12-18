@@ -11,6 +11,7 @@ import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from '@/hooks/use-toast';
+import { useExpressCheckout } from '@/hooks/useExpressCheckout';
 
 interface ProductCardProps {
   product: Product;
@@ -27,6 +28,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
   const href = productPath(product.id, isPainting ? variant : undefined);
   const navigate = useNavigate();
   const { addItem, isInCart } = useCart();
+  const express = useExpressCheckout();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { user } = useAuth();
 
@@ -69,7 +71,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
         return;
       }
       if (!isInCart(product.id) && !(await addItem(product))) return;
-      if (buyNow) navigate('/checkout');
+      if (buyNow) await express.checkout();
       else toast({ title: 'Added to Cart', description: `${product.name} has been added to your cart.` });
     };
     return (

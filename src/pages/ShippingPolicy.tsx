@@ -10,7 +10,7 @@ import PageHero from '@/components/layout/PageHero';
 const ShippingPolicy: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col">
-      <SEO title="Shipping Policy" description="Free shipping across India at Ankshaastra. 4-day dispatch, 7-15 days domestic delivery, 20-30 days international. Read our shipping details." canonical="/shipping-policy" />
+      <SEO title="Shipping Policy" description="Free shipping across India at Ankshaastra. 4-day dispatch, 3-5 days domestic delivery, 20-30 days international. Read our shipping details." canonical="/shipping-policy" />
       <Header />
       <main className="flex-1">
         <PageHero title="Shipping Policy" updated="February 2026" icon={Truck} />
@@ -62,7 +62,7 @@ const ShippingPolicy: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-foreground">Delivery Duration</h4>
-                    <p>Standard delivery time is typically <strong>7-15 days</strong> from the date of dispatch. International delivery is estimated at 20–30 days after dispatch and may be affected by customs procedures.</p>
+                    <p>Standard delivery time is typically <strong>3-5 days</strong> from the date of dispatch. Vastu paintings and other custom pieces are handmade to order, so they take longer to reach you. International delivery is estimated at 20–30 days after dispatch and may be affected by customs procedures.</p>
                   </div>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-4">

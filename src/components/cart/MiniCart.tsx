@@ -6,10 +6,13 @@ import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
 import { formatMoney } from '@/lib/shopify-storefront';
 import { Badge } from '@/components/ui/badge';
+import { useExpressCheckout } from '@/hooks/useExpressCheckout';
+import { MAGIC_CHECKOUT_ENABLED } from '@/lib/magic-checkout';
 
 const MiniCart: React.FC = () => {
   const { state, cart, updateQuantity, removeItem } = useCart();
   const navigate = useNavigate();
+  const express = useExpressCheckout();
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -82,12 +85,12 @@ const MiniCart: React.FC = () => {
                 <span className="font-medium">Total</span>
                 <span className="font-bold text-lg text-primary">{cart ? formatMoney(cart.total) : ''}</span>
               </div>
-              <p className="text-xs text-muted-foreground">Free shipping across India · taxes and final total on Shopify checkout</p>
+              <p className="text-xs text-muted-foreground">Free shipping across India · {MAGIC_CHECKOUT_ENABLED ? 'final total shown at payment' : 'taxes and final total on Shopify checkout'}</p>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="outline" onClick={() => { setOpen(false); navigate('/cart'); }}>
                   View Cart
                 </Button>
-                <Button className="btn-gold" onClick={() => { setOpen(false); navigate('/checkout'); }}>
+                <Button className="btn-gold" disabled={express.busy} onClick={() => { setOpen(false); void express.checkout(); }}>
                   Checkout
                 </Button>
               </div>

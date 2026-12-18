@@ -8,10 +8,13 @@ import { Button } from '@/components/ui/button';
 import ShopifyCartSummary from '@/components/cart/ShopifyCartSummary';
 import { useCart } from '@/context/CartContext';
 import { formatMoney } from '@/lib/shopify-storefront';
+import { useExpressCheckout } from '@/hooks/useExpressCheckout';
+import { MAGIC_CHECKOUT_ENABLED } from '@/lib/magic-checkout';
 
 const Cart: React.FC = () => {
   const { state, updateQuantity, removeItem, clearCart, isBusy, cart } = useCart();
   const navigate = useNavigate();
+  const express = useExpressCheckout();
   const unavailable = state.items.some(i => !i.available);
 
   if (state.items.length === 0) {
@@ -80,10 +83,10 @@ const Cart: React.FC = () => {
             </div>
             <div>
               <ShopifyCartSummary>
-                <Button size="lg" className="w-full btn-gold min-h-12" disabled={isBusy || unavailable} onClick={() => navigate('/checkout')}>
+                <Button size="lg" className="w-full btn-gold min-h-12" disabled={isBusy || unavailable || express.busy} onClick={() => express.checkout()}>
                   Proceed to Checkout <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
-                <p className="text-xs text-muted-foreground text-center">Free shipping across India. Payment happens securely on Shopify.</p>
+                <p className="text-xs text-muted-foreground text-center">{MAGIC_CHECKOUT_ENABLED ? 'Free shipping across India. Add your address, coupon and payment in one secure step.' : 'Free shipping across India. Payment happens securely on Shopify.'}</p>
               </ShopifyCartSummary>
             </div>
           </div>

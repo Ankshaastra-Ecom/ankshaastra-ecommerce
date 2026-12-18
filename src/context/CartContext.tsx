@@ -35,6 +35,8 @@ interface CartContextType {
   removeDiscountCodes: () => Promise<void>;
   setBuyerIdentity: (identity: BuyerIdentity) => Promise<void>;
   refresh: () => Promise<void>;
+  /** The latest Shopify cart, readable right after an awaited cart change (state updates lag a render). */
+  getCart: () => ShopifyCart | null;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -192,7 +194,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   return (
     <CartContext.Provider value={{
       state, cart, isBusy, addItem, removeItem, updateQuantity, clearCart,
-      isInCart: id => !!findItem(id), applyDiscountCode, removeDiscountCodes, setBuyerIdentity, refresh,
+      isInCart: id => !!findItem(id), applyDiscountCode, removeDiscountCodes, setBuyerIdentity, refresh, getCart: () => cartRef.current,
     }}>
       {children}
     </CartContext.Provider>

@@ -139,19 +139,15 @@ import CheckoutProgress from '@/components/checkout/CheckoutProgress';
 import ShopifyCartSummary from '@/components/cart/ShopifyCartSummary';
 import { Button } from '@/components/ui/button';
 import { useCart } from '@/context/CartContext';
-import { useAuth, PHONE_EMAIL_DOMAIN } from '@/context/AuthContext';
+import { useAuth } from '@/context/AuthContext';
+import { buyerIdentityFromUser } from '@/lib/buyer-identity';
+import { CUSTOM_ORDER_NOTE, DOMESTIC_DELIVERY } from '@/lib/delivery';
 import { MAGIC_CHECKOUT_ENABLED } from '@/lib/magic-checkout';
 import { useMagicCheckout } from '@/hooks/useMagicCheckout';
 import { getConsent, withAdParams } from '@/lib/tracking';
-import { checkoutUrlFor, checkoutUrlWithConsent, formatMoney, toE164, type BuyerIdentity } from '@/lib/shopify-storefront';
+import { checkoutUrlFor, checkoutUrlWithConsent, formatMoney } from '@/lib/shopify-storefront';
 
-/** Buyer details from the site login. A phone-login placeholder address is never sent as an email. */
-export function buyerIdentityFromUser(user: { email?: string | null; phone?: string | null } | null): BuyerIdentity {
-  if (!user) return { countryCode: 'IN' };
-  const email = user.email && !user.email.endsWith(`@${PHONE_EMAIL_DOMAIN}`) ? user.email : undefined;
-  const phone = toE164(user.phone) ?? (user.email?.endsWith(`@${PHONE_EMAIL_DOMAIN}`) ? toE164(user.email.split('@')[0]) : undefined);
-  return { countryCode: 'IN', ...(email ? { email } : {}), ...(phone ? { phone } : {}) };
-}
+export { buyerIdentityFromUser };
 
 /**
  * Orders are no longer written from the browser. Shopify's hosted checkout collects the address,
@@ -214,8 +210,8 @@ const Checkout: React.FC = () => {
                   </ul>
                 </div>
                 <div className="card-spiritual p-6 space-y-3 text-sm">
-                  <p className="flex gap-2"><ShieldCheck className="w-5 h-5 text-primary shrink-0" />You'll enter your address and pay on Shopify's secure checkout. Available payment options, including Cash on Delivery where offered, are shown there.</p>
-                  <p className="flex gap-2"><Truck className="w-5 h-5 text-primary shrink-0" />Free shipping across India. Delivery usually takes 7–15 days after dispatch.</p>
+                  <p className="flex gap-2"><ShieldCheck className="w-5 h-5 text-primary shrink-0" />{MAGIC_CHECKOUT_ENABLED ? 'Tap Pay securely to add your address, apply a coupon and pay in one secure window.' : "You'll enter your address and pay on Shopify's secure checkout. Available payment options, including Cash on Delivery where offered, are shown there."}</p>
+                  <p className="flex gap-2"><Truck className="w-5 h-5 text-primary shrink-0" />Free shipping across India. Delivery usually takes {DOMESTIC_DELIVERY}. {CUSTOM_ORDER_NOTE}</p>
                   {user ? <p className="text-muted-foreground">Signed in — your contact details will be filled in on checkout.</p>
                     : <p className="text-muted-foreground">Checking out as a guest is fine. <Link to="/auth" className="text-primary underline">Sign in</Link> to prefill your details.</p>}
                   <p className="text-muted-foreground">See our <Link to="/policies/shipping-policy" className="underline">shipping</Link> and <Link to="/policies/refund-policy" className="underline">refund</Link> policies.</p>

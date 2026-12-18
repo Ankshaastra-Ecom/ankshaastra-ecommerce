@@ -2,6 +2,7 @@ import React from 'react';
 import { Check, Truck } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import SEO from '@/components/SEO';
+import { CUSTOM_ORDER_NOTE, DOMESTIC_DELIVERY } from '@/lib/delivery';
 
 const OrderConfirmation: React.FC = () => (
   <div className="min-h-screen flex flex-col bg-background">
@@ -22,7 +23,8 @@ const OrderConfirmation: React.FC = () => (
         <div className="mt-9 rounded-2xl border border-primary/10 bg-primary/5 px-4 py-6">
           <Truck aria-hidden="true" className="mx-auto mb-3 h-6 w-6 text-primary" />
           <h2 className="text-sm font-medium text-muted-foreground">Estimated delivery in India</h2>
-          <p className="mt-2 font-display text-2xl font-semibold text-primary">7–15 days after dispatch</p>
+          <p className="mt-2 font-display text-2xl font-semibold text-primary">{DOMESTIC_DELIVERY}</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{CUSTOM_ORDER_NOTE}</p>
         </div>
       </section>
     </main>

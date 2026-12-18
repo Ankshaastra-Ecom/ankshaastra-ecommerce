@@ -28,3 +28,5 @@
 - Product descriptions come only from Shopify `descriptionHtml`; the text before the first heading shows beside the price and each headed section becomes a collapsible row (`shopifyDescriptionSections`, `src/lib/shopify-description.ts`) under the trust badges, so Shopify headings control the rows and size/frame selection stays near the top.
 - `docs/shopify-descriptions/` holds the HTML drafts sent to Shopify (h3 section headings + lists); the website never reads these files.
 - Product pages render `ProductReviews` directly below the purchase details; its Embla slider replaces the former product tabs and vertical review list to keep reviews concise and swipeable on mobile.
+- Buy Now and every cart checkout button call `useExpressCheckout` (`src/hooks/useExpressCheckout.ts`), which opens Magic Checkout in place; `/checkout` is only the fallback (Magic off, payment awaiting confirmation, or the window failing), so purchase stays one step.
+- Delivery wording comes from `src/lib/delivery.ts` (`DOMESTIC_DELIVERY`, `CUSTOM_ORDER_NOTE`) so every page states the same estimate.
