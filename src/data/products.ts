@@ -388,6 +388,8 @@ export interface Product {
   descriptionFromShopify?: boolean;
    /** Original local catalog name, kept when `name` is replaced by the Shopify title for display. */
   editorialName?: string;
+  /** Photos come from the mapped Shopify product's own gallery; local `image`/`images` are only the first paint and the fallback if Shopify returns no images. */
+  galleryFromShopify?: boolean;
 }
 
 export type PaintingFrameId = 'rolled' | 'gallery-wrap' | 'floating-black' | 'floating-white' | 'floating-brown' | 'floating-golden';
@@ -1035,6 +1037,8 @@ const generateProducts = (): Product[] => {
     benefits: string[];
     specifications: Record<string, string>;
     landscape?: boolean;
+    /** No local photos exist: show a placeholder until Shopify's gallery loads. */
+    noLocalGallery?: boolean;
   }> = [
     {
       name: 'Dhan Varsha Vastu Painting',
@@ -1178,6 +1182,19 @@ const generateProducts = (): Product[] => {
     },
   });
 
+  // Listed in Shopify (ACTIVE, 6 photos) but had no local entry, so it never reached the shop. Its identity is the pinned
+  // Shopify product ID in SHOPIFY_PRODUCT_ID_OVERRIDES; name, description, price, stock and the whole gallery come from Shopify.
+  paintingItems.push({
+    name: 'Kamdhenu Vatsalya - Nourished & Abundant Home',
+    images: ['/placeholder.svg'],
+    noLocalGallery: true,
+    description: '',
+    benefits: [],
+    specifications: {
+      'Framing': 'Rolled Canvas, Gallery Wrap, or Floating Frame in Black, White, Brown or Golden',
+    },
+  });
+
   (paintingItems as Array<typeof paintingItems[number] & { landscape?: boolean }>).forEach((item, i) => {
     const sizes = item.landscape ? PAINTING_SIZES_LANDSCAPE
       : item.name === 'Manokamna Siddhi Vastu Painting' ? GROWTH_PAINTING_SIZES
@@ -1186,7 +1203,9 @@ const generateProducts = (): Product[] => {
       : item.name === 'Sacred Swastik Vastu Painting' ? SWASTIK_PAINTING_SIZES
       : PAINTING_SIZES;
     // Product photos first, its own scenery and sizing guide next, then the shared print-quality image.
-    const images = [...item.images, gicleePrintQualityAsset.url];
+    // Local photos are only the first paint and the fallback: once the mapped Shopify product answers, its own gallery
+    // (all attached media, in Shopify's order, nothing appended) replaces them. See withShopifyGallery.
+    const images = item.noLocalGallery ? item.images : [...item.images, gicleePrintQualityAsset.url];
     products.push({
       id: `vpt-${id++}`,
       name: item.name,
@@ -1205,6 +1224,7 @@ const generateProducts = (): Product[] => {
       bestSeller: i < 2,
       sizeOptions: sizes,
       frameOptions: PAINTING_FRAMES,
+      galleryFromShopify: true,
     });
   });
 
