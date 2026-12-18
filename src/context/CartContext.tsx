@@ -5,6 +5,7 @@ import {
   addCartLines, createCart, getCart, isMissingCartError, removeCartLines, updateBuyerIdentity,
   updateCartLines, updateDiscountCodes, type BuyerIdentity, type ShopifyCart,
 } from '@/lib/shopify-storefront';
+import { trackAddToCart } from '@/lib/tracking';
 
 export interface CartItem {
   product: Product;
@@ -141,7 +142,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         return createCart([{ merchandiseId: variantId, quantity }]); // recover from an expired cart
       }
     });
-    if (result) setCart(result);
+    if (result) {
+      setCart(result);
+      const line = result.lines.find(l => l.merchandiseId === variantId);
+      if (line) trackAddToCart({ variantGid: variantId, name: product.name, price: Number(line.unitPrice.amount), quantity, currency: line.unitPrice.currencyCode });
+    }
     return !!result;
   }, [rememberDisplay, run, setCart]);
 
