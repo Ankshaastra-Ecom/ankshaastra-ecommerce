@@ -43,9 +43,9 @@ describe('homepage product actions', () => {
     isInCart.mockReturnValue(true); showCard(); fireEvent.click(screen.getByRole('button', { name: 'Buy Now' }));
     expect(addItem).not.toHaveBeenCalled(); expect(await screen.findByText('Checkout screen')).toBeInTheDocument();
   });
-  it.each(['Buy Now', 'Add to Cart'])('%s requires painting options before adding an item', name => {
+  it('opens painting options before adding an unconfigured artwork', () => {
     showCard({ ...product, sizeOptions: [{ label: '12×8', price: 1000, prices: { rolled: 1000, 'gallery-wrap': 2000, 'floating-black': 3000, 'floating-white': 3000, 'floating-brown': 3000, 'floating-golden': 3300 } }] });
-    fireEvent.click(screen.getByRole('button', { name }));
+    fireEvent.click(screen.getByRole('link', { name: 'View Artwork' }));
     expect(addItem).not.toHaveBeenCalled(); expect(screen.getByText('Choose options screen')).toBeInTheDocument();
   });
 });

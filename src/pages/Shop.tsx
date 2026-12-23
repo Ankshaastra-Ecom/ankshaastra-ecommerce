@@ -193,7 +193,7 @@ const Shop: React.FC = () => {
     : 'Browse 50+ authentic Rudraksha, crystal bracelets, Yantras & spiritual products. Lab-certified, energized with Vedic mantras. Free shipping across India.';
 
   return (
-    <div className="min-h-screen flex flex-col" ref={containerRef}>
+    <div className={`min-h-screen flex flex-col ${category === 'vastu-paintings' ? 'atelier-theme' : ''}`} ref={containerRef}>
       <PullToRefreshIndicator pullDistance={pullDistance} refreshing={refreshing} />
       <SEO
         title={shopTitle}
@@ -206,7 +206,7 @@ const Shop: React.FC = () => {
         {category === 'vastu-paintings' && <VastuHeaderBanner />}
         {/* Hero Banner (hidden on Vastu Paintings: only the promo header image is shown there) */}
         {category === 'vastu-paintings' ? (
-          <h1 className="sr-only">Vastu Paintings</h1>
+          null
         ) : (
           <div className="relative py-16 md:py-24 overflow-hidden min-h-[220px] md:min-h-[280px]">
             {/* Banner Image */}
@@ -241,7 +241,7 @@ const Shop: React.FC = () => {
           </div>
         )}
 
-        <div className="container-custom py-8">
+        <div className={`container-custom ${category === 'vastu-paintings' ? 'py-10 md:py-14' : 'py-8'}`}>
           <div className="flex gap-8">
             {/* Desktop Sidebar */}
             <aside className="hidden lg:block w-64 flex-shrink-0">
@@ -257,11 +257,11 @@ const Shop: React.FC = () => {
             </aside>
 
             {/* Main Content */}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               {/* Toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-6 border-b border-border">
                 <p className="text-muted-foreground">
-                  Showing <span className="font-medium text-foreground">{filteredProducts.length}</span> products
+                  {category === 'vastu-paintings' ? 'The collection · ' : 'Showing '}<span className="font-medium text-foreground">{filteredProducts.length}</span> {category === 'vastu-paintings' ? 'artworks' : 'products'}
                 </p>
 
                 <div className="flex items-center gap-4">
@@ -344,7 +344,7 @@ const Shop: React.FC = () => {
 
               {/* Products Grid */}
               {filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className={`grid ${category === 'vastu-paintings' ? 'grid-cols-2 gap-x-3 gap-y-6 md:gap-6' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6'}`}>
                   {filteredProducts.map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}

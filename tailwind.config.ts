@@ -19,6 +19,12 @@ export default {
         spiritual: ["Cormorant Garamond", "serif"],
       },
       colors: {
+        atelier: {
+          paper: "hsl(var(--atelier-paper))",
+          ink: "hsl(var(--atelier-ink))",
+          plum: "hsl(var(--atelier-plum))",
+          stone: "hsl(var(--atelier-stone))",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

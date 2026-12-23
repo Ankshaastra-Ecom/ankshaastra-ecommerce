@@ -23,6 +23,10 @@
 
 @layer base {
   :root {
+    --atelier-paper: 36 33% 97%;
+    --atelier-ink: 266 61% 11%;
+    --atelier-plum: 273 59% 23%;
+    --atelier-stone: 32 18% 82%;
     /* Core Amethyst Royal Palette */
     --background: 280 35% 98%;
     --foreground: 272 35% 12%;
@@ -150,6 +154,69 @@
 }
 
 @layer components {
+  /* Painting-only palette: the rest of the store retains Amethyst Royal. */
+  .atelier-theme {
+    --background: var(--atelier-paper);
+    --foreground: var(--atelier-ink);
+    --card: 36 40% 99%;
+    --card-foreground: var(--atelier-ink);
+    --popover: 36 40% 99%;
+    --popover-foreground: var(--atelier-ink);
+    --primary: var(--atelier-plum);
+    --primary-foreground: 36 33% 97%;
+    --secondary: var(--atelier-ink);
+    --secondary-foreground: 36 33% 97%;
+    --muted: 32 22% 93%;
+    --muted-foreground: 270 10% 40%;
+    --accent: 273 24% 89%;
+    --accent-foreground: var(--atelier-ink);
+    --border: var(--atelier-stone);
+    --input: var(--atelier-stone);
+    --ring: var(--atelier-plum);
+    --cream: var(--atelier-paper);
+    --gold: var(--atelier-plum);
+    --gold-dark: var(--atelier-plum);
+    --radius: 0.25rem;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+  .atelier-theme .artwork-gallery {
+    @apply rounded-sm border border-border bg-muted p-5 md:p-8;
+  }
+  .atelier-theme .artwork-gallery img {
+    object-fit: contain;
+  }
+  .atelier-theme .artwork-info > h1 {
+    @apply font-normal leading-tight tracking-tight;
+  }
+  .atelier-theme .atelier-selection {
+    @apply rounded-sm border-border shadow-none;
+  }
+  .atelier-selection > .pointer-events-none,
+  .atelier-selection > div > .pointer-events-none {
+    display: none;
+  }
+  .atelier-selection > .atelier-selection-heading {
+    background: hsl(var(--muted));
+  }
+  .atelier-selection select,
+  .atelier-selection span[class*="rounded"],
+  .atelier-selection p[class*="rounded"] {
+    @apply rounded-sm shadow-none;
+  }
+  .atelier-selection h2 + svg {
+    display: none;
+  }
+  .atelier-theme .artwork-info button {
+    @apply rounded-sm;
+  }
+  .atelier-theme .artwork-info > p:first-child {
+    @apply text-xs tracking-[0.2em];
+  }
+  .atelier-theme .artwork-gallery > div > div[class*="overflow-hidden"] {
+    @apply rounded-none;
+  }
+
   .container-custom {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }

@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Done
+- [x] Refine Vastu painting collection, cards and product pages in the ivory Imperial Atelier style; desktop/mobile checks and 48 focused tests passed without changing checkout.
 - [x] Buy Now and the cart checkout buttons open Magic Checkout directly (no intermediate checkout page); delivery copy is 3–5 days after dispatch with a made-to-order note for paintings.
 - [x] Simplify the post-payment Thank You page; confirmed Magic Checkout orders without a hosted link clear the cart and open it. Verified desktop/mobile, reload, and eight focused tests without a live payment.
 - [x] Verify the shopping improvements with 101 passing tests plus mobile/desktop checks of discovery, cart tiers, prepaid totals, painting choices, and shipping policies. No live payment or order was created.

@@ -742,7 +742,7 @@ const ProductDetail: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={`min-h-screen flex flex-col ${isPainting ? 'atelier-theme' : ''}`}>
       <SEO
         title={`${product.name} — Buy Online`}
         description={descriptionText ? descriptionText.slice(0, 155) : `Buy ${product.name} online from Ankshaastra.`}
@@ -773,7 +773,7 @@ const ProductDetail: React.FC = () => {
           <div className="container-custom">
             <div className="grid lg:grid-cols-2 gap-6 lg:gap-12">
               {/* Product Images */}
-              <div className="space-y-3">
+              <div className={isPainting ? "artwork-gallery space-y-3 self-start" : "space-y-3"}>
                 {/* Mobile: Swipe Carousel | Desktop: Static Image */}
                 {isMobile && product.images && product.images.length > 1 ? (
                   <MobileImageCarousel
@@ -789,7 +789,7 @@ const ProductDetail: React.FC = () => {
                   <>
                     {/* Main Image */}
                     <div
-                      className="relative aspect-square max-h-[70vh] md:max-h-none rounded-xl md:rounded-2xl overflow-hidden bg-muted mx-auto w-full max-w-md md:max-w-none cursor-pointer group/zoom"
+                      className={`relative aspect-square max-h-[70vh] md:max-h-none overflow-hidden bg-muted mx-auto w-full max-w-md md:max-w-none cursor-pointer group/zoom ${isPainting ? "rounded-none" : "rounded-xl md:rounded-2xl"}`}
                       onClick={() => setZoomOpen(true)}
                     >
                       <WatermarkImage
@@ -797,8 +797,8 @@ const ProductDetail: React.FC = () => {
                         alt={product.name}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-black/0 group-hover/zoom:bg-black/10 transition-colors flex items-center justify-center">
-                        <ZoomIn className="w-8 h-8 text-white opacity-0 group-hover/zoom:opacity-80 transition-opacity" />
+                      <div className="absolute inset-0 bg-foreground/0 group-hover/zoom:bg-foreground/10 transition-colors flex items-center justify-center">
+                        <ZoomIn className="w-8 h-8 text-primary-foreground opacity-0 group-hover/zoom:opacity-80 transition-opacity" />
                       </div>
                       {!product.sizeOptions?.length && discount > 0 && (
                         <Badge className="absolute top-2 left-2 md:top-4 md:left-4 text-xs md:text-sm bg-destructive text-destructive-foreground">
@@ -839,7 +839,7 @@ const ProductDetail: React.FC = () => {
               </div>
 
               {/* Product Info */}
-              <div>
+              <div className={isPainting ? "artwork-info" : undefined}>
                 <p className="text-sm text-primary uppercase tracking-wider font-medium mb-2">
                   {product.category}
                 </p>
@@ -909,15 +909,15 @@ const ProductDetail: React.FC = () => {
 
                 {/* Size & Frame Selection (Vastu Paintings) */}
                 {sizeOptions && frameOptions && (
-                  <section aria-label="Customize your painting" className="relative mb-6 overflow-hidden rounded-[1.25rem] border border-primary/20 bg-card shadow-soft">
+                  <section aria-label="Customize your painting" className="atelier-selection relative mb-6 overflow-hidden rounded-[1.25rem] border border-primary/20 bg-card shadow-soft">
                     <div className="pointer-events-none absolute -right-12 -top-16 h-40 w-40 rounded-full bg-accent/10 blur-2xl" aria-hidden="true" />
-                    <div className="relative flex items-center gap-3 border-b border-primary/10 bg-gradient-to-br from-primary/15 via-primary/5 to-accent/10 px-4 py-4 sm:px-5">
+                    <div className="atelier-selection-heading relative flex items-center gap-3 border-b border-primary/10 bg-gradient-to-br from-primary/15 via-primary/5 to-accent/10 px-4 py-4 sm:px-5">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-soft">
                         <Frame className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h2 className="font-display text-lg font-semibold text-foreground">Make it yours</h2>
+                          <h2 className="font-display text-lg font-semibold text-foreground">Size & framing</h2>
                           <Sparkles className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                         </div>
                         <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">Choose your size and frame finish</p>

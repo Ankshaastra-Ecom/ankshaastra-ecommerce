@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Star, ShoppingCart, Heart, Eye } from 'lucide-react';
+import { Star, ShoppingCart, Heart, Eye, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Product } from '@/data/products';
@@ -60,6 +60,31 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
   const discount = product.originalPrice 
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
+
+  if (isPainting) {
+    return (
+      <article aria-label={product.name} className="atelier-theme group flex h-full flex-col border border-border bg-card rounded-sm">
+        <Link to={href} aria-label={`View ${product.name}`} className={`relative block overflow-hidden bg-muted ${compact ? 'aspect-[5/4] p-3 sm:p-5' : 'aspect-[5/4] p-3 sm:p-6 md:p-8'}`}>
+          <WatermarkImage src={product.image} alt={product.name} className="w-full h-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.025]" />
+        </Link>
+        <div className={`flex flex-1 flex-col ${compact ? 'p-3 sm:p-4' : 'p-3 sm:p-5 md:p-6'}`}>
+          <p className="mb-2 text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Ankshaastra · Vastu Collection</p>
+          <h3 className={`font-display font-normal leading-snug ${compact ? 'text-sm sm:text-lg' : 'text-base sm:text-xl'}`}>
+            <Link to={href} className="hover:text-primary">{product.name}</Link>
+          </h3>
+          <div className="mt-3 mb-4">
+            {priceLoading ? <span role="status" aria-label="Loading price" className="block h-6 w-24 bg-muted animate-pulse" />
+              : paintingUnavailable ? <p className="text-sm text-muted-foreground">Unavailable</p>
+              : <p className="text-primary text-base sm:text-lg font-medium"><span className="mr-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">From</span>₹{product.price.toLocaleString('en-IN')}</p>}
+            {caption && !paintingUnavailable && <p className="mt-1 text-[10px] sm:text-xs text-muted-foreground leading-relaxed">{caption}</p>}
+          </div>
+          <Link to={href} className="mt-auto min-h-11 inline-flex items-center justify-between gap-2 border-t border-border pt-3 text-xs sm:text-sm font-medium text-primary">
+            View Artwork <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </Link>
+        </div>
+      </article>
+    );
+  }
 
   if (compact) {
     const needsOptions = !!product.sizeOptions?.length;
