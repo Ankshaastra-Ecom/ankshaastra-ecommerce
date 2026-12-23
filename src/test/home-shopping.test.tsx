@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import ProductCard from '@/components/product/ProductCard';
-import MobileBottomNav from '@/components/layout/MobileBottomNav';
 import type { Product } from '@/data/products';
 
 const { addItem, isInCart } = vi.hoisted(() => ({ addItem: vi.fn(), isInCart: vi.fn(() => false) }));
@@ -50,20 +49,3 @@ describe('homepage product actions', () => {
   });
 });
 
-describe('mobile capsule dock', () => {
-  const showDock = () => render(<MemoryRouter><MobileBottomNav /></MemoryRouter>);
-  it('starts hidden and reveals after a screen touch', () => {
-    showDock(); expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument();
-    expect(screen.getByText('Home').closest('button')).toHaveAttribute('tabindex', '-1');
-    fireEvent.pointerDown(window);
-    expect(screen.getByRole('navigation', { name: 'Mobile navigation' })).toHaveAttribute('aria-hidden', 'false');
-    expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute('tabindex', '0');
-  });
-  it('reveals after a slight upward scroll, not a downward scroll', () => {
-    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 }); showDock();
-    Object.defineProperty(window, 'scrollY', { configurable: true, value: 100 }); fireEvent.scroll(window);
-    expect(screen.queryByRole('navigation', { name: 'Mobile navigation' })).not.toBeInTheDocument();
-    Object.defineProperty(window, 'scrollY', { configurable: true, value: 99 }); fireEvent.scroll(window);
-    expect(screen.getByRole('navigation', { name: 'Mobile navigation' })).toHaveAttribute('aria-hidden', 'false');
-  });
-});

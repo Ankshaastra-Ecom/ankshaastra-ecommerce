@@ -37,7 +37,6 @@ import GiftCards from "./pages/GiftCards";
 import Vouchers from "./pages/Vouchers";
 import WhatsAppButton from "./components/WhatsAppButton";
 import ScrollToTop from "./components/ScrollToTop";
-import MobileBottomNav from "./components/layout/MobileBottomNav";
 import CookieConsent from "./components/CookieConsent";
 import SocialProofNotification from "./components/SocialProofNotification";
 
@@ -86,7 +85,6 @@ const App = () => (
               <Route path="/vouchers" element={<Vouchers />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
-            <MobileBottomNav />
           </BrowserRouter>
           <WhatsAppButton />
           <CookieConsent />

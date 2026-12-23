@@ -21,6 +21,7 @@
 - [x] Fix missing Vastu Paintings banner on the shop page.
 
 ## Open
+- [ ] Match the supplied heritage reference across the website, replace the mobile purchase strip, remove the capsule dock, and verify desktop/mobile shopping.
 - [ ] Make the linked Goddess Lakshmi Vyapar Samridhi product Active in Shopify so its saved description can appear on /product/vpt-62; waiting on the owner.
 - [ ] Add Kamdhenu Vatsalya with supplied prices; waiting on its product photos.
 - [ ] Master Platform Phase 1 — customer CRM, inventory movement logs, branded GST invoices, Resend email. Waiting on user go-ahead.

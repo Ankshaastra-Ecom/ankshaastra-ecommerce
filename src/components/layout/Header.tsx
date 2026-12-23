@@ -52,20 +52,20 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
+    <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border">
       {/* Top bar */}
       <div className="bg-secondary text-secondary-foreground py-2 text-center text-sm hidden md:block">
-        <span className="font-spiritual">✨ Free Shipping Across India | Authentic & Energized Products ✨</span>
+        <span className="font-spiritual">Free Shipping Across India | Authentic & Energized Products</span>
       </div>
 
       <div className="container-custom">
-        <nav className="flex items-center justify-between h-16 md:h-20">
+        <nav className="relative flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center">
+          <Link to="/" className="absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 flex items-center">
             <img 
               src={logo} 
               alt="Ankshaastra - Empower Your Name" 
-              className="h-9 md:h-11 w-auto object-contain dark:invert"
+              className="h-8 md:h-11 w-auto max-w-[145px] md:max-w-none object-contain"
             />
           </Link>
 
@@ -131,8 +131,8 @@ const Header: React.FC = () => {
           </div>
 
           {/* Right side icons */}
-          <div className="flex items-center space-x-2 md:space-x-4">
-            <Button variant="ghost" size="icon" onClick={() => setSearchOpen(true)}>
+          <div className="flex w-full lg:w-auto items-center gap-0 md:gap-4">
+            <Button aria-label="Search products" variant="ghost" size="icon" className="min-w-11 min-h-11" onClick={() => setSearchOpen(true)}>
               <Search className="w-5 h-5" />
             </Button>
 
@@ -189,12 +189,12 @@ const Header: React.FC = () => {
             )}
             
             {/* Cart */}
-            <MiniCart />
+            <div className="ml-auto lg:ml-0"><MiniCart /></div>
 
             {/* Mobile Menu */}
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-              <SheetTrigger asChild className="lg:hidden">
-                <Button variant="ghost" size="icon">
+              <SheetTrigger asChild className="order-first lg:hidden">
+                <Button aria-label="Open menu" variant="ghost" size="icon" className="min-w-11 min-h-11">
                   <Menu className="w-6 h-6" />
                 </Button>
               </SheetTrigger>

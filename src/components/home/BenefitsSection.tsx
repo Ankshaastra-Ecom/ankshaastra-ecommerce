@@ -34,7 +34,7 @@ const BenefitsSection: React.FC = () => {
     <section className="py-6 md:py-10 relative overflow-hidden bg-secondary">
       <div className="absolute inset-0 pattern-mandala opacity-5" />
       <div className="absolute inset-0" style={{
-        background: 'radial-gradient(ellipse at 20% 50%, hsl(270 50% 40% / 0.2) 0%, transparent 50%), radial-gradient(ellipse at 80% 50%, hsl(270 40% 50% / 0.15) 0%, transparent 50%)'
+        background: 'radial-gradient(ellipse at 20% 50%, hsl(var(--gold) / 0.12) 0%, transparent 50%), radial-gradient(ellipse at 80% 50%, hsl(var(--gold) / 0.08) 0%, transparent 50%)'
       }} />
       <div className="container-custom relative z-10">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">

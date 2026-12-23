@@ -37,7 +37,7 @@ const HeroSection: React.FC = () => {
   return (
     <section aria-label="Featured collections" aria-roledescription="carousel" className="bg-muted/50 border-b border-border/60" onMouseEnter={() => setPaused(true)} onFocusCapture={() => setPaused(true)}>
       <div className="container-custom py-3 md:py-6">
-        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card" ref={viewport}>
+        <div className="overflow-hidden rounded-sm border border-border/70 bg-card" ref={viewport}>
           <div className="flex touch-pan-y">
             {slides.map((slide, index) => {
               const painting = slide.product?.sizeOptions?.length ? commerceView(slide.product, catalog) : undefined;
@@ -51,7 +51,7 @@ const HeroSection: React.FC = () => {
                   <h1 className="font-display text-[26px] sm:text-4xl lg:text-5xl leading-[1.1] whitespace-pre-line">{'Find Your\nInner Balance'}</h1>
                   <p className="text-xs sm:text-base text-primary-foreground/85 mt-2 md:mt-4 max-w-md leading-relaxed">Rudraksha, crystals and sacred essentials for your everyday journey.</p>
                   <div className="mt-4 md:mt-7 flex flex-wrap items-center gap-3">
-                    <Button asChild variant="secondary" className="min-h-11 h-auto px-5 py-3 text-xs sm:text-sm bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+                    <Button asChild className="min-h-12 h-auto px-7 py-3 text-xs sm:text-sm">
                       <Link tabIndex={index === selected ? 0 : -1} to="/shop">Shop Now<ArrowRight className="w-4 h-4" /></Link>
                     </Button>
                     {slide.product && <span className="text-[11px] sm:text-xs text-primary-foreground/80">{slide.product.name.split(' ').slice(0, 4).join(' ')} · {painting ? painting.product.commerceLoading ? 'Price loading…' : !painting.product.inStock ? 'Unavailable' : `from ₹${painting.product.price.toLocaleString('en-IN')}` : `₹${slide.product.price.toLocaleString('en-IN')}`}</span>}
