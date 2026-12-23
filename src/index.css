@@ -154,6 +154,37 @@
 }
 
 @layer components {
+  .mobile-purchase-bar {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .atelier-theme .mobile-purchase-bar {
+    @apply rounded-sm;
+  }
+  .whatsapp-support {
+    --whatsapp-green: 148 70% 29%;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    color: hsl(var(--whatsapp-green));
+    background: hsl(var(--card));
+    border-color: hsl(var(--border));
+  }
+  .whatsapp-support:hover {
+    background: hsl(var(--muted));
+  }
+  body:has(.atelier-theme) .whatsapp-support {
+    background: hsl(var(--atelier-paper));
+    border-color: hsl(var(--atelier-stone));
+  }
+  @media (max-width: 767px) {
+    body:has(.mobile-purchase-bar) .whatsapp-support {
+      bottom: calc(200px + env(safe-area-inset-bottom, 0px));
+    }
+    body:has(.mobile-purchase-bar) {
+      padding-bottom: calc(192px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  @media (min-width: 768px) {
+    .whatsapp-support { bottom: 24px; }
+  }
   /* Painting-only palette: the rest of the store retains Amethyst Royal. */
   .atelier-theme {
     --background: var(--atelier-paper);

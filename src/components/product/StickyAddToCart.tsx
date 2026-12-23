@@ -3,7 +3,7 @@ import { ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Product } from '@/data/products';
 import { useCart } from '@/context/CartContext';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 interface StickyAddToCartProps {
   product: Product;
@@ -14,6 +14,7 @@ interface StickyAddToCartProps {
 const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart, onBuyNow }) => {
   const { isInCart } = useCart();
   const [visible, setVisible] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,21 +29,22 @@ const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart,
     <AnimatePresence>
       {visible && (
         <motion.div
-          initial={{ y: 100, opacity: 0 }}
+          initial={{ y: reducedMotion ? 0 : 24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="fixed bottom-16 left-0 right-0 z-40 md:hidden safe-area-bottom"
+          exit={{ y: reducedMotion ? 0 : 24, opacity: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.2 }}
+          role="region"
+          aria-label="Quick purchase"
+          className="mobile-purchase-bar fixed left-3 right-3 z-40 md:hidden rounded-lg border border-border bg-card/95 backdrop-blur-xl shadow-elevated"
         >
-          <div className="bg-card/95 backdrop-blur-md border-t border-border px-4 py-3 flex items-center gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-foreground truncate">{product.name}</p>
-              <p className="text-base font-bold text-primary">{product.sizeOptions?.length && product.commerceLoading ? '…' : product.sizeOptions?.length && !product.inStock ? 'Unavailable' : `₹${product.price.toLocaleString('en-IN')}`}</p>
+          <div className="p-3">
+            <div className="flex items-center justify-between gap-3 mb-2">
+              <p className="min-w-0 truncate text-xs font-medium text-foreground">{product.name}</p>
+              <p className="shrink-0 text-base font-semibold tabular-nums text-primary">{product.sizeOptions?.length && product.commerceLoading ? '…' : product.sizeOptions?.length && !product.inStock ? 'Unavailable' : `₹${product.price.toLocaleString('en-IN')}`}</p>
             </div>
+            <div className="flex items-center gap-2">
             <Button
-              size="sm"
-              variant="outline"
-              className="text-xs px-4 min-h-11 bg-primary text-primary-foreground hover:bg-primary/90"
+              className="h-12 flex-1 rounded-sm text-sm font-medium tracking-wide bg-primary text-primary-foreground hover:bg-primary/90"
               onClick={onBuyNow}
               disabled={!product.inStock}
             >
@@ -50,13 +52,15 @@ const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart,
             </Button>
             <Button
               size="sm"
-              className="w-11 h-11 border border-primary/40 bg-card text-primary"
+              variant="outline"
+              className="w-12 h-12 shrink-0 rounded-sm border-border bg-card text-primary hover:bg-muted hover:text-primary"
               aria-label={isInCart(product.id) ? 'In Cart' : 'Add to Cart'}
               onClick={onAddToCart}
               disabled={!product.inStock || isInCart(product.id)}
             >
-              <ShoppingCart className="w-4 h-4" />
+              <ShoppingCart className="w-5 h-5" />
             </Button>
+            </div>
           </div>
         </motion.div>
       )}
