@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Done
+- [x] Complete the ivory/charcoal/terracotta theme across remaining calculator and landing pages, retire the mobile shortcut dock, and refine the full-width purchase strip with measured WhatsApp spacing. Verified 320px/393px and desktop layouts, 16 focused tests, and a live mobile Buy Now opening Magic Checkout in one tap without payment. Vercel design release remains unverified.
 - [x] Refine Vastu painting collection, cards and product pages in the ivory Imperial Atelier style; desktop/mobile checks and 48 focused tests passed without changing checkout.
 - [x] Buy Now and the cart checkout buttons open Magic Checkout directly (no intermediate checkout page); delivery copy is 3–5 days after dispatch with a made-to-order note for paintings.
 - [x] Simplify the post-payment Thank You page; confirmed Magic Checkout orders without a hosted link clear the cart and open it. Verified desktop/mobile, reload, and eight focused tests without a live payment.
@@ -21,7 +22,6 @@
 - [x] Fix missing Vastu Paintings banner on the shop page.
 
 ## Open
-- [ ] Match the supplied heritage reference across the website, replace the mobile purchase strip, remove the capsule dock, and verify desktop/mobile shopping.
 - [ ] Make the linked Goddess Lakshmi Vyapar Samridhi product Active in Shopify so its saved description can appear on /product/vpt-62; waiting on the owner.
 - [ ] Add Kamdhenu Vatsalya with supplied prices; waiting on its product photos.
 - [ ] Master Platform Phase 1 — customer CRM, inventory movement logs, branded GST invoices, Resend email. Waiting on user go-ahead.

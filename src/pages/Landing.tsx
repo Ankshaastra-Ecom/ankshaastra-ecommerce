@@ -106,7 +106,7 @@ const Landing: React.FC = () => {
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="relative overflow-hidden bg-[#1a0d18]">
+        <section className="relative overflow-hidden bg-secondary">
           <img
             src={config.banner}
             alt={config.seoTitle}

@@ -121,13 +121,13 @@ const GemstoneConverter: React.FC = () => {
     <div
       className="rounded-xl p-5"
       style={{
-        background: '#FFFFFF',
-        boxShadow: '0 2px 16px rgba(27,43,94,0.08)',
+        background: 'hsl(var(--card))',
+        boxShadow: '0 2px 16px hsl(var(--foreground) / 0.08)',
       }}
     >
       <label
         className="block text-sm font-semibold mb-2"
-        style={{ fontFamily: "'Inter', sans-serif", color: '#1B2B5E' }}
+        style={{ fontFamily: "'Inter', sans-serif", color: 'hsl(var(--primary))' }}
       >
         {label}
       </label>
@@ -141,9 +141,9 @@ const GemstoneConverter: React.FC = () => {
         className="w-full px-4 py-3 rounded-lg text-lg outline-none transition-all"
         style={{
           fontFamily: "'Inter', sans-serif",
-          color: '#1A1A2E',
-          background: '#FBF8F2',
-          border: activeField === field ? '2px solid #1B2B5E' : '2px solid transparent',
+          color: 'hsl(var(--foreground))',
+          background: 'hsl(var(--background))',
+          border: activeField === field ? '2px solid hsl(var(--primary))' : '2px solid transparent',
         }}
       />
     </div>
@@ -156,17 +156,17 @@ const GemstoneConverter: React.FC = () => {
         description="Accurately convert gemstone weights between Carat, Ratti, Gram and Milligram. Trusted by gem buyers and sellers across India."
       />
       <Header />
-      <main style={{ fontFamily: "'Inter', sans-serif", background: '#FFFFFF' }}>
+      <main style={{ fontFamily: "'Inter', sans-serif", background: 'hsl(var(--card))' }}>
         {/* Hero */}
-        <section className="text-center py-12 md:py-16 px-4" style={{ background: '#FBF8F2' }}>
-          <div className="text-3xl mb-3" style={{ color: '#C9920A' }}>◈</div>
+        <section className="text-center py-12 md:py-16 px-4" style={{ background: 'hsl(var(--background))' }}>
+          <div className="text-3xl mb-3" style={{ color: 'hsl(var(--primary))' }}>◈</div>
           <h1
             className="text-3xl md:text-5xl font-bold mb-4"
-            style={{ fontFamily: "'Playfair Display', serif", color: '#1B2B5E' }}
+            style={{ fontFamily: "'Playfair Display', serif", color: 'hsl(var(--primary))' }}
           >
             Carat to Ratti Calculator
           </h1>
-          <p className="max-w-2xl mx-auto text-base md:text-lg" style={{ color: '#6B6B8A' }}>
+          <p className="max-w-2xl mx-auto text-base md:text-lg" style={{ color: 'hsl(var(--muted-foreground))' }}>
             Accurately convert gemstone weights between Carat, Ratti, Gram and Milligram — trusted by gem buyers and sellers across India
           </p>
         </section>
@@ -184,14 +184,14 @@ const GemstoneConverter: React.FC = () => {
             <button
               onClick={clearAll}
               className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-colors"
-              style={{ border: '2px solid #1B2B5E', color: '#1B2B5E', background: 'transparent' }}
+              style={{ border: '2px solid hsl(var(--primary))', color: 'hsl(var(--primary))', background: 'transparent' }}
             >
               <RotateCcw size={16} /> Reset / Clear All
             </button>
             <button
               onClick={copyResults}
               className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-colors"
-              style={{ border: '2px solid #C9920A', color: '#C9920A', background: 'transparent' }}
+              style={{ border: '2px solid hsl(var(--primary))', color: 'hsl(var(--primary))', background: 'transparent' }}
             >
               {copied ? <Check size={16} /> : <Copy size={16} />}
               {copied ? 'Copied!' : 'Copy Results'}
@@ -203,7 +203,7 @@ const GemstoneConverter: React.FC = () => {
         <section className="max-w-5xl mx-auto px-4 py-10">
           <h2
             className="text-2xl md:text-3xl font-bold text-center mb-8"
-            style={{ fontFamily: "'Playfair Display', serif", color: '#1B2B5E' }}
+            style={{ fontFamily: "'Playfair Display', serif", color: 'hsl(var(--primary))' }}
           >
             Quick Reference Guide
           </h2>
@@ -213,23 +213,23 @@ const GemstoneConverter: React.FC = () => {
                 key={card.title}
                 className="rounded-xl p-5"
                 style={{
-                  background: '#FFFFFF',
-                  boxShadow: '0 2px 16px rgba(27,43,94,0.08)',
-                  borderLeft: '4px solid #C9920A',
+                  background: 'hsl(var(--card))',
+                  boxShadow: '0 2px 16px hsl(var(--foreground) / 0.08)',
+                  borderLeft: '4px solid hsl(var(--primary))',
                 }}
               >
                 <h3
                   className="text-sm font-bold mb-3"
-                  style={{ fontFamily: "'Inter', sans-serif", color: '#1B2B5E' }}
+                  style={{ fontFamily: "'Inter', sans-serif", color: 'hsl(var(--primary))' }}
                 >
                   {card.title}
                 </h3>
-                <table className="w-full text-sm" style={{ color: '#1A1A2E' }}>
+                <table className="w-full text-sm" style={{ color: 'hsl(var(--foreground))' }}>
                   <tbody>
                     {card.rows.map((row, i) => (
-                      <tr key={i} className={i > 0 ? 'border-t' : ''} style={{ borderColor: '#F0EEE8' }}>
+                      <tr key={i} className={i > 0 ? 'border-t' : ''} style={{ borderColor: 'hsl(var(--border))' }}>
                         <td className="py-2 font-medium">{row[0]}</td>
-                        <td className="py-2 text-right font-semibold" style={{ color: '#C9920A' }}>{row[1]}</td>
+                        <td className="py-2 text-right font-semibold" style={{ color: 'hsl(var(--primary))' }}>{row[1]}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -240,10 +240,10 @@ const GemstoneConverter: React.FC = () => {
         </section>
 
         {/* Top Selling Gemstones */}
-        <section className="py-10 px-4" style={{ background: '#FBF8F2' }}>
+        <section className="py-10 px-4" style={{ background: 'hsl(var(--background))' }}>
           <h2
             className="text-2xl md:text-3xl font-bold text-center mb-8"
-            style={{ fontFamily: "'Playfair Display', serif", color: '#1B2B5E' }}
+            style={{ fontFamily: "'Playfair Display', serif", color: 'hsl(var(--primary))' }}
           >
             Our Top Selling Gemstones
           </h2>
@@ -255,21 +255,21 @@ const GemstoneConverter: React.FC = () => {
                   to={gem.link}
                   className="flex-shrink-0 w-40 lg:w-auto rounded-xl p-5 text-center transition-all hover:-translate-y-1"
                   style={{
-                    background: '#FFFFFF',
-                    boxShadow: '0 2px 16px rgba(27,43,94,0.08)',
+                    background: 'hsl(var(--card))',
+                    boxShadow: '0 2px 16px hsl(var(--foreground) / 0.08)',
                   }}
                 >
                   <div
                     className="w-12 h-12 rounded-full mx-auto mb-3"
                     style={{
                       background: gem.color,
-                      border: gem.border ? '2px solid #D1D1D1' : 'none',
+                      border: gem.border ? '2px solid hsl(var(--border))' : 'none',
                     }}
                   />
-                  <p className="text-sm font-bold mb-2" style={{ color: '#1A1A2E', fontFamily: "'Inter', sans-serif" }}>
+                  <p className="text-sm font-bold mb-2" style={{ color: 'hsl(var(--foreground))', fontFamily: "'Inter', sans-serif" }}>
                     {gem.name}
                   </p>
-                  <span className="text-xs font-semibold" style={{ color: '#C9920A' }}>
+                  <span className="text-xs font-semibold" style={{ color: 'hsl(var(--primary))' }}>
                     Shop Now →
                   </span>
                 </Link>
@@ -282,45 +282,45 @@ const GemstoneConverter: React.FC = () => {
         <section className="max-w-4xl mx-auto px-4 py-10 md:py-14">
           <h2
             className="text-2xl md:text-3xl font-bold text-center mb-8"
-            style={{ fontFamily: "'Playfair Display', serif", color: '#1B2B5E' }}
+            style={{ fontFamily: "'Playfair Display', serif", color: 'hsl(var(--primary))' }}
           >
             What is Carat & Ratti?
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
             <div
               className="rounded-xl p-6"
-              style={{ background: '#FFFFFF', boxShadow: '0 2px 16px rgba(27,43,94,0.08)' }}
+              style={{ background: 'hsl(var(--card))', boxShadow: '0 2px 16px hsl(var(--foreground) / 0.08)' }}
             >
-              <div className="text-2xl mb-3" style={{ color: '#C9920A' }}>◆</div>
+              <div className="text-2xl mb-3" style={{ color: 'hsl(var(--primary))' }}>◆</div>
               <h3
                 className="text-xl font-bold mb-3"
-                style={{ fontFamily: "'Playfair Display', serif", color: '#1B2B5E' }}
+                style={{ fontFamily: "'Playfair Display', serif", color: 'hsl(var(--primary))' }}
               >
                 What is Carat?
               </h3>
-              <p className="text-sm leading-relaxed" style={{ color: '#6B6B8A' }}>
+              <p className="text-sm leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Carat is the internationally recognized standard unit of weight for gemstones and pearls. 1 Carat equals exactly 200 milligrams. The term originates from the carob seeds historically used as counterweights in gem trading.
               </p>
             </div>
             <div
               className="rounded-xl p-6"
-              style={{ background: '#FFFFFF', boxShadow: '0 2px 16px rgba(27,43,94,0.08)' }}
+              style={{ background: 'hsl(var(--card))', boxShadow: '0 2px 16px hsl(var(--foreground) / 0.08)' }}
             >
-              <div className="text-2xl mb-3" style={{ color: '#C9920A' }}>✦</div>
+              <div className="text-2xl mb-3" style={{ color: 'hsl(var(--primary))' }}>✦</div>
               <h3
                 className="text-xl font-bold mb-3"
-                style={{ fontFamily: "'Playfair Display', serif", color: '#1B2B5E' }}
+                style={{ fontFamily: "'Playfair Display', serif", color: 'hsl(var(--primary))' }}
               >
                 What is Ratti?
               </h3>
-              <p className="text-sm leading-relaxed" style={{ color: '#6B6B8A' }}>
+              <p className="text-sm leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Ratti is the traditional Indian unit of gemstone weight, equal to approximately 182 milligrams. It has been used in Ayurveda and Vedic astrology for centuries, and remains the preferred measurement unit for gemstone recommendations by Indian astrologers.
               </p>
             </div>
           </div>
           <div
             className="rounded-xl p-5 text-sm text-center"
-            style={{ background: '#FDF3DC', color: '#1A1A2E' }}
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}
           >
             💡 <strong>Tip:</strong> When an astrologer recommends a gemstone weight in Ratti, use this calculator to find the exact Carat weight before purchasing.
           </div>

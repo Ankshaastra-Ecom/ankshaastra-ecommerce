@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Product } from '@/data/products';
@@ -14,7 +14,21 @@ interface StickyAddToCartProps {
 const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart, onBuyNow }) => {
   const { isInCart } = useCart();
   const [visible, setVisible] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!visible || !bar) return;
+    const update = () => document.body.style.setProperty('--mobile-purchase-height', `${bar.getBoundingClientRect().height}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      document.body.style.removeProperty('--mobile-purchase-height');
+    };
+  }, [visible]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,22 +43,23 @@ const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart,
     <AnimatePresence>
       {visible && (
         <motion.div
+          ref={barRef}
           initial={{ y: reducedMotion ? 0 : 24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: reducedMotion ? 0 : 24, opacity: 0 }}
           transition={{ duration: reducedMotion ? 0 : 0.2 }}
           role="region"
           aria-label="Quick purchase"
-          className="mobile-purchase-bar fixed left-3 right-3 z-40 md:hidden rounded-lg border border-border bg-card/95 backdrop-blur-xl shadow-elevated"
+          className="mobile-purchase-bar fixed inset-x-0 z-40 md:hidden border-t border-border bg-background shadow-elevated"
         >
-          <div className="p-3">
-            <div className="flex items-center justify-between gap-3 mb-2">
-              <p className="min-w-0 truncate text-xs font-medium text-foreground">{product.name}</p>
-              <p className="shrink-0 text-base font-semibold tabular-nums text-primary">{product.sizeOptions?.length && product.commerceLoading ? '…' : product.sizeOptions?.length && !product.inStock ? 'Unavailable' : `₹${product.price.toLocaleString('en-IN')}`}</p>
+          <div className="flex items-center gap-3 px-4 py-3">
+            <div className="min-w-0 shrink-0">
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Total</p>
+              <p className="text-base font-semibold tabular-nums text-foreground">{product.sizeOptions?.length && product.commerceLoading ? '…' : product.sizeOptions?.length && !product.inStock ? 'Unavailable' : `₹${product.price.toLocaleString('en-IN')}`}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
             <Button
-              className="h-12 flex-1 rounded-sm text-sm font-medium tracking-wide bg-primary text-primary-foreground hover:bg-primary/90"
+              className="h-12 min-w-0 flex-1 px-3 text-xs font-medium"
               onClick={onBuyNow}
               disabled={!product.inStock}
             >

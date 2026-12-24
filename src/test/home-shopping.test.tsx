@@ -5,7 +5,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import ProductCard from '@/components/product/ProductCard';
 import type { Product } from '@/data/products';
 
-const { addItem, isInCart } = vi.hoisted(() => ({ addItem: vi.fn(), isInCart: vi.fn(() => false) }));
+const { addItem, isInCart, checkout } = vi.hoisted(() => ({ addItem: vi.fn(), isInCart: vi.fn(() => false), checkout: vi.fn() }));
+vi.mock('@/hooks/useExpressCheckout', () => ({ useExpressCheckout: () => ({ checkout, busy: false }) }));
 vi.mock('@/context/CartContext', () => ({ useCart: () => ({ addItem, isInCart, state: { itemCount: 0 } }) }));
 vi.mock('@/hooks/useShopifyCommerce', () => ({ useCommerceProduct: (p: Product) => ({ product: p }) }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
@@ -26,12 +27,14 @@ describe('homepage product actions', () => {
   it('Buy Now adds the product before opening checkout', async () => {
     showCard(); fireEvent.click(screen.getByRole('button', { name: 'Buy Now' }));
     expect(addItem).toHaveBeenCalledWith(product);
-    expect(await screen.findByText('Checkout screen')).toBeInTheDocument();
+    await waitFor(() => expect(checkout).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('Checkout screen')).not.toBeInTheDocument();
   });
   it('Buy Now stays on the page when Shopify rejects the item', async () => {
     addItem.mockResolvedValue(false); showCard(); fireEvent.click(screen.getByRole('button', { name: 'Buy Now' }));
     await waitFor(() => expect(addItem).toHaveBeenCalled());
     expect(screen.queryByText('Checkout screen')).not.toBeInTheDocument();
+    expect(checkout).not.toHaveBeenCalled();
   });
   it('an unavailable product cannot be added', () => {
     showCard({ ...product, inStock: false });
@@ -40,7 +43,8 @@ describe('homepage product actions', () => {
   });
   it('Buy Now does not duplicate an item already in the cart', async () => {
     isInCart.mockReturnValue(true); showCard(); fireEvent.click(screen.getByRole('button', { name: 'Buy Now' }));
-    expect(addItem).not.toHaveBeenCalled(); expect(await screen.findByText('Checkout screen')).toBeInTheDocument();
+    expect(addItem).not.toHaveBeenCalled(); await waitFor(() => expect(checkout).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('Checkout screen')).not.toBeInTheDocument();
   });
   it('opens painting options before adding an unconfigured artwork', () => {
     showCard({ ...product, sizeOptions: [{ label: '12×8', price: 1000, prices: { rolled: 1000, 'gallery-wrap': 2000, 'floating-black': 3000, 'floating-white': 3000, 'floating-brown': 3000, 'floating-golden': 3300 } }] });

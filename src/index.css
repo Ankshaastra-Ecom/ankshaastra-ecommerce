@@ -196,10 +196,10 @@
   .whatsapp-support:hover { background: hsl(var(--card)); }
   @media (max-width: 767px) {
     body:has(.mobile-purchase-bar) .whatsapp-support {
-      bottom: calc(106px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(var(--mobile-purchase-height, 92px) + 14px);
     }
     body:has(.mobile-purchase-bar) {
-      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: var(--mobile-purchase-height, 92px);
     }
   }
   @media (min-width: 768px) {

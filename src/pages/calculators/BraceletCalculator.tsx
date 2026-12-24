@@ -382,20 +382,20 @@ const BraceletCalculator: React.FC = () => {
       <main
         className="min-h-screen"
         style={{
-          background: '#FAF7FF',
+          background: 'hsl(var(--background))',
           fontFamily: "'Inter', sans-serif",
         }}
       >
         {/* Hero */}
         <section className="text-center pt-12 pb-6 px-4">
-          <div className="text-4xl mb-3" style={{ color: '#6B3FA0' }}>✦</div>
+          <div className="text-4xl mb-3" style={{ color: 'hsl(var(--primary))' }}>✦</div>
           <h1
             className="text-3xl md:text-5xl font-bold mb-3"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#1E1035' }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: 'hsl(var(--foreground))' }}
           >
             Lucky Bracelet Calculator
           </h1>
-          <p className="max-w-2xl mx-auto text-base md:text-lg" style={{ color: '#6B5E85' }}>
+          <p className="max-w-2xl mx-auto text-base md:text-lg" style={{ color: 'hsl(var(--muted-foreground))' }}>
             Discover the bracelet that unlocks your luck, enhances your wisdom, and aligns your true purpose
           </p>
         </section>
@@ -404,39 +404,39 @@ const BraceletCalculator: React.FC = () => {
           {/* Lead Capture */}
           <div
             className="rounded-2xl p-6 mb-6"
-            style={{ background: '#FFFFFF', boxShadow: '0 2px 12px rgba(107,63,160,0.08)' }}
+            style={{ background: 'hsl(var(--card))', boxShadow: '0 2px 12px hsl(var(--foreground) / 0.08)' }}
           >
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1" style={{ color: '#1E1035' }}>Name</label>
+                <label className="block text-sm font-medium mb-1" style={{ color: 'hsl(var(--foreground))' }}>Name</label>
                 <input
                   type="text"
                   placeholder="Enter your name"
                   value={name}
                   onChange={e => setName(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl border text-sm outline-none transition-all"
-                  style={{ borderColor: errors.name ? '#e74c3c' : '#E0D6F0', background: '#FAF7FF', color: '#1E1035' }}
+                  style={{ borderColor: errors.name ? 'hsl(var(--destructive))' : 'hsl(var(--border))', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}
                 />
-                {errors.name && <p className="text-xs mt-1" style={{ color: '#e74c3c' }}>{errors.name}</p>}
+                {errors.name && <p className="text-xs mt-1" style={{ color: 'hsl(var(--destructive))' }}>{errors.name}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1" style={{ color: '#1E1035' }}>Email</label>
+                <label className="block text-sm font-medium mb-1" style={{ color: 'hsl(var(--foreground))' }}>Email</label>
                 <input
                   type="email"
                   placeholder="Enter your email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl border text-sm outline-none transition-all"
-                  style={{ borderColor: errors.email ? '#e74c3c' : '#E0D6F0', background: '#FAF7FF', color: '#1E1035' }}
+                  style={{ borderColor: errors.email ? 'hsl(var(--destructive))' : 'hsl(var(--border))', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}
                 />
-                {errors.email && <p className="text-xs mt-1" style={{ color: '#e74c3c' }}>{errors.email}</p>}
+                {errors.email && <p className="text-xs mt-1" style={{ color: 'hsl(var(--destructive))' }}>{errors.email}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1" style={{ color: '#1E1035' }}>Phone</label>
+                <label className="block text-sm font-medium mb-1" style={{ color: 'hsl(var(--foreground))' }}>Phone</label>
                 <div className="flex">
                   <span
                     className="flex items-center px-3 rounded-l-xl border border-r-0 text-sm"
-                    style={{ borderColor: errors.phone ? '#e74c3c' : '#E0D6F0', background: '#F0EAF8', color: '#6B5E85' }}
+                    style={{ borderColor: errors.phone ? 'hsl(var(--destructive))' : 'hsl(var(--border))', background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
                   >
                     +91
                   </span>
@@ -446,10 +446,10 @@ const BraceletCalculator: React.FC = () => {
                     value={phone}
                     onChange={e => { const v = e.target.value.replace(/\D/g, ''); if (v.length <= 10) setPhone(v); }}
                     className="w-full px-4 py-2.5 rounded-r-xl border text-sm outline-none"
-                    style={{ borderColor: errors.phone ? '#e74c3c' : '#E0D6F0', background: '#FAF7FF', color: '#1E1035' }}
+                    style={{ borderColor: errors.phone ? 'hsl(var(--destructive))' : 'hsl(var(--border))', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}
                   />
                 </div>
-                {errors.phone && <p className="text-xs mt-1" style={{ color: '#e74c3c' }}>{errors.phone}</p>}
+                {errors.phone && <p className="text-xs mt-1" style={{ color: 'hsl(var(--destructive))' }}>{errors.phone}</p>}
               </div>
             </div>
           </div>
@@ -462,8 +462,8 @@ const BraceletCalculator: React.FC = () => {
                 onClick={() => handleTabSwitch(tab)}
                 className="px-6 py-2.5 rounded-full text-sm font-medium transition-all"
                 style={{
-                  background: activeTab === tab ? '#6B3FA0' : '#F0EAF8',
-                  color: activeTab === tab ? '#fff' : '#6B3FA0',
+                  background: activeTab === tab ? 'hsl(var(--primary))' : 'hsl(var(--muted))',
+                  color: activeTab === tab ? 'hsl(var(--primary-foreground))' : 'hsl(var(--primary))',
                 }}
               >
                 {tab === 'birth' ? 'By Birth' : 'By Purpose'}
@@ -474,64 +474,64 @@ const BraceletCalculator: React.FC = () => {
           {/* Tab Content */}
           <div
             className="rounded-2xl p-6 mb-6"
-            style={{ background: '#FFFFFF', boxShadow: '0 2px 12px rgba(107,63,160,0.08)' }}
+            style={{ background: 'hsl(var(--card))', boxShadow: '0 2px 12px hsl(var(--foreground) / 0.08)' }}
           >
             {activeTab === 'birth' ? (
               <div className="space-y-5">
                 <div>
-                  <label className="block text-sm font-medium mb-1" style={{ color: '#1E1035' }}>Enter your birth date</label>
+                  <label className="block text-sm font-medium mb-1" style={{ color: 'hsl(var(--foreground))' }}>Enter your birth date</label>
                   <input
                     type="date"
                     value={dob}
                     onChange={e => setDob(e.target.value)}
                     className="w-full px-4 py-2.5 rounded-xl border text-sm outline-none"
-                    style={{ borderColor: '#E0D6F0', background: '#FAF7FF', color: '#1E1035' }}
+                    style={{ borderColor: 'hsl(var(--border))', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}
                   />
                 </div>
 
                 {!noTime && (
                   <div>
-                    <label className="block text-sm font-medium mb-1" style={{ color: '#1E1035' }}>Enter your birth time</label>
+                    <label className="block text-sm font-medium mb-1" style={{ color: 'hsl(var(--foreground))' }}>Enter your birth time</label>
                     <div className="grid grid-cols-3 gap-3">
                       <div className="relative">
                         <select
                           value={hour}
                           onChange={e => setHour(e.target.value)}
                           className="w-full px-4 py-2.5 rounded-xl border text-sm outline-none appearance-none"
-                          style={{ borderColor: '#E0D6F0', background: '#FAF7FF', color: '#1E1035' }}
+                          style={{ borderColor: 'hsl(var(--border))', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}
                         >
                           <option value="" disabled>Hour</option>
                           {Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')).map(h => (
                             <option key={h} value={h}>{h}</option>
                           ))}
                         </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: '#6B5E85' }} />
+                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }} />
                       </div>
                       <div className="relative">
                         <select
                           value={minute}
                           onChange={e => setMinute(e.target.value)}
                           className="w-full px-4 py-2.5 rounded-xl border text-sm outline-none appearance-none"
-                          style={{ borderColor: '#E0D6F0', background: '#FAF7FF', color: '#1E1035' }}
+                          style={{ borderColor: 'hsl(var(--border))', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}
                         >
                           <option value="" disabled>Minute</option>
                           {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map(m => (
                             <option key={m} value={m}>{m}</option>
                           ))}
                         </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: '#6B5E85' }} />
+                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }} />
                       </div>
                       <div className="relative">
                         <select
                           value={ampm}
                           onChange={e => setAmpm(e.target.value)}
                           className="w-full px-4 py-2.5 rounded-xl border text-sm outline-none appearance-none"
-                          style={{ borderColor: '#E0D6F0', background: '#FAF7FF', color: '#1E1035' }}
+                          style={{ borderColor: 'hsl(var(--border))', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}
                         >
                           <option value="AM">AM</option>
                           <option value="PM">PM</option>
                         </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: '#6B5E85' }} />
+                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }} />
                       </div>
                     </div>
                   </div>
@@ -543,39 +543,39 @@ const BraceletCalculator: React.FC = () => {
                     checked={noTime}
                     onChange={e => setNoTime(e.target.checked)}
                     className="w-4 h-4 rounded"
-                    style={{ accentColor: '#6B3FA0' }}
+                    style={{ accentColor: 'hsl(var(--primary))' }}
                   />
-                  <span className="text-sm" style={{ color: '#6B5E85' }}>I don't know my birth time</span>
+                  <span className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>I don't know my birth time</span>
                 </label>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1" style={{ color: '#1E1035' }}>Enter your birth place</label>
+                  <label className="block text-sm font-medium mb-1" style={{ color: 'hsl(var(--foreground))' }}>Enter your birth place</label>
                   <input
                     type="text"
                     placeholder="e.g. Delhi, Mumbai"
                     value={birthPlace}
                     onChange={e => setBirthPlace(e.target.value)}
                     className="w-full px-4 py-2.5 rounded-xl border text-sm outline-none"
-                    style={{ borderColor: '#E0D6F0', background: '#FAF7FF', color: '#1E1035' }}
+                    style={{ borderColor: 'hsl(var(--border))', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}
                   />
                 </div>
               </div>
             ) : (
               <div>
-                <label className="block text-sm font-medium mb-1" style={{ color: '#1E1035' }}>Select Purpose</label>
+                <label className="block text-sm font-medium mb-1" style={{ color: 'hsl(var(--foreground))' }}>Select Purpose</label>
                 <div className="relative">
                   <select
                     value={purpose}
                     onChange={e => setPurpose(e.target.value)}
                     className="w-full px-4 py-2.5 rounded-xl border text-sm outline-none appearance-none"
-                    style={{ borderColor: '#E0D6F0', background: '#FAF7FF', color: purpose ? '#1E1035' : '#6B5E85' }}
+                    style={{ borderColor: 'hsl(var(--border))', background: 'hsl(var(--background))', color: purpose ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}
                   >
                     <option value="" disabled>Select your purpose</option>
                     {purposes.map(p => (
                       <option key={p} value={p}>{p}</option>
                     ))}
                   </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: '#6B5E85' }} />
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }} />
                 </div>
               </div>
             )}
@@ -584,7 +584,7 @@ const BraceletCalculator: React.FC = () => {
               onClick={handleCalculate}
               disabled={loading}
               className="w-full mt-6 py-3 rounded-full text-sm font-semibold transition-all flex items-center justify-center gap-2"
-              style={{ background: '#6B3FA0', color: '#fff' }}
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
             >
               {loading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -595,8 +595,8 @@ const BraceletCalculator: React.FC = () => {
           {/* Loading */}
           {loading && (
             <div className="text-center py-12">
-              <Loader2 className="w-10 h-10 mx-auto mb-3 animate-spin" style={{ color: '#6B3FA0' }} />
-              <p className="text-sm" style={{ color: '#6B5E85', fontStyle: 'italic' }}>Analyzing your cosmic energy…</p>
+              <Loader2 className="w-10 h-10 mx-auto mb-3 animate-spin" style={{ color: 'hsl(var(--primary))' }} />
+              <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))', fontStyle: 'italic' }}>Analyzing your cosmic energy…</p>
             </div>
           )}
 
@@ -606,7 +606,7 @@ const BraceletCalculator: React.FC = () => {
               {results.isGreatWealth && (
                 <div
                   className="text-center py-3 px-4 rounded-xl text-sm font-medium"
-                  style={{ background: '#F0EAF8', color: '#6B3FA0', border: '1px solid #D4C4F0' }}
+                  style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--border))' }}
                 >
                   ✦ For Great Wealth — wear all three together for maximum effect
                 </div>
@@ -617,23 +617,23 @@ const BraceletCalculator: React.FC = () => {
                   <React.Fragment key={bracelet.name + idx}>
                     {idx > 0 && results.bracelets.length === 2 && (
                       <div className="flex items-center justify-center md:hidden">
-                        <span className="text-sm" style={{ color: '#6B5E85' }}>— or —</span>
+                        <span className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>— or —</span>
                       </div>
                     )}
                     <div
                       className="rounded-2xl p-6 relative"
-                      style={{ background: '#FFFFFF', boxShadow: '0 2px 12px rgba(107,63,160,0.08)' }}
+                      style={{ background: 'hsl(var(--card))', boxShadow: '0 2px 12px hsl(var(--foreground) / 0.08)' }}
                     >
                       {/* Color swatch + badge */}
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
                           <div
                             className="w-8 h-8 rounded-full border-2"
-                            style={{ background: bracelet.colorHex, borderColor: '#F0EAF8' }}
+                            style={{ background: bracelet.colorHex, borderColor: 'hsl(var(--muted))' }}
                           />
                           <span
                             className="text-xs font-semibold px-3 py-1 rounded-full"
-                            style={{ background: '#F0EAF8', color: '#6B3FA0' }}
+                            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--primary))' }}
                           >
                             {results.labels[idx]}
                           </span>
@@ -643,7 +643,7 @@ const BraceletCalculator: React.FC = () => {
                       {/* Name */}
                       <h3
                         className="text-xl md:text-2xl font-bold mb-4"
-                        style={{ fontFamily: "'Cormorant Garamond', serif", color: '#1E1035' }}
+                        style={{ fontFamily: "'Cormorant Garamond', serif", color: 'hsl(var(--foreground))' }}
                       >
                         {bracelet.name}
                       </h3>
@@ -659,7 +659,7 @@ const BraceletCalculator: React.FC = () => {
                           <span
                             key={pill.label}
                             className="text-xs px-3 py-1.5 rounded-full"
-                            style={{ background: '#F0EAF8', color: '#6B3FA0' }}
+                            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--primary))' }}
                           >
                             {pill.icon} {pill.label}
                           </span>
@@ -669,15 +669,15 @@ const BraceletCalculator: React.FC = () => {
                       {/* Benefits */}
                       <ul className="space-y-2 mb-4">
                         {bracelet.benefits.map((b, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm" style={{ color: '#1E1035' }}>
-                            <span className="mt-1.5 w-2 h-2 rounded-full shrink-0" style={{ background: '#6B3FA0' }} />
+                          <li key={i} className="flex items-start gap-2 text-sm" style={{ color: 'hsl(var(--foreground))' }}>
+                            <span className="mt-1.5 w-2 h-2 rounded-full shrink-0" style={{ background: 'hsl(var(--primary))' }} />
                             {b}
                           </li>
                         ))}
                       </ul>
 
                       {/* Best For */}
-                      <p className="text-xs mb-5" style={{ color: '#6B5E85', fontStyle: 'italic' }}>
+                      <p className="text-xs mb-5" style={{ color: 'hsl(var(--muted-foreground))', fontStyle: 'italic' }}>
                         Best for: {bracelet.bestFor}
                       </p>
 
@@ -685,7 +685,7 @@ const BraceletCalculator: React.FC = () => {
                       <Link
                         to={`/product/${bracelet.productId}`}
                         className="w-full flex items-center justify-center gap-2 py-3 rounded-full text-sm font-semibold transition-all hover:opacity-90"
-                        style={{ background: '#6B3FA0', color: '#fff' }}
+                        style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
                       >
                         <ShoppingBag className="w-4 h-4" />
                         Buy Now
@@ -698,10 +698,10 @@ const BraceletCalculator: React.FC = () => {
               {/* Info box */}
               <div
                 className="rounded-xl p-5 flex items-start gap-3"
-                style={{ background: '#F0EAF8', border: '1px solid #D4C4F0' }}
+                style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--border))' }}
               >
-                <Info className="w-5 h-5 shrink-0 mt-0.5" style={{ color: '#6B3FA0' }} />
-                <p className="text-sm" style={{ color: '#6B5E85' }}>
+                <Info className="w-5 h-5 shrink-0 mt-0.5" style={{ color: 'hsl(var(--primary))' }} />
+                <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   Crystal bracelets work best when worn consistently with positive intent. Cleanse your bracelet every 2 weeks under running water or moonlight to recharge its energy.
                 </p>
               </div>
@@ -709,21 +709,21 @@ const BraceletCalculator: React.FC = () => {
               {/* CTA */}
               <div
                 className="rounded-2xl p-8 text-center"
-                style={{ background: '#FFFFFF', boxShadow: '0 2px 12px rgba(107,63,160,0.08)' }}
+                style={{ background: 'hsl(var(--card))', boxShadow: '0 2px 12px hsl(var(--foreground) / 0.08)' }}
               >
                 <h3
                   className="text-xl md:text-2xl font-bold mb-2"
-                  style={{ fontFamily: "'Cormorant Garamond', serif", color: '#1E1035' }}
+                  style={{ fontFamily: "'Cormorant Garamond', serif", color: 'hsl(var(--foreground))' }}
                 >
                   Want a personalized crystal consultation?
                 </h3>
-                <p className="text-sm mb-5" style={{ color: '#6B5E85' }}>
+                <p className="text-sm mb-5" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   Our experts will analyze your full birth chart and recommend the perfect crystal combination for your goals
                 </p>
                 <a
                   href="#consultation"
                   className="inline-flex items-center gap-2 px-8 py-3 rounded-full text-sm font-semibold transition-all hover:opacity-90"
-                  style={{ background: '#6B3FA0', color: '#fff' }}
+                  style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
                 >
                   Book a Free Consultation →
                 </a>
@@ -735,7 +735,7 @@ const BraceletCalculator: React.FC = () => {
           <section className="mt-16">
             <h2
               className="text-2xl md:text-3xl font-bold text-center mb-8"
-              style={{ fontFamily: "'Cormorant Garamond', serif", color: '#1E1035' }}
+              style={{ fontFamily: "'Cormorant Garamond', serif", color: 'hsl(var(--foreground))' }}
             >
               Our Crystal Bracelet Collection
             </h2>
@@ -745,13 +745,13 @@ const BraceletCalculator: React.FC = () => {
                   key={b.name}
                   to={`/product/${b.productId}`}
                   className="rounded-2xl p-4 text-center transition-all hover:shadow-md"
-                  style={{ background: '#FFFFFF', boxShadow: '0 2px 12px rgba(107,63,160,0.08)' }}
+                  style={{ background: 'hsl(var(--card))', boxShadow: '0 2px 12px hsl(var(--foreground) / 0.08)' }}
                 >
                   <div
                     className="w-10 h-10 rounded-full mx-auto mb-3 border-2"
-                    style={{ background: b.colorHex, borderColor: '#F0EAF8' }}
+                    style={{ background: b.colorHex, borderColor: 'hsl(var(--muted))' }}
                   />
-                  <p className="text-xs font-medium" style={{ color: '#1E1035' }}>{b.name}</p>
+                  <p className="text-xs font-medium" style={{ color: 'hsl(var(--foreground))' }}>{b.name}</p>
                 </Link>
               ))}
             </div>

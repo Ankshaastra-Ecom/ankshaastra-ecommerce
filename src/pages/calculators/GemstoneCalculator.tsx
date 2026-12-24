@@ -371,15 +371,15 @@ function calcRatti(kg: number): number {
 // ─── STYLES ────────────────────────────────────────────────────────────────────
 
 const C = {
-  green: '#1B5E3B',
-  greenDark: '#154D31',
-  bg: '#FDFAF4',
-  card: '#FFFFFF',
-  text: '#1A1A1A',
-  muted: '#6B7280',
-  gold: '#C9920A',
-  goldLight: '#FEF9EC',
-  greenLight: '#EDF7F1',
+  green: 'hsl(var(--primary))',
+  greenDark: 'hsl(var(--primary))',
+  bg: 'hsl(var(--background))',
+  card: 'hsl(var(--card))',
+  text: 'hsl(var(--foreground))',
+  muted: 'hsl(var(--muted-foreground))',
+  gold: 'hsl(var(--primary))',
+  goldLight: 'hsl(var(--muted))',
+  greenLight: 'hsl(var(--muted))',
 };
 
 // ─── COMPONENT ─────────────────────────────────────────────────────────────────
@@ -469,7 +469,7 @@ const GemstoneCalculator: React.FC = () => {
     width: '100%',
     padding: '12px 16px',
     borderRadius: '8px',
-    border: '1px solid #E5E7EB',
+    border: '1px solid hsl(var(--border))',
     fontSize: '15px',
     fontFamily: "'Inter', sans-serif",
     color: C.text,
@@ -487,13 +487,13 @@ const GemstoneCalculator: React.FC = () => {
   };
 
   const errorStyle: React.CSSProperties = {
-    color: '#DC2626',
+    color: 'hsl(var(--destructive))',
     fontSize: '13px',
     marginTop: '4px',
     fontFamily: "'Inter', sans-serif",
   };
 
-  const cardShadow = '0 2px 16px rgba(27,94,59,0.08)';
+  const cardShadow = '0 2px 16px hsl(var(--foreground) / 0.08)';
 
   const GemCard = ({ gem, gemKey, isPrimary, ratti, carat }: {
     gem: GemstoneData; gemKey: string; isPrimary: boolean; ratti: number; carat: number;
@@ -552,7 +552,7 @@ const GemstoneCalculator: React.FC = () => {
           <span
             key={pill}
             className="px-3 py-1 rounded-full text-xs font-medium"
-            style={{ background: C.bg, color: C.text, border: '1px solid #E5E7EB' }}
+            style={{ background: C.bg, color: C.text, border: '1px solid hsl(var(--border))' }}
           >
             {pill}
           </span>
@@ -579,7 +579,7 @@ const GemstoneCalculator: React.FC = () => {
         className="flex items-center justify-center gap-2 w-full py-3 rounded-full text-sm font-semibold transition-colors"
         style={{
           background: isPrimary ? C.green : C.gold,
-          color: '#FFFFFF',
+          color: 'hsl(var(--primary-foreground))',
         }}
       >
         Shop Now <ExternalLink size={14} />
@@ -634,7 +634,7 @@ const GemstoneCalculator: React.FC = () => {
                 <div className="flex">
                   <span
                     className="flex items-center px-3 rounded-l-lg text-sm font-medium"
-                    style={{ background: '#F3F4F6', border: '1px solid #E5E7EB', borderRight: 'none', color: C.muted }}
+                    style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--border))', borderRight: 'none', color: C.muted }}
                   >
                     +91
                   </span>
@@ -661,7 +661,7 @@ const GemstoneCalculator: React.FC = () => {
                       className="flex-1 py-2.5 rounded-full text-sm font-medium transition-colors"
                       style={{
                         background: gender === g ? C.green : C.card,
-                        color: gender === g ? '#FFFFFF' : C.green,
+                        color: gender === g ? 'hsl(var(--primary-foreground))' : C.green,
                         border: `2px solid ${C.green}`,
                       }}
                     >
@@ -748,7 +748,7 @@ const GemstoneCalculator: React.FC = () => {
               onClick={handleSubmit}
               disabled={loading}
               className="w-full py-3.5 rounded-full text-base font-semibold transition-colors"
-              style={{ background: loading ? C.muted : C.green, color: '#FFFFFF' }}
+              style={{ background: loading ? C.muted : C.green, color: 'hsl(var(--primary-foreground))' }}
             >
               {loading ? 'Analysing your birth chart…' : submitted ? 'Recalculate' : 'Find My Gemstone'}
             </button>
@@ -841,7 +841,7 @@ const GemstoneCalculator: React.FC = () => {
                         key={row.key}
                         style={{
                           background: isHighlighted ? C.goldLight : 'transparent',
-                          borderBottom: '1px solid #F3F4F6',
+                          borderBottom: '1px solid hsl(var(--muted))',
                         }}
                       >
                         <td className="py-3 px-4">
@@ -870,7 +870,7 @@ const GemstoneCalculator: React.FC = () => {
         <section className="py-12 px-4 text-center" style={{ background: C.green }}>
           <h2
             className="text-2xl md:text-3xl font-bold mb-3"
-            style={{ fontFamily: "'Cormorant Garamond', serif", color: '#FFFFFF' }}
+            style={{ fontFamily: "'Cormorant Garamond', serif", color: 'hsl(var(--primary-foreground))' }}
           >
             Still Confused? Talk to a Vedic Astrologer
           </h2>
