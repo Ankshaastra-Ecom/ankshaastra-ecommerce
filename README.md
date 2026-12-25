@@ -1,4 +1,4 @@
-# Ankshaastra storefront.
+# Ankshaastra storefront
 
 Vite + React + TypeScript storefront. Shopify (Storefront API + hosted checkout) is the commerce source;
 Supabase project `gwjdgenoatwygrpxhmrg` holds customer accounts and synced Shopify orders.
