@@ -9,9 +9,10 @@ interface StickyAddToCartProps {
   product: Product;
   onAddToCart: () => void;
   onBuyNow: () => void;
+  showCartLabel?: boolean;
 }
 
-const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart, onBuyNow }) => {
+const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart, onBuyNow, showCartLabel = false }) => {
   const { isInCart } = useCart();
   const [visible, setVisible] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
@@ -68,12 +69,12 @@ const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart,
             <Button
               size="sm"
               variant="outline"
-              className="w-12 h-12 shrink-0 rounded-sm border-border bg-card text-primary hover:bg-muted hover:text-primary"
+              className={`${showCartLabel ? "min-w-0 flex-1 px-2 text-[10px] sm:text-xs" : "w-12 shrink-0"} h-12 rounded-sm border-border bg-card text-primary hover:bg-muted hover:text-primary`}
               aria-label={isInCart(product.id) ? 'In Cart' : 'Add to Cart'}
               onClick={onAddToCart}
               disabled={!product.inStock || isInCart(product.id)}
             >
-              <ShoppingCart className="w-5 h-5" />
+              {showCartLabel ? (isInCart(product.id) ? 'In Cart' : 'Add to Cart') : <ShoppingCart className="w-5 h-5" />}
             </Button>
             </div>
           </div>

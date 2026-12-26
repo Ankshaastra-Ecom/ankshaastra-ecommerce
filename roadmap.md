@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Done
+- [x] Complete all seven Vastu painting page updates: hide breadcrumbs, thumbnails below image, price then description, four trust points in one row, remove suggestions, rename recently viewed, and label sticky Add to Cart. Checked 320px/393px and desktop; 38 focused tests passed. Vercel release remains unverified.
 - [x] Complete the ivory/charcoal/terracotta theme across remaining calculator and landing pages, retire the mobile shortcut dock, and refine the full-width purchase strip with measured WhatsApp spacing. Rechecked 320px/393px and desktop layouts, restored the mocked Magic Checkout suite, and passed 24 focused tests. Live mobile Buy Now opens Magic Checkout in one tap without an intermediate page; no payment completed.
 - [x] Refine Vastu painting collection, cards and product pages in the ivory Imperial Atelier style; desktop/mobile checks and 48 focused tests passed without changing checkout.
 - [x] Buy Now and the cart checkout buttons open Magic Checkout directly (no intermediate checkout page); delivery copy is 3–5 days after dispatch with a made-to-order note for paintings.

@@ -754,7 +754,7 @@ const ProductDetail: React.FC = () => {
       <Header />
       <main className="flex-1">
         {/* Breadcrumb */}
-        <div className="bg-muted/30 py-4">
+        {!isPainting && <div className="bg-muted/30 py-4">
           <div className="container-custom">
             <nav className="text-sm text-muted-foreground">
               <Link to="/" className="hover:text-primary">Home</Link>
@@ -766,14 +766,23 @@ const ProductDetail: React.FC = () => {
               <span className="text-foreground">{product.name}</span>
             </nav>
           </div>
-        </div>
+        </div>}
 
         {/* Product Details */}
         <section className="py-8 md:py-12">
           <div className="container-custom">
-            <div className="grid lg:grid-cols-2 gap-6 lg:gap-12">
+            <div className={isPainting ? "mx-auto grid max-w-3xl grid-cols-1 gap-6" : "grid lg:grid-cols-2 gap-6 lg:gap-12"}>
               {/* Product Images */}
-              <div className={isPainting ? "artwork-gallery space-y-3 self-start" : "space-y-3"}>
+              <div className={isPainting ? "artwork-gallery min-w-0 space-y-3 self-start" : "space-y-3"}>
+                {isPainting && <header>
+                <p className="text-sm text-primary uppercase tracking-wider font-medium mb-2">
+                  {product.category}
+                </p>
+                <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4">
+                  {product.name}
+                </h1>
+
+                </header>}
                 {/* Mobile: Swipe Carousel | Desktop: Static Image */}
                 {isMobile && product.images && product.images.length > 1 ? (
                   <MobileImageCarousel
@@ -812,14 +821,18 @@ const ProductDetail: React.FC = () => {
                       )}
                     </div>
                     
+                  </>
+                )}
                     {/* Thumbnail Gallery */}
-                    {product.images && product.images.length > 1 && (
-                      <div className="flex gap-2 md:gap-3 overflow-x-auto pb-2 px-1 justify-center md:justify-start">
+                    {(!isMobile || isPainting) && product.images && product.images.length > 1 && (
+                      <div role="group" aria-label="Artwork images" className="flex gap-2 md:gap-3 overflow-x-auto pb-2 px-1 justify-start snap-x snap-mandatory">
                         {product.images.map((img, index) => (
                           <button
                             key={index}
+                            aria-label={`View image ${index + 1}`}
+                            aria-pressed={selectedImageIndex === index}
                             onClick={() => setSelectedImageIndex(index)}
-                            className={`flex-shrink-0 w-14 h-14 md:w-20 md:h-20 rounded-md md:rounded-lg overflow-hidden border-2 transition-all ${
+                            className={`snap-start flex-shrink-0 w-14 h-14 md:w-20 md:h-20 rounded-md md:rounded-lg overflow-hidden border-2 transition-all ${
                               selectedImageIndex === index
                                 ? 'border-primary ring-2 ring-primary/20'
                                 : 'border-border hover:border-primary/50'
@@ -834,12 +847,11 @@ const ProductDetail: React.FC = () => {
                         ))}
                       </div>
                     )}
-                  </>
-                )}
               </div>
 
               {/* Product Info */}
               <div className={isPainting ? "artwork-info" : undefined}>
+                {!isPainting && <>
                 <p className="text-sm text-primary uppercase tracking-wider font-medium mb-2">
                   {product.category}
                 </p>
@@ -847,6 +859,9 @@ const ProductDetail: React.FC = () => {
                   {product.name}
                 </h1>
 
+                </>}
+
+                {!isPainting && <>
                 {/* Rating */}
                 <div className="flex items-center gap-4 mb-6">
                   <div className="flex items-center gap-1">
@@ -865,6 +880,8 @@ const ProductDetail: React.FC = () => {
                     {product.rating.toFixed(1)} ({product.reviews} reviews)
                   </span>
                 </div>
+
+                </>}
 
                 {/* Price */}
                 <div className="flex items-center gap-4 mb-6">
@@ -894,6 +911,27 @@ const ProductDetail: React.FC = () => {
                 {/* Description */}
                 <ShopifyDescription html={descriptionHtml} status={commerce.descriptionStatus} />
                 <BenefitTags content={liveContent} />
+                {isPainting && <>
+                {/* Rating */}
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="flex items-center gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-5 h-5 ${
+                          i < Math.floor(product.rating)
+                            ? 'text-gold fill-gold'
+                            : 'text-muted-foreground'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-muted-foreground">
+                    {product.rating.toFixed(1)} ({product.reviews} reviews)
+                  </span>
+                </div>
+
+                </>}
 
                 {/* Stock Status */}
                 <div className="mb-6">
@@ -1063,6 +1101,16 @@ const ProductDetail: React.FC = () => {
                 </div>
 
                 {/* Trust Badges */}
+                {isPainting ? (
+                  <ul aria-label="Shopping assurances" className="grid grid-cols-4 gap-1 border-y border-border py-4">
+                    {[{ icon: Truck, label: 'Free Shipping' }, { icon: Shield, label: '100% Authentic' }, { icon: Frame, label: 'Handmade' }, { icon: CheckCircle2, label: 'Secure Checkout' }].map(({ icon: Icon, label }) => (
+                      <li key={label} className="min-w-0 text-center">
+                        <Icon aria-hidden="true" className="mx-auto mb-2 h-5 w-5 text-primary" />
+                        <span className="block text-[10px] leading-tight text-muted-foreground sm:text-xs">{label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
                 <div className="grid grid-cols-2 gap-4 p-4 bg-muted/50 rounded-lg">
                   <div className="text-center">
                     <Truck className="w-6 h-6 mx-auto text-primary mb-2" />
@@ -1073,6 +1121,7 @@ const ProductDetail: React.FC = () => {
                     <p className="text-xs text-muted-foreground">100% Authentic</p>
                   </div>
                 </div>
+                )}
 
                 {/* Shopify description sections, one collapsible row per heading */}
                 <div className="mt-6">
@@ -1080,13 +1129,13 @@ const ProductDetail: React.FC = () => {
                 </div>
 
                 {/* Authenticity Guarantee */}
-                <AuthenticityBadge />
+                {!isPainting && <AuthenticityBadge />}
                 <div className="mt-4"><PincodeChecker /></div>
                 {product.category !== 'vastu-paintings' && <DeliveryPolicySummary />}
 
-                <div className="mt-8">
+                {!isPainting && <div className="mt-8">
                   <FrequentlyBoughtTogether currentProduct={product} />
-                </div>
+                </div>}
               </div>
             </div>
           </div>
@@ -1103,7 +1152,7 @@ const ProductDetail: React.FC = () => {
         </section>
 
         {/* Related Products */}
-        {relatedProducts.length > 0 && (
+        {!isPainting && relatedProducts.length > 0 && (
           <section className="py-16">
             <div className="container-custom">
               <h2 className="text-2xl md:text-3xl font-display font-bold text-foreground mb-8 text-center">
@@ -1123,7 +1172,7 @@ const ProductDetail: React.FC = () => {
           <section className="py-16 bg-muted/30">
             <div className="container-custom">
               <h2 className="text-2xl md:text-3xl font-display font-bold text-foreground mb-8 text-center">
-                Recently Viewed
+                {isPainting ? 'You May Also Like' : 'Recently Viewed'}
               </h2>
               <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
                 {recentlyViewed.map((p) => (
@@ -1158,6 +1207,7 @@ const ProductDetail: React.FC = () => {
         product={cartProduct}
         onAddToCart={handleAddToCart}
         onBuyNow={handleBuyNow}
+        showCartLabel={isPainting}
       />
 
       <Footer beforeNewsletter={product.category === 'vastu-paintings' ? <VastuBottomSections /> : undefined} />
