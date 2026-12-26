@@ -1210,7 +1210,7 @@ const ProductDetail: React.FC = () => {
         showCartLabel={isPainting}
       />
 
-      <Footer beforeNewsletter={product.category === 'vastu-paintings' ? <VastuBottomSections /> : undefined} />
+      <Footer hideNewsletter={isPainting} beforeNewsletter={isPainting ? <VastuBottomSections /> : undefined} />
     </div>
   );
 };

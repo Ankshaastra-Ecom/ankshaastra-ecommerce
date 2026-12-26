@@ -145,14 +145,15 @@ import { Button } from '@/components/ui/button';
 interface FooterProps {
   /** Optional content shown immediately above the newsletter (used by Vastu product pages). */
   beforeNewsletter?: React.ReactNode;
+  hideNewsletter?: boolean;
 }
 
-const Footer: React.FC<FooterProps> = ({ beforeNewsletter }) => {
+const Footer: React.FC<FooterProps> = ({ beforeNewsletter, hideNewsletter = false }) => {
   return (
     <footer className="bg-secondary text-secondary-foreground">
       {beforeNewsletter}
       {/* Newsletter Section */}
-      <div className="border-b border-secondary-foreground/10">
+      {!hideNewsletter && <div className="border-b border-secondary-foreground/10">
         <div className="container-custom py-12">
           <div className="max-w-xl mx-auto text-center">
             <h3 className="text-2xl md:text-3xl font-display font-bold mb-2">
@@ -173,7 +174,7 @@ const Footer: React.FC<FooterProps> = ({ beforeNewsletter }) => {
             </form>
           </div>
         </div>
-      </div>
+      </div>}
 
       {/* Main Footer */}
       <div className="container-custom py-12">

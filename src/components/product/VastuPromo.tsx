@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { products } from '@/data/products';
 import WatermarkImage from './WatermarkImage';
-import { CUSTOM_ORDER_NOTE, DOMESTIC_DELIVERY } from '@/lib/delivery';
+import ResponsiveImage from './ResponsiveImage';
 
 const showcase = products.filter(product => product.category === 'vastu-paintings' && !product.comingSoon).slice(0, 2);
 
@@ -36,17 +36,52 @@ export const VastuHeaderBanner: React.FC = () => (
   </section>
 );
 
-export const VastuBottomSections: React.FC = () => (
-  <section aria-label="About Ankshaastra Vastu Paintings" className="atelier-theme border-t border-border">
-    <div className="container-custom py-12 md:py-20 grid md:grid-cols-2 gap-10 md:gap-16">
-      <div>
-        <p className="text-[10px] uppercase tracking-[0.25em] text-primary mb-4">Considered in every detail</p>
-        <h2 className="font-display text-3xl md:text-4xl font-normal leading-tight">Created for your space.<br /><em className="font-spiritual">Finished for you.</em></h2>
-      </div>
-      <div className="space-y-6">
-        <div className="border-b border-border pb-5"><h3 className="font-display text-xl font-normal mb-2">Your size. Your finish.</h3><p className="text-sm leading-relaxed text-muted-foreground">Choose rolled canvas, gallery wrap or a floating frame to complement your home or workspace.</p></div>
-        <div><h3 className="font-display text-xl font-normal mb-2">Made to order, with care.</h3><p className="text-sm leading-relaxed text-muted-foreground">{CUSTOM_ORDER_NOTE} Delivery within India: {DOMESTIC_DELIVERY}. Free shipping across India.</p></div>
-      </div>
-    </div>
-  </section>
-);
+const found = import.meta.glob(
+  ['/src/assets/DESKTOP_0*.webp', '/src/assets/MOBILE_0*.webp', '/src/assets/Vastu_Paintings_*.webp',
+   '/src/assets/vastu-promo/*.webp'],
+  { eager: true, query: '?url', import: 'default' },
+) as Record<string, string>;
+
+const files: Record<string, string> = {};
+for (const [path, url] of Object.entries(found)) files[path.split('/').pop()!] = url;
+
+const urlOf = (name: string): string | undefined => files[name];
+
+// Intrinsic pixel sizes of the bundled files (used to reserve space and avoid layout shift).
+const SIZE = {
+  header: { desktop: { width: 2560, height: 988 }, mobile: { width: 1200, height: 1454 } },
+  d: { width: 2560, height: 1050 },
+  m: { width: 1200, height: 920 },
+} as const;
+
+const SECTIONS = [
+  { n: '01', alt: 'Where Art Meets Vastu: thoughtfully curated Vastu paintings to bring balance, harmony and positive energy into your office and home.' },
+  { n: '02', alt: 'Why Vastu-inspired art? It works with the five elements: Earth for stability, Water for flow and abundance, Fire for energy and transformation, Air for movement and freshness, Space for expansion and harmony.' },
+  { n: '03', alt: 'Premium quality Vastu paintings: museum-grade 12-colour giclée print, 380 GSM premium canvas, artfully curated designs, gallery wrap finish, protective varnish coating and safe, secure packaging.' },
+  { n: '04', alt: 'How our Vastu paintings are made: printed within 24 hours on a 12-colour giclée printer, rested 24 to 48 hours to dry, polished for durability, then packed and shipped to your door.' },
+  { n: '05', alt: 'Explore our Vastu paintings: a curated collection designed to bring harmony, growth, profits, cashflows, labour stability and positivity to your office and home.' },
+  { n: '06', alt: 'Why trust Ankshaastra: 100% authentic products, world-class Vastu art, trusted by 10 lakh plus customers and over 10 years of trust.' },
+] as const;
+
+export const VastuBottomSections: React.FC = () => {
+  const items = SECTIONS.map((s) => ({
+    ...s,
+    desktop: urlOf(`DESKTOP_${s.n}.webp`),
+    mobile: urlOf(`MOBILE_${s.n}.webp`),
+  })).filter((s) => s.desktop && s.mobile);
+  if (items.length === 0) return null;
+  return (
+    <section aria-label="About Ankshaastra Vastu Paintings" className="w-full overflow-hidden">
+      {items.map((s) => (
+        <ResponsiveImage
+          key={s.n}
+          desktopSrc={s.desktop!}
+          mobileSrc={s.mobile!}
+          desktopSize={SIZE.d}
+          mobileSize={SIZE.m}
+          alt={s.alt}
+        />
+      ))}
+    </section>
+  );
+};
