@@ -41,6 +41,15 @@ import { useCart } from '@/context/CartContext';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
 import { toast } from '@/hooks/use-toast';
 
+const paintingFinishClasses: Record<PaintingFrameId, string> = {
+  rolled: 'painting-finish-preview--rolled',
+  'gallery-wrap': 'painting-finish-preview--gallery-wrap',
+  'floating-black': 'painting-finish-preview--floating-black',
+  'floating-white': 'painting-finish-preview--floating-white',
+  'floating-brown': 'painting-finish-preview--floating-brown',
+  'floating-golden': 'painting-finish-preview--floating-golden',
+};
+
 const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -417,13 +426,18 @@ const ProductDetail: React.FC = () => {
                               onClick={() => selectVariant(sizeIndex, frame.id)}
                               className={`flex min-h-[88px] min-w-0 flex-col items-center justify-center border px-2 py-3 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${frameId === frame.id ? 'border-primary bg-primary/5 text-primary' : 'border-border bg-background text-foreground hover:border-primary/50'}`}
                             >
-                              <Frame className="mb-1.5 h-5 w-5" aria-hidden="true" />
+                              <span className={`painting-finish-preview ${paintingFinishClasses[frame.id]}`} aria-hidden="true">
+                                <span className="painting-finish-artwork">
+                                  <WatermarkImage src={product.image} alt="" className="h-full w-full object-cover" />
+                                </span>
+                              </span>
                               <span className="text-xs font-semibold leading-relaxed">{frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name.replace(' (Pinecone Wood)', '')}</span>
                               <span className="mt-1 text-[11px] leading-relaxed">{shopifyPriceFor(selectedSize?.label, frame.name)}</span>
                             </button>
                           ))}
                         </div>
-                        <p id="painting-framing-description" className="mt-3 text-xs leading-relaxed text-muted-foreground">{frameOptions.find(frame => frame.id === frameId)?.description}</p>
+                        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Illustrative finish previews. Actual frame proportions and finish may vary.</p>
+                        <p id="painting-framing-description" className="mt-2 text-xs leading-relaxed text-muted-foreground">{frameOptions.find(frame => frame.id === frameId)?.description}</p>
                       </div>
                     </div>
                     <div aria-live="polite" aria-atomic="true" className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-4 py-4 sm:px-5">
