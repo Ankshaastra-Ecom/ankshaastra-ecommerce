@@ -41,15 +41,6 @@ import { useCart } from '@/context/CartContext';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
 import { toast } from '@/hooks/use-toast';
 
-const paintingFinishClasses: Record<PaintingFrameId, string> = {
-  rolled: 'painting-finish-preview--rolled',
-  'gallery-wrap': 'painting-finish-preview--gallery-wrap',
-  'floating-black': 'painting-finish-preview--floating-black',
-  'floating-white': 'painting-finish-preview--floating-white',
-  'floating-brown': 'painting-finish-preview--floating-brown',
-  'floating-golden': 'painting-finish-preview--floating-golden',
-};
-
 const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -396,47 +387,38 @@ const ProductDetail: React.FC = () => {
                       <h2 className="font-display text-xl text-foreground">Size & framing</h2>
                     </div>
                     <div className="space-y-5 p-4 sm:p-5">
-                      <div role="group" aria-labelledby="painting-size-label">
-                        <h3 id="painting-size-label" className="mb-3 text-sm font-semibold">Select size <span className="font-normal text-muted-foreground">(inches)</span></h3>
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      <div>
+                        <label htmlFor="painting-size" className="mb-2 block text-sm font-semibold">Select size <span className="font-normal text-muted-foreground">(inches)</span></label>
+                        <select
+                          id="painting-size"
+                          value={sizeIndex}
+                          disabled={priceLoading}
+                          onChange={(event) => selectVariant(Number(event.target.value), frameId)}
+                          className="min-h-12 w-full min-w-0 rounded-sm border border-border bg-background px-3 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/25"
+                        >
                           {sizeOptions.map((size, i) => (
-                            <button
-                              key={size.label}
-                              type="button"
-                              aria-pressed={sizeIndex === i}
-                              disabled={priceLoading || !variantAt(i, frameId)}
-                              onClick={() => selectVariant(i, frameId)}
-                              className={`min-h-[64px] min-w-0 border px-2 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${sizeIndex === i ? 'border-primary bg-primary/5 text-primary' : 'border-border bg-background text-foreground hover:border-primary/50'}`}
-                            >
-                              <span className="block text-sm font-semibold">{size.label.replace(' inch', '')}</span>
-                              <span className="mt-1 block text-[11px] leading-relaxed">{shopifyPriceFor(size.label, editorialFrame?.name)}</span>
-                            </button>
+                            <option key={size.label} value={i} disabled={!variantAt(i, frameId)}>
+                              {size.label.replace(' inch', '')} — {shopifyPriceFor(size.label, editorialFrame?.name)}
+                            </option>
                           ))}
-                        </div>
+                        </select>
                       </div>
-                      <div role="group" aria-labelledby="painting-framing-label" aria-describedby="painting-framing-description">
-                        <h3 id="painting-framing-label" className="mb-3 text-sm font-semibold">Select framing</h3>
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      <div>
+                        <label htmlFor="painting-framing" className="mb-2 block text-sm font-semibold">Select framing</label>
+                        <select
+                          id="painting-framing"
+                          value={frameId}
+                          disabled={priceLoading}
+                          onChange={(event) => selectVariant(sizeIndex, event.target.value as PaintingFrameId)}
+                          aria-describedby="painting-framing-description"
+                          className="min-h-12 w-full min-w-0 rounded-sm border border-border bg-background px-3 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/25"
+                        >
                           {frameOptions.map((frame) => (
-                            <button
-                              key={frame.id}
-                              type="button"
-                              aria-pressed={frameId === frame.id}
-                              disabled={priceLoading || !variantAt(sizeIndex, frame.id)}
-                              onClick={() => selectVariant(sizeIndex, frame.id)}
-                              className={`flex min-h-[88px] min-w-0 flex-col items-center justify-center border px-2 py-3 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${frameId === frame.id ? 'border-primary bg-primary/5 text-primary' : 'border-border bg-background text-foreground hover:border-primary/50'}`}
-                            >
-                              <span className={`painting-finish-preview ${paintingFinishClasses[frame.id]}`} aria-hidden="true">
-                                <span className="painting-finish-artwork">
-                                  <WatermarkImage src={product.image} alt="" className="h-full w-full object-cover" />
-                                </span>
-                              </span>
-                              <span className="text-xs font-semibold leading-relaxed">{frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name.replace(' (Pinecone Wood)', '')}</span>
-                              <span className="mt-1 text-[11px] leading-relaxed">{shopifyPriceFor(selectedSize?.label, frame.name)}</span>
-                            </button>
+                            <option key={frame.id} value={frame.id} disabled={!variantAt(sizeIndex, frame.id)}>
+                              {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — {shopifyPriceFor(selectedSize?.label, frame.name)}
+                            </option>
                           ))}
-                        </div>
-                        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Illustrative finish previews. Actual frame proportions and finish may vary.</p>
+                        </select>
                         <p id="painting-framing-description" className="mt-2 text-xs leading-relaxed text-muted-foreground">{frameOptions.find(frame => frame.id === frameId)?.description}</p>
                       </div>
                     </div>
