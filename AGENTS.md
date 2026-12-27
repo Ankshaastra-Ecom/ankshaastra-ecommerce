@@ -7,7 +7,7 @@
 - Homepage carousel uses existing catalog photos and Embla, with manual controls and reduced-motion-aware rotation, avoiding generated hero artwork.
 - Frontend interaction tests use Vitest/jsdom and mocked app contexts, never live customer accounts.
 
-- Painting size and framing controls are native labeled selects for compact mobile selection; retain the existing variant pricing and cart identity.
+- Painting size and framing controls are labeled groups of pressed-state option buttons; retain the existing Shopify variant pricing and cart identity.
 - Painting prices are assigned per artwork group and size/frame tier in the catalog; preserve stable frame IDs so cart variants remain distinct.
 - `src/lib/painting-selection.ts` constructs painting cart variants; color-specific finish IDs prevent different colors from merging into one cart line.
 - About, Contact and policy pages open with the shared `src/components/layout/PageHero.tsx` band and `card-spiritual` accordion items, keeping customer-service pages visually consistent.
