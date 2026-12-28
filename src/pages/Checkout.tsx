@@ -10,22 +10,20 @@ import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { buyerIdentityFromUser } from '@/lib/buyer-identity';
 import { CUSTOM_ORDER_NOTE, DOMESTIC_DELIVERY } from '@/lib/delivery';
-import { MAGIC_CHECKOUT_ENABLED } from '@/lib/magic-checkout';
-import { useMagicCheckout } from '@/hooks/useMagicCheckout';
+import { openShiprocket, SHIPROCKET_ENABLED } from '@/lib/shiprocket-checkout';
 import { getConsent, withAdParams } from '@/lib/tracking';
 import { checkoutUrlFor, checkoutUrlWithConsent, formatMoney } from '@/lib/shopify-storefront';
 
 export { buyerIdentityFromUser };
 
 /**
- * Orders are no longer written from the browser. Shopify's hosted checkout collects the address,
- * payment (online or COD, as configured in Shopify) and creates the order; Shopify webhooks sync it back.
+ * Orders are not written from the browser. The checkout (Shiprocket, or Shopify as fallback)
+ * collects address and payment and creates the order; Shopify webhooks sync it back.
  */
 const Checkout: React.FC = () => {
   const { state, cart, isBusy, setBuyerIdentity, refresh } = useCart();
   const { user } = useAuth();
   const [redirecting, setRedirecting] = React.useState(false);
-  const magic = useMagicCheckout();
   const unavailable = state.items.some(i => !i.available);
 
   const goToCheckout = async () => {
@@ -39,17 +37,9 @@ const Checkout: React.FC = () => {
     setRedirecting(false);
   };
 
-  const startMagic = async () => {
-    if (!cart) return;
-    const identity = buyerIdentityFromUser(user);
-    await setBuyerIdentity(identity);
-    await refresh();
-    const result = await magic.start(cart, { email: identity.email, contact: identity.phone });
-    // If Magic fails (nothing charged), send the customer to standard Shopify checkout.
-    if (result?.status === 'start_failed' && result.code !== 'unavailable') await goToCheckout();
+  const startShiprocket = async () => {
+    if (cart && !openShiprocket(cart)) await goToCheckout();
   };
-  const confirmed = magic.outcome?.status === 'confirmed_no_link';
-  const uncertain = magic.outcome?.status === 'completion_uncertain' || (MAGIC_CHECKOUT_ENABLED && magic.pending());
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -78,44 +68,19 @@ const Checkout: React.FC = () => {
                   </ul>
                 </div>
                 <div className="card-spiritual p-6 space-y-3 text-sm">
-                  <p className="flex gap-2"><ShieldCheck className="w-5 h-5 text-primary shrink-0" />{MAGIC_CHECKOUT_ENABLED ? 'Tap Pay securely to add your address, apply a coupon and pay in one secure window.' : "You'll enter your address and pay on Shopify's secure checkout. Available payment options, including Cash on Delivery where offered, are shown there."}</p>
+                  <p className="flex gap-2"><ShieldCheck className="w-5 h-5 text-primary shrink-0" />{SHIPROCKET_ENABLED ? 'Tap Pay securely to add your address and pay in the secure checkout window.' : "You'll enter your address and pay on Shopify's secure checkout. Available payment options, including Cash on Delivery where offered, are shown there."}</p>
                   <p className="flex gap-2"><Truck className="w-5 h-5 text-primary shrink-0" />Free shipping across India. Delivery usually takes {DOMESTIC_DELIVERY}. {CUSTOM_ORDER_NOTE}</p>
-                  {user ? <p className="text-muted-foreground">Signed in — your contact details will be filled in on checkout.</p>
-                    : <p className="text-muted-foreground">Checking out as a guest is fine. <Link to="/auth" className="text-primary underline">Sign in</Link> to prefill your details.</p>}
+                  {!SHIPROCKET_ENABLED && (user ? <p className="text-muted-foreground">Signed in — your contact details will be filled in on checkout.</p>
+                    : <p className="text-muted-foreground">Checking out as a guest is fine. <Link to="/auth" className="text-primary underline">Sign in</Link> to prefill your details.</p>)}
                   <p className="text-muted-foreground">See our <Link to="/policies/shipping-policy" className="underline">shipping</Link> and <Link to="/policies/refund-policy" className="underline">refund</Link> policies.</p>
                 </div>
               </div>
               <ShopifyCartSummary>
-                {MAGIC_CHECKOUT_ENABLED ? (
-                  <div className="space-y-3">
-                    {confirmed ? (
-                      <p className="text-sm text-foreground" role="status">{magic.outcome && 'message' in magic.outcome ? magic.outcome.message : ''}</p>
-                    ) : uncertain ? (
-                      <>
-                        <p className="text-sm text-destructive" role="alert">{magic.outcome && 'message' in magic.outcome ? magic.outcome.message : 'A payment is awaiting confirmation. Please do not pay again.'}</p>
-                        <Button size="lg" className="w-full btn-gold min-h-12" disabled={magic.busy} onClick={magic.retry}>
-                          {magic.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Retry order confirmation'}
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        <Button size="lg" className="w-full btn-gold min-h-12" disabled={isBusy || magic.busy || unavailable} onClick={startMagic}>
-                          {magic.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <><ShieldCheck className="w-4 h-4 mr-2" />Pay securely</>}
-                        </Button>
-                        {magic.outcome?.status === 'start_failed' && (
-                          <>
-                            <p className="text-sm text-destructive" role="alert">{magic.outcome.message}</p>
-                            <Button variant="outline" className="w-full min-h-11" disabled={redirecting} onClick={goToCheckout}>Use standard checkout instead</Button>
-                          </>
-                        )}
-                      </>
-                    )}
-                  </div>
-                ) : (
-                  <Button size="lg" className="w-full btn-gold min-h-12" disabled={isBusy || redirecting || unavailable} onClick={goToCheckout}>
-                    {redirecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <><ExternalLink className="w-4 h-4 mr-2" />Continue to secure checkout</>}
-                  </Button>
-                )}
+                <Button size="lg" className="w-full btn-gold min-h-12" disabled={isBusy || redirecting || unavailable} onClick={SHIPROCKET_ENABLED ? startShiprocket : goToCheckout}>
+                  {redirecting ? <Loader2 className="w-4 h-4 animate-spin" /> : SHIPROCKET_ENABLED
+                    ? <><ShieldCheck className="w-4 h-4 mr-2" />Pay securely</>
+                    : <><ExternalLink className="w-4 h-4 mr-2" />Continue to secure checkout</>}
+                </Button>
               </ShopifyCartSummary>
             </div>
           )}
