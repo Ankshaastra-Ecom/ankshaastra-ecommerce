@@ -1,6 +1,8 @@
 
 
 
+
+
 # project_id = "gwjdgenoatwygrpxhmrg"
 
 # [functions.send-order-email]
@@ -22,20 +24,13 @@
 # [functions.shopify-webhook]
 # verify_jwt = false
 
-
-# project_id = "gwjdgenoatwygrpxhmrg"
-
-# [functions.send-order-email]
+# # Magic Checkout (disabled by MAGIC_CHECKOUT_ENABLED unless set to "true"). Guests may check out, so no Supabase JWT.
+# [functions.magic-checkout-start]
 # verify_jwt = false
 
-# [functions.create-razorpay-order]
+# [functions.magic-checkout-complete]
 # verify_jwt = false
 
-# [functions.verify-razorpay-payment]
-# verify_jwt = false
-
-# [functions.razorpay-webhook]
-# verify_jwt = false
 
 
 project_id = "gwjdgenoatwygrpxhmrg"
@@ -43,25 +38,9 @@ project_id = "gwjdgenoatwygrpxhmrg"
 [functions.send-order-email]
 verify_jwt = false
 
-[functions.create-razorpay-order]
-verify_jwt = false
-
-[functions.verify-razorpay-payment]
-verify_jwt = false
-
-[functions.razorpay-webhook]
-verify_jwt = false
-
 [functions.link-guest-order]
 verify_jwt = true
 
 # Shopify signs webhooks with HMAC, not a Supabase JWT; the function verifies the HMAC itself.
 [functions.shopify-webhook]
-verify_jwt = false
-
-# Magic Checkout (disabled by MAGIC_CHECKOUT_ENABLED unless set to "true"). Guests may check out, so no Supabase JWT.
-[functions.magic-checkout-start]
-verify_jwt = false
-
-[functions.magic-checkout-complete]
 verify_jwt = false
