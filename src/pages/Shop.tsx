@@ -13,6 +13,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { VastuHeaderBanner, VastuBottomSections } from '@/components/product/VastuPromo';
 import ProductCard from '@/components/product/ProductCard';
+import VastuDirectionGuide from '@/components/product/VastuDirectionGuide';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -204,6 +205,7 @@ const Shop: React.FC = () => {
       <main className="flex-1">
         {/* Vastu Paintings promo header (category page only) */}
         {category === 'vastu-paintings' && <VastuHeaderBanner />}
+        {category === 'vastu-paintings' && <VastuDirectionGuide />}
         {/* Hero Banner (hidden on Vastu Paintings: only the promo header image is shown there) */}
         {category === 'vastu-paintings' ? (
           null

@@ -64,8 +64,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
   if (isPainting) {
     return (
       <article aria-label={product.name} className="atelier-theme group flex h-full flex-col border border-border bg-card rounded-sm">
-        <Link to={href} aria-label={`View ${product.name}`} className={`relative block overflow-hidden bg-muted ${compact ? 'aspect-[5/4] p-3 sm:p-5' : 'aspect-[5/4] p-3 sm:p-6 md:p-8'}`}>
-          <WatermarkImage src={product.image} alt={product.name} className="w-full h-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.025]" />
+        <Link to={href} aria-label={`View ${product.name}`} className="relative block aspect-square overflow-hidden bg-muted">
+          <WatermarkImage src={product.image} alt={product.name} className="w-full h-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.025]" />
         </Link>
         <div className={`flex flex-1 flex-col ${compact ? 'p-3 sm:p-4' : 'p-3 sm:p-5 md:p-6'}`}>
           <p className="mb-2 text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Ankshaastra · Vastu Collection</p>

@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Done
+- [x] Fill painting collection cards edge-to-edge and add the ivory/terracotta/brass direction compass to the homepage and painting collection. Verified direction selection, thumbnail switching, reload, empty states, 44px controls, dropdowns, and no overflow at 320px/393px/desktop; 16 focused tests passed. Payment settings unchanged; Vercel release unverified.
 - [x] Redesign painting size/framing as tappable options and remove obsolete commented copies, five unused source files, and two unused images. Checked 320px/393px/desktop, Shopify selection reload, and 33 focused tests; payment settings unchanged.
 - [x] Restore the original six Vastu infographic banners and hide the newsletter on individual painting pages only.
 - [x] Complete all seven Vastu painting page updates: hide breadcrumbs, thumbnails below image, price then description, four trust points in one row, remove suggestions, rename recently viewed, and label sticky Add to Cart. Checked 320px/393px and desktop; 38 focused tests passed. Vercel release remains unverified.
