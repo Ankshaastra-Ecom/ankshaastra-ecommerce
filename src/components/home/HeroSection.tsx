@@ -5,8 +5,11 @@ import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { products } from '@/data/products';
 import { commerceView, useShopifyCatalog } from '@/hooks/useShopifyCommerce';
+import desktopBanner from '@/assets/vastu-paintings-header.png.asset.json';
+import mobileBanner from '@/assets/vastu-paintings-mobile-header.png.asset.json';
 
 const slides = [
+  { category: 'vastu-banner', eyebrow: '', title: '', description: '', action: 'Shop Vastu Paintings' },
   { category: 'rudraksha', eyebrow: 'Rooted in tradition', title: 'A little ritual.\nA deeper connection.', description: 'Find your Rudraksh. Make space for a meaningful everyday ritual.', action: 'Explore Rudraksh' },
   { category: 'crystals', eyebrow: 'Wear what moves you', title: 'Colour, intention\n& everyday balance.', description: 'Discover crystal bracelets that feel as personal as your journey.', action: 'Shop Crystal Bracelets' },
   { category: 'vastu-paintings', eyebrow: 'Art for your sacred space', title: 'Bring meaning\ninto your home.', description: 'Explore Vastu paintings, with a size and finish for your space.', action: 'Explore Vastu Paintings' },
@@ -37,12 +40,20 @@ const HeroSection: React.FC = () => {
   return (
     <section aria-label="Featured collections" aria-roledescription="carousel" className="bg-muted/50 border-b border-border/60" onMouseEnter={() => setPaused(true)} onFocusCapture={() => setPaused(true)}>
       <div className="container-custom py-3 md:py-6">
-        <div className="overflow-hidden rounded-sm border border-border/70 bg-card" ref={viewport}>
-          <div className="flex touch-pan-y">
+        <div className={`overflow-hidden rounded-sm border border-border/70 bg-card ${selected === 0 ? 'aspect-[768/931] md:aspect-[1920/741]' : 'h-[300px] sm:h-[380px] md:h-[440px] lg:h-[480px]'}`} ref={viewport}>
+          <div className="flex touch-pan-y h-full">
             {slides.map((slide, index) => {
               const painting = slide.product?.sizeOptions?.length ? commerceView(slide.product, catalog) : undefined;
               return (
-              <div key={slide.category} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`} aria-hidden={index !== selected} {...(index !== selected ? { inert: '' } : {})} className="relative min-w-0 flex-[0_0_100%] h-[300px] sm:h-[380px] md:h-[440px] lg:h-[480px] overflow-hidden bg-secondary">
+              <div key={slide.category} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`} aria-hidden={index !== selected} {...(index !== selected ? { inert: '' } : {})} className="relative min-w-0 flex-[0_0_100%] h-full overflow-hidden bg-secondary">
+                {index === 0 ? (
+                  <Link to="/shop/vastu-paintings" aria-label="Shop Vastu Paintings" tabIndex={selected === 0 ? 0 : -1} className="block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary">
+                    <picture>
+                      <source media="(min-width: 768px)" srcSet={desktopBanner.url} />
+                      <img src={mobileBanner.url} alt="Your Office Energy could be Blocking It. Sacred Vastu Paintings for your office and business. Shop Now." loading="eager" fetchPriority="high" decoding="async" className="block h-full w-full object-contain" />
+                    </picture>
+                  </Link>
+                ) : (<>
                 {slide.product && <img src={slide.product.image} alt={slide.product.name} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[60%_35%] md:object-center" />}
                 <span aria-hidden="true" className="absolute inset-0  flex items-center justify-center pointer-events-none select-none text-primary-foreground/20 font-display font-bold text-xl tracking-[0.3em] rotate-[-25deg]">Ankshaastra</span>
                 <div className="hero-slide-overlay absolute inset-0" />
@@ -57,6 +68,7 @@ const HeroSection: React.FC = () => {
                     {slide.product && <span className="text-[11px] sm:text-xs text-primary-foreground/80">{slide.product.name.split(' ').slice(0, 4).join(' ')} · {painting ? painting.product.commerceLoading ? 'Price loading…' : !painting.product.inStock ? 'Unavailable' : `from ₹${painting.product.price.toLocaleString('en-IN')}` : `₹${slide.product.price.toLocaleString('en-IN')}`}</span>}
                   </div>
                 </div>
+                </>)}
               </div>
               );
             })}
