@@ -9,7 +9,7 @@ import ShopifyCartSummary from '@/components/cart/ShopifyCartSummary';
 import { useCart } from '@/context/CartContext';
 import { formatMoney } from '@/lib/shopify-storefront';
 import { useExpressCheckout } from '@/hooks/useExpressCheckout';
-import { MAGIC_CHECKOUT_ENABLED } from '@/lib/magic-checkout';
+import { SHIPROCKET_ENABLED } from '@/lib/shiprocket-checkout';
 
 const Cart: React.FC = () => {
   const { state, updateQuantity, removeItem, clearCart, isBusy, cart } = useCart();
@@ -86,7 +86,7 @@ const Cart: React.FC = () => {
                 <Button size="lg" className="w-full btn-gold min-h-12" disabled={isBusy || unavailable || express.busy} onClick={() => express.checkout()}>
                   Proceed to Checkout <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
-                <p className="text-xs text-muted-foreground text-center">{MAGIC_CHECKOUT_ENABLED ? 'Free shipping across India. Add your address, coupon and payment in one secure step.' : 'Free shipping across India. Payment happens securely on Shopify.'}</p>
+                <p className="text-xs text-muted-foreground text-center">{SHIPROCKET_ENABLED ? 'Free shipping across India. Add your address and payment in one secure step.' : 'Free shipping across India. Payment happens securely on Shopify.'}</p>
               </ShopifyCartSummary>
             </div>
           </div>
