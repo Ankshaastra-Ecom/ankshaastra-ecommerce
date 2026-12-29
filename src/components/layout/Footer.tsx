@@ -74,7 +74,6 @@ const Footer: React.FC<FooterProps> = ({ beforeNewsletter, hideNewsletter = fals
               <li><Link to="/shop/rudraksha" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Rudraksha</Link></li>
               <li><Link to="/shop/crystals" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Crystal Bracelets</Link></li>
               <li><Link to="/shop/gemstones" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Gemstones</Link></li>
-              <li><Link to="/shop/yantra" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Yantras</Link></li>
               <li><Link to="/calculators/rudraksha" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Calculators</Link></li>
             </ul>
           </div>
@@ -108,7 +107,7 @@ const Footer: React.FC<FooterProps> = ({ beforeNewsletter, hideNewsletter = fals
               </li>
               <li className="flex items-center space-x-3">
                 <Mail className="w-5 h-5 text-gold flex-shrink-0" />
-                <span className="text-secondary-foreground/80 text-sm">social@ankshaastra.com</span>
+                <a href="mailto:enquiry@ankshaastra.in" className="text-secondary-foreground/80 text-sm hover:text-gold">enquiry@ankshaastra.in</a>
               </li>
             </ul>
             <div className="mt-6">

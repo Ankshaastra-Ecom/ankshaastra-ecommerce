@@ -111,7 +111,7 @@ const ShippingPolicy: React.FC = () => {
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
                 <p><strong className="text-foreground">Transparent Pricing:</strong> Shipping is free across India on every order, with no minimum spend. For international orders, contact us for shipping charges before ordering.</p>
-                <p>You can also contact us at <a href="mailto:social@ankshaastra.com" className="text-primary hover:underline">social@ankshaastra.com</a> to enquire about any offers and we shall be happy to assist you.</p>
+                <p>You can also contact us at <a href="mailto:enquiry@ankshaastra.in" className="text-primary hover:underline">enquiry@ankshaastra.in</a> to enquire about any offers and we shall be happy to assist you.</p>
               </AccordionContent>
             </AccordionItem>
 
@@ -140,7 +140,7 @@ const ShippingPolicy: React.FC = () => {
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
                 <p><strong className="text-foreground">ID Verification:</strong> For high-value orders, we may require a signature and ID verification upon delivery to ensure the package reaches you safely. If you're unavailable, someone you trust can receive it on your behalf.</p>
-                <p><strong className="text-foreground">Missed Delivery:</strong> Our courier partner will make up to <strong>three attempts</strong> to deliver your package. If delivery fails after these attempts, the package will be returned to us. For any queries, please contact us at <a href="mailto:social@ankshaastra.com" className="text-primary hover:underline">social@ankshaastra.com</a>.</p>
+                <p><strong className="text-foreground">Missed Delivery:</strong> Our courier partner will make up to <strong>three attempts</strong> to deliver your package. If delivery fails after these attempts, the package will be returned to us. For any queries, please contact us at <a href="mailto:enquiry@ankshaastra.in" className="text-primary hover:underline">enquiry@ankshaastra.in</a>.</p>
               </AccordionContent>
             </AccordionItem>
 
@@ -167,7 +167,7 @@ const ShippingPolicy: React.FC = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
-                <p><strong className="text-foreground">Missed Delivery:</strong> If your package is not delivered within the expected timeframe, please contact our customer support at <a href="mailto:social@ankshaastra.com" className="text-primary hover:underline">social@ankshaastra.com</a> within 30 days of purchase for assistance.</p>
+                <p><strong className="text-foreground">Missed Delivery:</strong> If your package is not delivered within the expected timeframe, please contact our customer support at <a href="mailto:enquiry@ankshaastra.in" className="text-primary hover:underline">enquiry@ankshaastra.in</a> within 30 days of purchase for assistance.</p>
                 <p><strong className="text-foreground">Return Policy:</strong> In case of delivery discrepancies, such as damaged or missing items, kindly refuse the delivery and contact us immediately with supporting details. For more information, please refer to our <Link to="/refund-policy" className="text-primary hover:underline">Return Policy</Link>.</p>
               </AccordionContent>
             </AccordionItem>

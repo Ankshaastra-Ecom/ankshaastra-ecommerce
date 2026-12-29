@@ -4,9 +4,9 @@ import type { Product } from '@/data/products';
 const product = (id: string, category: string, bestSeller = false, comingSoon = false) => ({ id, category, bestSeller, comingSoon } as Product);
 
 describe('homepage shopping selection', () => {
-  it('starts with four best sellers across all categories', () => {
-    const catalog = [product('ordinary', 'rudraksha'), product('r', 'rudraksha', true), product('c', 'crystals', true), product('v', 'vastu-paintings', true), product('m', 'mala', true), product('extra', 'crystals', true)];
-    expect(getHomeProducts(catalog, 'all').map(p => p.id)).toEqual(['r', 'c', 'v', 'm']);
+  it('starts with four paintings, prioritizing best-selling artworks instead of Rudraksha', () => {
+    const catalog = [product('r', 'rudraksha', true), product('v1', 'vastu-paintings'), product('v2', 'vastu-paintings', true), product('v3', 'vastu-paintings', true), product('v4', 'vastu-paintings'), product('extra', 'vastu-paintings'), product('soon', 'vastu-paintings', true, true)];
+    expect(getHomeProducts(catalog, 'all').map(p => p.id)).toEqual(['v2', 'v3', 'v1', 'v4']);
   });
   it('lists only products from the selected category', () => {
     expect(getHomeProducts([product('r', 'rudraksha'), product('c', 'crystals')], 'crystals').map(p => p.id)).toEqual(['c']);

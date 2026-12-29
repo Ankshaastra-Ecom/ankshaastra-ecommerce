@@ -725,18 +725,6 @@ export const categories = [
     items: []
   },
   {
-    id: 'yantra',
-    name: 'Yantra',
-    description: 'Sacred geometric diagrams for divine blessings',
-    image: '/placeholder.svg',
-    items: [
-      'Surya Yantra', 'Chandrama Yantra', 'Guru Yantra', 'Rahu Yantra',
-      'Budh Yantra', 'Shukra Yantra', 'Ketu Yantra', 'Shani Yantra',
-      'Mangal Yantra', 'Shree Yantra', 'Ganesh Yantra', 'Laxmi Kuber Yantra',
-      'Laxmi-Ganesh-Kuber Yantra', 'Hanuman Yantra', 'Baglamukhi Yantra'
-    ]
-  },
-  {
     id: 'vastu-paintings',
     name: 'Vastu Paintings',
     description: 'Energised Vastu canvas paintings for prosperity, harmony and success',

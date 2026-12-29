@@ -161,7 +161,7 @@ const RefundPolicy: React.FC = () => {
               <AccordionContent className="text-muted-foreground space-y-3">
                 <p>If you have not yet received your refund, we kindly request that you first verify your bank account for the transaction. If the refund is not reflected, please contact your credit card company, as it may take additional time for the refund to be officially posted.</p>
                 <p>After checking with your credit card company, we advise you to contact your bank to inquire about the status of the credit for the refund.</p>
-                <p>If, after completing the above steps, you still have not received your refund, please contact us directly at <a href="mailto:social@ankshaastra.com" className="text-primary hover:underline">social@ankshaastra.com</a> for further assistance.</p>
+                <p>If, after completing the above steps, you still have not received your refund, please contact us directly at <a href="mailto:enquiry@ankshaastra.in" className="text-primary hover:underline">enquiry@ankshaastra.in</a> for further assistance.</p>
               </AccordionContent>
             </AccordionItem>
 
@@ -187,7 +187,7 @@ const RefundPolicy: React.FC = () => {
                 </span>
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground space-y-3">
-                <p>We will only replace items if they are defective or damaged upon receipt. If you wish to exchange a defective or damaged item for the same item, you must contact us via email at <a href="mailto:social@ankshaastra.com" className="text-primary hover:underline">social@ankshaastra.com</a> within 7 days from the date of receipt.</p>
+                <p>We will only replace items if they are defective or damaged upon receipt. If you wish to exchange a defective or damaged item for the same item, you must contact us via email at <a href="mailto:enquiry@ankshaastra.in" className="text-primary hover:underline">enquiry@ankshaastra.in</a> within 7 days from the date of receipt.</p>
                 <p>Exchanges are subject to availability, and all items must be returned in their original condition, including packaging and tags. If approved for exchange, you must return the item to: <strong>Unit No. O-622, Block E, Eye of Noida, Sector-140A, Noida-201305, India</strong>.</p>
                 <div className="bg-muted/50 rounded-lg p-4">
                   <p className="text-sm"><strong>Note:</strong> The Company requires videographic proof to process any return or exchange request. Failure to provide such proof will render the Company unable to process the request.</p>
@@ -224,7 +224,7 @@ const RefundPolicy: React.FC = () => {
                 <div className="bg-muted/50 rounded-lg p-4">
                   <p className="text-sm"><strong>Note:</strong> At the time of shipping the return item to Ankshaastra, you are responsible for filling correct information regarding the product, including purchase price and particulars of the product being returned. Failure to comply may result in non-fulfillment of return due to discrepancies in order particulars.</p>
                 </div>
-                <p>For any further queries, please contact us at <a href="mailto:social@ankshaastra.com" className="text-primary hover:underline">social@ankshaastra.com</a>. We're here to assist you.</p>
+                <p>For any further queries, please contact us at <a href="mailto:enquiry@ankshaastra.in" className="text-primary hover:underline">enquiry@ankshaastra.in</a>. We're here to assist you.</p>
               </AccordionContent>
             </AccordionItem>
           </Accordion>

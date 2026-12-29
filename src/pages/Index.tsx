@@ -6,7 +6,6 @@ import FeaturedProducts from '@/components/home/FeaturedProducts';
 import BenefitsSection from '@/components/home/BenefitsSection';
 import AboutPreview from '@/components/home/AboutPreview';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
-import ShoppingDiscovery from '@/components/home/ShoppingDiscovery';
 import VastuDirectionGuide from '@/components/product/VastuDirectionGuide';
 import SEO from '@/components/SEO';
 
@@ -37,7 +36,6 @@ const Index: React.FC = () => {
         <HeroSection />
         <FeaturedProducts />
         <VastuDirectionGuide />
-        <ShoppingDiscovery />
         <BenefitsSection />
         <AboutPreview />
         <TestimonialsSection />

@@ -25,7 +25,7 @@ const FeaturedProducts: React.FC = () => {
             <p className="text-[10px] md:text-xs uppercase tracking-[0.15em] text-primary font-semibold mb-1">Find your everyday ritual</p>
             <h2 className="font-display text-2xl md:text-3xl font-semibold">{category === 'all' ? 'Best selling products' : selected.label}</h2>
           </div>
-          <Link className="min-h-11 inline-flex items-center gap-1 text-xs sm:text-sm text-primary font-medium shrink-0" to={category === 'all' ? '/shop?sort=bestseller' : `/shop/${category}`}>View all<ArrowRight className="w-4 h-4" /></Link>
+          <Link className="min-h-11 inline-flex items-center gap-1 text-xs sm:text-sm text-primary font-medium shrink-0" to={category === 'all' ? '/shop/vastu-paintings?sort=bestseller' : `/shop/${category}`}>View all<ArrowRight className="w-4 h-4" /></Link>
         </div>
         <div data-testid="home-product-grid" className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
           {visibleProducts.map(product => <ProductCard key={product.id} product={product} compact />)}

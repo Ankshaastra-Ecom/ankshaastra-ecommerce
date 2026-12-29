@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Done
+- [x] Keep only the supplied desktop/mobile Vastu homepage banner; remove homepage help/intention/discount sections, show four paintings by default, remove Yantra category navigation, and update public contact email to enquiry@ankshaastra.in. Mobile/desktop browser checks and 10 focused tests passed; payment settings unchanged, Vercel release unverified.
 - [x] Fill painting collection cards edge-to-edge and add the ivory/terracotta/brass direction compass to the homepage and painting collection. Verified direction selection, thumbnail switching, reload, empty states, 44px controls, dropdowns, and no overflow at 320px/393px/desktop; 16 focused tests passed. Payment settings unchanged; Vercel release unverified.
 - [x] Redesign painting size/framing as tappable options and remove obsolete commented copies, five unused source files, and two unused images. Checked 320px/393px/desktop, Shopify selection reload, and 33 focused tests; payment settings unchanged.
 - [x] Restore the original six Vastu infographic banners and hide the newsletter on individual painting pages only.

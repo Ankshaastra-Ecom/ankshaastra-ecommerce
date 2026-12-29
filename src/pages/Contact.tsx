@@ -32,7 +32,7 @@ const Contact: React.FC = () => {
     <div className="min-h-screen flex flex-col">
       <SEO
         title="Contact Us — Get in Touch"
-        description="Reach out to Ankshaastra for spiritual guidance, product inquiries, or support. Call +91 96673 05577 or email social@ankshaastra.com."
+        description="Reach out to Ankshaastra for spiritual guidance, product inquiries, or support. Call +91 96673 05577 or email enquiry@ankshaastra.in."
         canonical="/contact"
       />
       <Header />
@@ -89,7 +89,7 @@ const Contact: React.FC = () => {
                     <div>
                       <h3 className="font-medium text-foreground mb-1">Email</h3>
                       <p className="text-muted-foreground text-sm">
-                        social@ankshaastra.com
+                        enquiry@ankshaastra.in
                       </p>
                     </div>
                   </div>

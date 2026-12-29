@@ -99,7 +99,7 @@ const PrivacyPolicy: React.FC = () => {
                   <li>Request a copy of the data we hold about you</li>
                   <li>Withdraw consent for data processing where applicable</li>
                 </ul>
-                <p>To exercise these rights, contact us at <strong>social@ankshaastra.com</strong>.</p>
+                <p>To exercise these rights, contact us at <strong>enquiry@ankshaastra.in</strong>.</p>
               </AccordionContent>
             </AccordionItem>
 
@@ -127,7 +127,7 @@ const PrivacyPolicy: React.FC = () => {
             <div>
               <h3 className="font-display font-semibold text-foreground mb-1">Questions About Your Privacy?</h3>
               <p className="text-muted-foreground text-sm">
-                Contact us at <a href="mailto:social@ankshaastra.com" className="text-primary hover:underline">social@ankshaastra.com</a> or visit our <Link to="/contact" className="text-primary hover:underline">Contact page</Link>.
+                Contact us at <a href="mailto:enquiry@ankshaastra.in" className="text-primary hover:underline">enquiry@ankshaastra.in</a> or visit our <Link to="/contact" className="text-primary hover:underline">Contact page</Link>.
               </p>
             </div>
           </div>

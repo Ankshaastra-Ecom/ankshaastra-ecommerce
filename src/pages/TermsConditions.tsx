@@ -108,7 +108,7 @@ const TermsConditions: React.FC = () => {
             <div>
               <h3 className="font-display font-semibold text-foreground mb-1">Have Questions?</h3>
               <p className="text-muted-foreground text-sm">
-                Contact us at <a href="mailto:social@ankshaastra.com" className="text-primary hover:underline">social@ankshaastra.com</a> or visit our <Link to="/contact" className="text-primary hover:underline">Contact page</Link>.
+                Contact us at <a href="mailto:enquiry@ankshaastra.in" className="text-primary hover:underline">enquiry@ankshaastra.in</a> or visit our <Link to="/contact" className="text-primary hover:underline">Contact page</Link>.
               </p>
             </div>
           </div>

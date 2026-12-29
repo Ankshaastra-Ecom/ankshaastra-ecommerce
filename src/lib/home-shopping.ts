@@ -10,6 +10,6 @@ export const homeCategories = [
 export function getHomeProducts(catalog: Product[], category: string): Product[] {
   const active = catalog.filter(p => !p.comingSoon);
   return category === 'all'
-    ? active.filter(p => p.bestSeller).slice(0, 4)
+    ? active.filter(p => p.category === 'vastu-paintings').sort((a, b) => Number(!!b.bestSeller) - Number(!!a.bestSeller)).slice(0, 4)
     : active.filter(p => p.category === category).slice(0, 4);
 }
