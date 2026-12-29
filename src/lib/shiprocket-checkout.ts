@@ -1,5 +1,5 @@
 // Shiprocket (Fastrr) checkout for a custom frontend on a Shopify backend.
-import type { ShopifyCart } from '@/lib/shopify-storefront';
+import { checkoutUrlFor, type ShopifyCart } from '@/lib/shopify-storefront';
 import { getConsent, withAdParams } from '@/lib/tracking';
 
 /** The domain Shiprocket has the store configuration saved under. Empty = use Shopify checkout. */
@@ -27,6 +27,9 @@ export function shiprocketPayload(cart: ShopifyCart) {
   const consent = getConsent();
   return {
     type: 'cart',
+    // Where Shiprocket sends the buyer if it cannot show its own checkout. Without this it
+    // builds <seller domain>/cart/..., which does not exist on this custom frontend.
+    ...(cart.checkoutUrl ? { fallbackUrl: withAdParams(checkoutUrlFor(cart.checkoutUrl)) } : {}),
     products: cart.lines.map(l => ({ variantId: l.merchandiseId.split('/').pop()!, quantity: l.quantity })),
     ...(coupon ? { couponCode: coupon } : {}),
     ...(utm ? { utmParams: utm } : {}),
