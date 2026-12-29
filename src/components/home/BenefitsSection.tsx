@@ -1,60 +1,48 @@
 import React from 'react';
-import { Shield, Truck, Award, Headphones, Heart } from 'lucide-react';
+import { Palette, Layers, ShieldCheck, Award } from 'lucide-react';
 
 const benefits = [
   {
-    icon: Shield,
-    title: '100% Authentic',
-    description: 'Lab-certified genuine products with authenticity guarantee',
+    icon: Palette,
+    title: 'Museum Grade 12 Color Giclee Print',
+  },
+  {
+    icon: Layers,
+    title: '380 GSM Premium Canvas',
+  },
+  {
+    icon: ShieldCheck,
+    title: '100+ Years Life',
   },
   {
     icon: Award,
-    title: 'Energized Products',
-    description: 'Each item is blessed with Vedic mantras for maximum benefits',
-  },
-  {
-    icon: Truck,
-    title: 'Free Shipping',
-    description: 'Free shipping across India — no minimum required',
-  },
-  {
-    icon: Headphones,
-    title: 'Expert Guidance',
-    description: 'Free consultation with our spiritual experts',
-  },
-  {
-    icon: Heart,
-    title: 'Trusted by 10K+',
-    description: 'Join thousands of satisfied spiritual seekers',
+    title: '10 Years of Heritage',
   },
 ];
 
 const BenefitsSection: React.FC = () => {
   return (
-    <section className="py-6 md:py-10 relative overflow-hidden bg-secondary">
+    <section aria-label="Painting quality assurances" className="py-6 md:py-10 relative overflow-hidden bg-secondary">
       <div className="absolute inset-0 pattern-mandala opacity-5" />
       <div className="absolute inset-0" style={{
         background: 'radial-gradient(ellipse at 20% 50%, hsl(var(--gold) / 0.12) 0%, transparent 50%), radial-gradient(ellipse at 80% 50%, hsl(var(--gold) / 0.08) 0%, transparent 50%)'
       }} />
       <div className="container-custom relative z-10">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+        <ul className="grid grid-cols-4 gap-1 md:gap-6">
           {benefits.map((benefit, index) => (
-            <div
+            <li
               key={index}
-              className="text-center group"
+              className="text-center min-w-0 px-1 md:px-4"
             >
-              <div className="w-11 h-11 md:w-14 md:h-14 mx-auto mb-2 rounded-full bg-amethyst/20 border border-amethyst/30 flex items-center justify-center group-hover:bg-amethyst group-hover:shadow-lg transition-all duration-300">
-                <benefit.icon className="w-6 h-6 text-amethyst group-hover:text-cream transition-colors" />
+              <div className="w-9 h-9 md:w-12 md:h-12 mx-auto mb-2 rounded-full bg-gold/10 border border-gold/40 flex items-center justify-center">
+                <benefit.icon className="w-4 h-4 md:w-6 md:h-6 text-primary" aria-hidden="true" />
               </div>
-              <h3 className="font-display font-semibold text-cream mb-1 text-sm md:text-base">
+              <h3 className="font-display font-semibold text-foreground text-[10px] sm:text-xs md:text-base leading-snug">
                 {benefit.title}
               </h3>
-              <p className="text-xs md:text-sm text-cream/70 leading-tight">
-                {benefit.description}
-              </p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

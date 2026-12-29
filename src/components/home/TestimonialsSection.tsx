@@ -1,5 +1,6 @@
-import React from 'react';
-import { Star, Quote } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Star, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
+import useEmblaCarousel from 'embla-carousel-react';
 
 const testimonials = [
   {
@@ -33,8 +34,22 @@ const testimonials = [
 ];
 
 const TestimonialsSection: React.FC = () => {
+  const [carouselRef, carouselApi] = useEmblaCarousel({
+    align: 'start',
+    breakpoints: { '(min-width: 768px)': { active: false } },
+  });
+  const [selected, setSelected] = useState(0);
+
+  useEffect(() => {
+    if (!carouselApi) return;
+    const update = () => setSelected(carouselApi.selectedScrollSnap());
+    update();
+    carouselApi.on('select', update).on('reInit', update);
+    return () => { carouselApi.off('select', update).off('reInit', update); };
+  }, [carouselApi]);
+
   return (
-    <section className="py-8 md:py-12 bg-secondary/30 overflow-hidden">
+    <section aria-label="Customer reviews" className="py-8 md:py-12 bg-secondary/30 overflow-hidden">
       <div className="container-custom">
         {/* Section Header */}
         <div className="text-center mb-12">
@@ -48,12 +63,14 @@ const TestimonialsSection: React.FC = () => {
           <div className="divider-spiritual max-w-xs mx-auto mt-6" />
         </div>
 
-        {/* Testimonials Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div ref={carouselRef} className="overflow-hidden md:overflow-visible">
+        <div className="flex touch-pan-y md:grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {testimonials.map((testimonial, index) => (
             <div
               key={index}
-              className="card-spiritual p-6 relative"
+              role="group"
+              aria-label={`Review ${index + 1} of ${testimonials.length}`}
+              className="card-spiritual p-6 relative min-w-0 flex-[0_0_88%] md:w-auto"
             >
               {/* Quote Icon */}
               <Quote className="w-8 h-8 text-primary/20 absolute top-4 right-4" />
@@ -87,6 +104,20 @@ const TestimonialsSection: React.FC = () => {
               </div>
             </div>
           ))}
+        </div>
+        </div>
+        <div className="flex items-center justify-center gap-3 mt-5 md:hidden">
+          <button type="button" aria-label="Previous customer review" disabled={selected === 0} onClick={() => carouselApi?.scrollPrev()} className="w-11 h-11 border border-border rounded-full flex items-center justify-center text-primary disabled:opacity-30">
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          {testimonials.map((testimonial, index) => (
+            <button key={testimonial.name} type="button" aria-label={`Go to customer review ${index + 1}`} aria-pressed={selected === index} onClick={() => carouselApi?.scrollTo(index)} className="w-11 h-11 flex items-center justify-center">
+              <span className={`h-2 rounded-full transition-all ${selected === index ? 'w-5 bg-primary' : 'w-2 bg-primary/25'}`} />
+            </button>
+          ))}
+          <button type="button" aria-label="Next customer review" disabled={selected === testimonials.length - 1} onClick={() => carouselApi?.scrollNext()} className="w-11 h-11 border border-border rounded-full flex items-center justify-center text-primary disabled:opacity-30">
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
       </div>
     </section>
