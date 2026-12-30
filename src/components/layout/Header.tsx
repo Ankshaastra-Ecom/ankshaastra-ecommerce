@@ -116,20 +116,6 @@ const Header: React.FC = () => {
             ))}
           </div>
 
-          {/* CTA Buttons - Desktop */}
-          <div className="hidden xl:flex items-center space-x-2">
-            <a href="https://www.ankshaastra.com/consultation" target="_blank" rel="noopener noreferrer">
-              <Button size="sm" className="btn-gold text-xs px-3 py-1 h-8 rounded-full">
-                📞 Lal Kitab Consultation
-              </Button>
-            </a>
-            <a href="https://www.ankshaastra.com/services/name-correction" target="_blank" rel="noopener noreferrer">
-              <Button size="sm" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs px-3 py-1 h-8 rounded-full">
-                ✍️ Name Correction
-              </Button>
-            </a>
-          </div>
-
           {/* Right side icons */}
           <div className="flex w-full lg:w-auto items-center gap-0 md:gap-4">
             <Button aria-label="Search products" variant="ghost" size="icon" className="min-w-11 min-h-11" onClick={() => setSearchOpen(true)}>
@@ -241,9 +227,6 @@ const Header: React.FC = () => {
                   ) : (
                   <Link to="/auth" className="block py-3 text-lg font-medium border-b border-border" onClick={() => setMobileMenuOpen(false)}>Sign In / Sign Up</Link>
                   )}
-                  {/* CTA Links */}
-                  <a href="https://www.ankshaastra.com/consultation" target="_blank" rel="noopener noreferrer" className="block py-3 text-lg font-medium text-primary border-b border-border" onClick={() => setMobileMenuOpen(false)}>📞 Lal Kitab Consultation</a>
-                  <a href="https://www.ankshaastra.com/services/name-correction" target="_blank" rel="noopener noreferrer" className="block py-3 text-lg font-medium text-primary border-b border-border" onClick={() => setMobileMenuOpen(false)}>✍️ Name Correction</a>
                 </div>
               </SheetContent>
             </Sheet>

@@ -51,7 +51,7 @@ const Footer: React.FC<FooterProps> = ({ beforeNewsletter, hideNewsletter = fals
               <span className="text-xl font-display font-bold">Ankshaastra</span>
             </Link>
             <p className="text-secondary-foreground/80 mb-4 text-sm">
-              Your trusted source for authentic Rudraksha beads, healing crystals, gemstones, and spiritual products. Energized with Vedic mantras for maximum spiritual benefits.
+              Discover our exclusive Vastu paintings and crystal bracelets, thoughtfully created for your space and everyday wellbeing.
             </p>
             <div className="flex space-x-3">
               <a href="https://www.facebook.com/profile.php?id=61561549995939" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-secondary-foreground/10 flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors">
@@ -71,9 +71,8 @@ const Footer: React.FC<FooterProps> = ({ beforeNewsletter, hideNewsletter = fals
             <h4 className="font-display font-bold text-lg mb-4">Quick Links</h4>
             <ul className="space-y-2">
               <li><Link to="/shop" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Shop All</Link></li>
-              <li><Link to="/shop/rudraksha" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Rudraksha</Link></li>
+              <li><Link to="/shop/vastu-paintings" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Vastu Paintings</Link></li>
               <li><Link to="/shop/crystals" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Crystal Bracelets</Link></li>
-              <li><Link to="/shop/gemstones" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Gemstones</Link></li>
               <li><Link to="/calculators/rudraksha" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Calculators</Link></li>
             </ul>
           </div>

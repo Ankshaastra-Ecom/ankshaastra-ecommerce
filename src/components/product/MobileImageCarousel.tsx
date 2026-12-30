@@ -9,6 +9,7 @@ interface MobileImageCarouselProps {
   productName: string;
   discount: number;
   bestSeller?: boolean;
+  sharp?: boolean;
   onImageClick: () => void;
   selectedIndex: number;
   onSelect: (index: number) => void;
@@ -19,6 +20,7 @@ const MobileImageCarousel: React.FC<MobileImageCarouselProps> = ({
   productName,
   discount,
   bestSeller,
+  sharp = false,
   onImageClick,
   selectedIndex,
   onSelect,
@@ -42,7 +44,7 @@ const MobileImageCarousel: React.FC<MobileImageCarouselProps> = ({
 
   return (
     <div className="relative">
-      <div className="overflow-hidden rounded-xl" ref={emblaRef}>
+      <div className={sharp ? "overflow-hidden rounded-none border border-border" : "overflow-hidden rounded-xl"} ref={emblaRef}>
         <div className="flex">
           {images.map((img, index) => (
             <div
@@ -77,17 +79,15 @@ const MobileImageCarousel: React.FC<MobileImageCarouselProps> = ({
 
       {/* Dot indicators */}
       {images.length > 1 && (
-        <div className="flex justify-center gap-1.5 mt-3">
+        <div className={sharp ? "absolute bottom-0 inset-x-0 flex justify-center" : "flex justify-center gap-1.5 mt-3"}>
           {images.map((_, index) => (
             <button
               key={index}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                index === selectedIndex
-                  ? 'bg-primary w-5'
-                  : 'bg-muted-foreground/30'
-              }`}
+              aria-label={`Show photo ${index + 1}`}
+              aria-pressed={index === selectedIndex}
+              className="flex min-h-11 min-w-6 items-center justify-center"
               onClick={() => onSelect(index)}
-            />
+            ><span className={`block h-2 rounded-full ${index === selectedIndex ? 'w-5 bg-primary' : 'w-2 bg-muted-foreground/50'}`} /></button>
           ))}
         </div>
       )}

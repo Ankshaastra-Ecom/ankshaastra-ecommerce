@@ -225,7 +225,7 @@
     font-size: 12px;
   }
   .atelier-theme .artwork-gallery {
-    @apply rounded-sm border border-border bg-muted p-5 md:p-8;
+    @apply rounded-none bg-background p-0;
   }
   .atelier-theme .artwork-gallery img {
     object-fit: contain;

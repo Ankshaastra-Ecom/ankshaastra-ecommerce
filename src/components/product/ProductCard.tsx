@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Star, ShoppingCart, Heart, Eye, ArrowUpRight } from 'lucide-react';
+import { ShoppingCart, Heart, Eye, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Product } from '@/data/products';
@@ -21,7 +21,7 @@ interface ProductCardProps {
 const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, compact = false }) => {
   // Price, compare-at price and availability come from Shopify.
   const { product, variant, caption } = useCommerceProduct(editorialProduct);
-  // Paintings show their 12×8 Rolled Canvas Shopify price by default, and their link opens that exact variant.
+  // Paintings show their 17×23 Black Floating Frame Shopify price by default, and their link opens that exact variant.
   const isPainting = !!product.sizeOptions?.length;
   const priceLoading = isPainting && !!product.commerceLoading;
   const paintingUnavailable = isPainting && !priceLoading && !product.inStock;
@@ -216,25 +216,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
           <h3 className="font-display font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors mb-2">
             {product.name}
           </h3>
-
-          {/* Rating */}
-          <div className="flex items-center gap-1 mb-2">
-            <div className="flex items-center">
-              {[...Array(5)].map((_, i) => (
-                <Star 
-                  key={i} 
-                  className={`w-3.5 h-3.5 ${
-                    i < Math.floor(product.rating) 
-                      ? 'text-gold fill-gold' 
-                      : 'text-muted-foreground'
-                  }`} 
-                />
-              ))}
-            </div>
-            <span className="text-xs text-muted-foreground">
-              ({product.reviews})
-            </span>
-          </div>
 
           {/* Price */}
           {priceLoading ? (

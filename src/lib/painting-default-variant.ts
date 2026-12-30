@@ -1,9 +1,9 @@
 import type { PaintingFrameId, Product } from '@/data/products';
 import { findVariant, normalizeFrame, normalizeSize, optionKind, type ShopifyProduct, type ShopifyVariant } from '@/lib/shopify-storefront';
 
-/** Loading and unmatched products start on the first rolled-canvas option until Shopify supplies the cheapest variant. */
+/** Loading and unmatched products start on the first black floating-frame option until Shopify supplies the cheapest variant. */
 export const DEFAULT_PAINTING_SIZE_INDEX = 0;
-export const DEFAULT_PAINTING_FRAME: PaintingFrameId = 'rolled';
+export const DEFAULT_PAINTING_FRAME: PaintingFrameId = 'floating-black';
 
 export interface PaintingSelection {
   sizeIndex: number;
@@ -36,9 +36,9 @@ function locateVariant(product: Product, variant: ShopifyVariant) {
 /**
  * One resolver for cards and the product page.
  * 1. A variant named in the link wins, even when sold out, so a link never opens a different variant.
- * 2. Otherwise the first catalog size (12×8) in Rolled Canvas is the default whenever it can be bought.
+ * 2. Otherwise the first catalog size (17×23) in Black Floating Frame is the default whenever it can be bought.
  * 3. If that option is sold out, the lowest-priced available variant is the fallback; equal prices use catalog order.
- * 4. When nothing can be bought, the intended 12×8 Rolled Canvas options remain selected and marked unavailable.
+ * 4. When nothing can be bought, the intended 17×23 Black Floating Frame options remain selected and marked unavailable.
  */
 export function resolvePaintingSelection(product: Product, sp: ShopifyProduct | undefined, requestedVariantId?: string | null): PaintingSelection | undefined {
   const sizes = product.sizeOptions;
@@ -83,7 +83,7 @@ export function resolvePaintingSelection(product: Product, sp: ShopifyProduct | 
   };
 }
 
-/** "12×8 inches · Rolled Canvas": Shopify's frame value and the selector's normalized canvas dimensions. */
+/** "17×23 inches · Black Floating Frame": Shopify's frame value and the selector's normalized canvas dimensions. */
 export function paintingVariantCaption(product: Product, selection: PaintingSelection | undefined) {
   if (!selection?.variant) return '';
   const dims = product.sizeOptions?.[selection.sizeIndex]?.label.match(/\d+(\.\d+)?/g) ?? [];

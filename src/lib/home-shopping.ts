@@ -2,7 +2,6 @@ import type { Product } from '@/data/products';
 
 export const homeCategories = [
   { id: 'all', label: 'All products' },
-  { id: 'rudraksha', label: 'Rudraksh' },
   { id: 'vastu-paintings', label: 'Vastu Paintings' },
   { id: 'crystals', label: 'Crystal bracelets' },
 ] as const;

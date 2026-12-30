@@ -743,7 +743,7 @@ export const categories = [
       'Kush Asan', 'Black Tourmaline Tower', 'Selenite 7 Chakra Charging Plate'
     ]
   }
-];
+].filter(category => ['vastu-paintings', 'crystals'].includes(category.id));
 
 const generateProducts = (): Product[] => {
   const products: Product[] = [];
@@ -1198,7 +1198,7 @@ const generateProducts = (): Product[] => {
       id: `vpt-${id++}`,
       name: item.name,
       category: 'vastu-paintings',
-      price: sizes[0].price,
+      price: sizes[2].prices['floating-black'],
       image: item.images[0],
       images,
       rating: 4.7 + ((i * 7) % 3) * 0.1,
@@ -1210,8 +1210,8 @@ const generateProducts = (): Product[] => {
       stock: 25,
       featured: true,
       bestSeller: i < 2,
-      sizeOptions: sizes,
-      frameOptions: PAINTING_FRAMES,
+      sizeOptions: sizes.slice(2),
+      frameOptions: PAINTING_FRAMES.filter(frame => !['rolled', 'gallery-wrap'].includes(frame.id)),
       galleryFromShopify: true,
     });
   });
@@ -1219,7 +1219,7 @@ const generateProducts = (): Product[] => {
   return products;
 };
 
-export const products = generateProducts();
+export const products = generateProducts().filter(product => product.category === 'vastu-paintings' || (product.category === 'crystals' && /bracelet/i.test(product.name))); 
 
 export const getProductById = (id: string): Product | undefined => {
   return products.find(p => p.id === id);

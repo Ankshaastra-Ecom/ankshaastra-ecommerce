@@ -14,8 +14,8 @@ describe('homepage shopping selection', () => {
   it('does not offer coming-soon products for purchase', () => {
     expect(getHomeProducts([product('soon', 'crystals', true, true)], 'crystals')).toEqual([]);
   });
-  it('offers Vastu Paintings between Rudraksh and Crystal bracelets', () => {
-    expect(homeCategories.map(c => c.label)).toEqual(['All products', 'Rudraksh', 'Vastu Paintings', 'Crystal bracelets']);
+  it('offers only paintings and bracelets', () => {
+    expect(homeCategories.map(c => c.label)).toEqual(['All products', 'Vastu Paintings', 'Crystal bracelets']);
     expect(getHomeProducts([product('r', 'rudraksha'), product('v', 'vastu-paintings')], 'vastu-paintings').map(p => p.id)).toEqual(['v']);
   });
 });

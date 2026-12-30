@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Filter, ChevronDown, Grid3X3, LayoutList, SlidersHorizontal, X } from 'lucide-react';
 import allProductsBanner from '@/assets/banners/all-products-banner.jpg';
 import rudrakshaBanner from '@/assets/banners/rudraksha-banner.jpg';
@@ -98,9 +98,6 @@ const Shop: React.FC = () => {
       case 'price-high':
         result.sort((a, b) => b.price - a.price);
         break;
-      case 'rating':
-        result.sort((a, b) => b.rating - a.rating);
-        break;
       case 'newest':
         result.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
         break;
@@ -192,6 +189,8 @@ const Shop: React.FC = () => {
   const shopDesc = currentCategory
     ? `Browse authentic ${currentCategory.name} at Ankshaastra. ${currentCategory.description}. Free shipping across India.`
     : 'Browse 50+ authentic Rudraksha, crystal bracelets, Yantras & spiritual products. Lab-certified, energized with Vedic mantras. Free shipping across India.';
+
+  if (category && !currentCategory) return <Navigate to="/shop" replace />;
 
   return (
     <div className={`min-h-screen flex flex-col ${category === 'vastu-paintings' ? 'atelier-theme' : ''}`} ref={containerRef}>
@@ -298,7 +297,6 @@ const Shop: React.FC = () => {
                       <SelectItem value="bestseller">Best Selling</SelectItem>
                       <SelectItem value="price-low">Price: Low to High</SelectItem>
                       <SelectItem value="price-high">Price: High to Low</SelectItem>
-                      <SelectItem value="rating">Highest Rated</SelectItem>
                       <SelectItem value="newest">Newest</SelectItem>
                     </SelectContent>
                   </Select>

@@ -5,7 +5,6 @@ import HeroSection from '@/components/home/HeroSection';
 import FeaturedProducts from '@/components/home/FeaturedProducts';
 import BenefitsSection from '@/components/home/BenefitsSection';
 import AboutPreview from '@/components/home/AboutPreview';
-import TestimonialsSection from '@/components/home/TestimonialsSection';
 import VastuDirectionGuide from '@/components/product/VastuDirectionGuide';
 import { VastuBottomSections } from '@/components/product/VastuPromo';
 import SEO from '@/components/SEO';
@@ -39,7 +38,6 @@ const Index: React.FC = () => {
         <VastuDirectionGuide />
         <BenefitsSection />
         <AboutPreview />
-        <TestimonialsSection />
       </main>
       <Footer hideNewsletter beforeNewsletter={<VastuBottomSections />} />
     </div>

@@ -36,7 +36,7 @@ const { sanitizeShopifyDescription } = await import('@/lib/shopify-description')
 const { default: ProductDetail } = await import('@/pages/ProductDetail');
 
 const local = getProductById('vpt-62')!;
-const shopifySize = (i: number) => ['8 x 12', '12x17', '17 X 23 inches', '23 x 33 in', '33x47', '40 x 57 inch'][i];
+const shopifySize = (i: number) => ['17 X 23 inches', '23 x 33 in', '33x47', '40 x 57 inch'][i];
 const shopifyFrame = (id: string) => ({ rolled: 'Rolled Canvas', 'gallery-wrap': 'Gallery Wrap', 'floating-black': 'Floating Frame - Black', 'floating-white': 'Floating Frame - White', 'floating-brown': 'Floating Frame - Brown', 'floating-golden': 'Floating Frame - Golden' } as Record<string, string>)[id];
 const variantsFor = (p: NonNullable<typeof local>): ShopifyVariant[] => p.sizeOptions!.flatMap((_, s) => p.frameOptions!.map((fr, f) => ({
   id: `gid://v/${p.id}-${s}-${f}`, title: `${shopifySize(s)} / ${shopifyFrame(fr.id)}`, availableForSale: true, price: { amount: `${1000 + s * 100 + f * 10}.0`, currencyCode: 'INR' }, compareAtPrice: null,
@@ -159,7 +159,7 @@ describe('product page renders Shopify content', () => {
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Add to Cart' })[0]).not.toBeDisabled());
     fireEvent.click(screen.getAllByRole('button', { name: 'Add to Cart' })[0]);
     await waitFor(() => expect(addItem).toHaveBeenCalled());
-    expect(addItem.mock.calls[0][0]).toMatchObject({ shopifyVariantId: 'gid://v/vpt-62-0-0', price: 1000, inStock: true }); // lowest-priced 12x8 Rolled Canvas
+    expect(addItem.mock.calls[0][0]).toMatchObject({ shopifyVariantId: 'gid://v/vpt-62-0-0', price: 1000, inStock: true }); // smallest Black Floating Frame
   });
 });
 

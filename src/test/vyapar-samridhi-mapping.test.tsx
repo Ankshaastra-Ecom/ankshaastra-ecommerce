@@ -40,7 +40,7 @@ const sizes = local.sizeOptions!;
 const frames = local.frameOptions!;
 
 // Shopify-side option values are deliberately written differently from the local labels, to exercise normalisation.
-const shopifySize = (i: number) => ['8 x 12', '12x17', '17 X 23 inches', '23 x 33 in', '33x47', '40 x 57 inch'][i];
+const shopifySize = (i: number) => ['17 X 23 inches', '23 x 33 in', '33x47', '40 x 57 inch'][i];
 const shopifyFrame = (id: string) => ({
   rolled: 'Rolled Canvas', 'gallery-wrap': 'Gallery Wrap', 'floating-black': 'Floating Frame - Black', 'floating-white': 'Floating Frame - White',
   'floating-brown': 'Floating Frame - Brown', 'floating-golden': 'Floating Frame - Golden',
@@ -69,9 +69,9 @@ beforeEach(() => { window.scrollTo = vi.fn() as unknown as typeof window.scrollT
 afterEach(cleanup);
 
 describe('vpt-62 mapping', () => {
-  it('is the Vyapar Samridhi page with 6 sizes x 6 frames', () => {
+  it('is the Vyapar Samridhi page with 4 sizes x 4 frames', () => {
     expect(local.name).toBe('Vyapar Samridhi Vastu Painting');
-    expect(sizes.length * frames.length).toBe(36);
+    expect(sizes.length * frames.length).toBe(16);
   });
   it('is pinned to the Active Business Profits ID, whatever the catalog order, and never to the Draft', () => {
     expect(SHOPIFY_PRODUCT_ID_OVERRIDES[local.name]).toBe(ACTIVE_ID);
@@ -83,7 +83,7 @@ describe('vpt-62 mapping', () => {
     const unmatched = applyShopifyCommerce(local, [draft]);
     expect(unmatched).toMatchObject({ shopifyMatched: false, inStock: false, shopifyVariantId: undefined, description: '' });
   });
-  it('resolves each of the 36 size/frame combinations to its own distinct Shopify variant, price and availability', () => {
+  it('resolves each of the 16 size/frame combinations to its own distinct Shopify variant, price and availability', () => {
     const sp = active();
     const seen = new Set<string>();
     sizes.forEach((size, s) => frames.forEach((frame, f) => {
@@ -93,9 +93,9 @@ describe('vpt-62 mapping', () => {
       const merged = applyShopifyCommerce(local, [draft, sp], v);
       expect(merged).toMatchObject({ name: TITLE, id: 'vpt-62', price: priceOf(s, f), shopifyVariantId: variantId(s, f), inStock: true, descriptionHtml: DESC_HTML });
     }));
-    expect(seen.size).toBe(36);
+    expect(seen.size).toBe(16);
   });
-  it('a sold-out variant is unavailable without hiding the other 35', () => {
+  it('a sold-out variant is unavailable without hiding the other 15', () => {
     const sp = active([[2, 3]]);
     expect(applyShopifyCommerce(local, [sp], findVariant(sp, { size: sizes[2].label, frame: frames[3].name })).inStock).toBe(false);
     expect(applyShopifyCommerce(local, [sp], findVariant(sp, { size: sizes[2].label, frame: frames[2].name })).inStock).toBe(true);
@@ -111,11 +111,11 @@ describe('vpt-62 page', () => {
     expect(screen.queryByText('Out of Stock')).not.toBeInTheDocument();
     expect(screen.queryByText(/Lakshmi copy/)).not.toBeInTheDocument();
   });
-  it('binds all 36 size/frame selections to the exact Shopify variant in the cart', async () => {
+  it('binds all 16 size/frame selections to the exact Shopify variant in the cart', async () => {
     page();
     await screen.findByRole('heading', { level: 1, name: TITLE });
-    const sizeSelect = await screen.findByLabelText(/Select Size/);
-    const frameSelect = screen.getByLabelText(/Select Framing/);
+    const sizeSelect = await screen.findByLabelText(/Select size/);
+    const frameSelect = screen.getByLabelText(/Select framing/);
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Add to Cart' })[0]).not.toBeDisabled());
     for (let s = 0; s < sizes.length; s++) {
       for (let f = 0; f < frames.length; f++) {

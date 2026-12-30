@@ -24,7 +24,7 @@ interface SearchDialogProps {
 const RECENT_SEARCHES_KEY = 'ankshaastra_recent_searches';
 const MAX_RECENT = 5;
 
-const popularSearches = ['Rudraksha', 'Rose Quartz', 'Tiger Eye', 'Yantra', 'Bracelet'];
+const popularSearches = ['Vastu Paintings', 'Dhan Varsha', 'Rose Quartz', 'Tiger Eye', 'Bracelet'];
 
 const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
   const [query, setQuery] = useState('');

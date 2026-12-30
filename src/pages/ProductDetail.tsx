@@ -1,21 +1,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Star, ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Share2, Copy, MessageCircle, Frame, CheckCircle2 } from 'lucide-react';
+import { ShoppingCart, Heart, Truck, Shield, Minus, Plus, ZoomIn, Share2, Copy, MessageCircle, Frame, CheckCircle2 } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { VastuBottomSections } from '@/components/product/VastuPromo';
 import ProductCard from '@/components/product/ProductCard';
 import WatermarkImage from '@/components/product/WatermarkImage';
 import ImageZoom from '@/components/product/ImageZoom';
-import ProductReviews from '@/components/product/ProductReviews';
 import StockWarning from '@/components/product/StockWarning';
 import FrequentlyBoughtTogether from '@/components/product/FrequentlyBoughtTogether';
 import MobileImageCarousel from '@/components/product/MobileImageCarousel';
 import AddToCartAnimation from '@/components/cart/AddToCartAnimation';
 import { useIsMobile } from '@/hooks/use-mobile';
 import StickyAddToCart from '@/components/product/StickyAddToCart';
-import PincodeChecker from '@/components/checkout/PincodeChecker';
-import DeliveryPolicySummary from '@/components/product/DeliveryPolicySummary';
 import { useExpressCheckout } from '@/hooks/useExpressCheckout';
 import AuthenticityBadge from '@/components/product/AuthenticityBadge';
 import { Button } from '@/components/ui/button';
@@ -161,11 +158,6 @@ const ProductDetail: React.FC = () => {
       ...(commerce.isError ? {} : { availability: product.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }),
       seller: { '@type': 'Organization', name: 'Ankshaastra' },
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: product.rating.toFixed(1),
-      reviewCount: product.reviews,
-    },
   };
 
   const breadcrumbs = [
@@ -203,20 +195,11 @@ const ProductDetail: React.FC = () => {
         </div>}
 
         {/* Product Details */}
-        <section className="py-8 md:py-12">
+        <section className={isPainting ? "py-2 md:py-12" : "py-8 md:py-12"}>
           <div className="container-custom">
             <div className={isPainting ? "mx-auto grid max-w-3xl grid-cols-1 gap-6" : "grid lg:grid-cols-2 gap-6 lg:gap-12"}>
               {/* Product Images */}
               <div className={isPainting ? "artwork-gallery min-w-0 space-y-3 self-start" : "space-y-3"}>
-                {isPainting && <header>
-                <p className="text-sm text-primary uppercase tracking-wider font-medium mb-2">
-                  {product.category}
-                </p>
-                <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4">
-                  {product.name}
-                </h1>
-
-                </header>}
                 {/* Mobile: Swipe Carousel | Desktop: Static Image */}
                 {isMobile && product.images && product.images.length > 1 ? (
                   <MobileImageCarousel
@@ -224,6 +207,7 @@ const ProductDetail: React.FC = () => {
                     productName={product.name}
                     discount={discount}
                     bestSeller={product.bestSeller}
+                    sharp={isPainting}
                     onImageClick={() => setZoomOpen(true)}
                     selectedIndex={selectedImageIndex}
                     onSelect={setSelectedImageIndex}
@@ -259,14 +243,14 @@ const ProductDetail: React.FC = () => {
                 )}
                     {/* Thumbnail Gallery */}
                     {(!isMobile || isPainting) && product.images && product.images.length > 1 && (
-                      <div role="group" aria-label="Artwork images" className="flex gap-2 md:gap-3 overflow-x-auto pb-2 px-1 justify-start snap-x snap-mandatory">
+                      <div role="group" aria-label="Artwork images" className={isPainting ? "flex gap-1 md:gap-3 overflow-x-auto pb-2 justify-start snap-x snap-mandatory" : "flex gap-2 md:gap-3 overflow-x-auto pb-2 px-1 justify-start snap-x snap-mandatory"}>
                         {product.images.map((img, index) => (
                           <button
                             key={index}
                             aria-label={`View image ${index + 1}`}
                             aria-pressed={selectedImageIndex === index}
                             onClick={() => setSelectedImageIndex(index)}
-                            className={`snap-start flex-shrink-0 w-14 h-14 md:w-20 md:h-20 rounded-md md:rounded-lg overflow-hidden border-2 transition-all ${
+                            className={`snap-start flex-shrink-0 ${isPainting ? "w-[calc((100%_-_0.75rem)/4)] aspect-square md:w-20 md:h-20 rounded-none" : "w-14 h-14 md:w-20 md:h-20 rounded-md md:rounded-lg"} overflow-hidden border-2 transition-all ${
                               selectedImageIndex === index
                                 ? 'border-primary ring-2 ring-primary/20'
                                 : 'border-border hover:border-primary/50'
@@ -285,6 +269,7 @@ const ProductDetail: React.FC = () => {
 
               {/* Product Info */}
               <div className={isPainting ? "artwork-info" : undefined}>
+                {isPainting && <h1 className="mb-4 line-clamp-2 font-display text-2xl leading-tight text-foreground md:text-4xl">{product.name}</h1>}
                 {!isPainting && <>
                 <p className="text-sm text-primary uppercase tracking-wider font-medium mb-2">
                   {product.category}
@@ -295,27 +280,7 @@ const ProductDetail: React.FC = () => {
 
                 </>}
 
-                {!isPainting && <>
-                {/* Rating */}
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="flex items-center gap-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-5 h-5 ${
-                          i < Math.floor(product.rating)
-                            ? 'text-gold fill-gold'
-                            : 'text-muted-foreground'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-muted-foreground">
-                    {product.rating.toFixed(1)} ({product.reviews} reviews)
-                  </span>
-                </div>
 
-                </>}
 
                 {/* Price */}
                 <div className="flex items-center gap-4 mb-6">
@@ -345,27 +310,7 @@ const ProductDetail: React.FC = () => {
                 {/* Description */}
                 <ShopifyDescription html={descriptionHtml} status={commerce.descriptionStatus} />
                 <BenefitTags content={liveContent} />
-                {isPainting && <>
-                {/* Rating */}
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="flex items-center gap-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-5 h-5 ${
-                          i < Math.floor(product.rating)
-                            ? 'text-gold fill-gold'
-                            : 'text-muted-foreground'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-muted-foreground">
-                    {product.rating.toFixed(1)} ({product.reviews} reviews)
-                  </span>
-                </div>
 
-                </>}
 
                 {/* Stock Status */}
                 <div className="mb-6">
@@ -458,7 +403,7 @@ const ProductDetail: React.FC = () => {
                   <Button size="lg" className="flex-1 min-h-12 text-base" onClick={handleBuyNow} disabled={!product.inStock}>Buy Now</Button>
                   <Button size="icon" variant="outline" className="w-12 h-12 shrink-0 border-primary/40 text-primary" aria-label={isInCart(cartProduct.id) ? 'In Cart' : 'Add to Cart'} title={isInCart(cartProduct.id) ? 'In Cart' : 'Add to Cart'} onClick={handleAddToCart} disabled={!product.inStock || isInCart(cartProduct.id)}><ShoppingCart className="w-5 h-5" /></Button>
                   <Button size="icon" variant="outline" className="w-12 h-12" aria-label="Save to wishlist"><Heart className="w-5 h-5" /></Button>
-                  <DropdownMenu>
+                  {!isPainting && <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button size="lg" variant="outline" className="px-4">
                         <Share2 className="w-5 h-5" />
@@ -490,7 +435,7 @@ const ProductDetail: React.FC = () => {
                         <Copy className="w-4 h-4 mr-2" /> Copy Link
                       </DropdownMenuItem>
                     </DropdownMenuContent>
-                  </DropdownMenu>
+                  </DropdownMenu>}
                 </div>
 
                 {/* Trust Badges */}
@@ -523,24 +468,12 @@ const ProductDetail: React.FC = () => {
 
                 {/* Authenticity Guarantee */}
                 {!isPainting && <AuthenticityBadge />}
-                <div className="mt-4"><PincodeChecker /></div>
-                {product.category !== 'vastu-paintings' && <DeliveryPolicySummary />}
 
                 {!isPainting && <div className="mt-8">
                   <FrequentlyBoughtTogether currentProduct={product} />
                 </div>}
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Customer Reviews */}
-        <section className="py-10 md:py-12 bg-muted/30">
-          <div className="container-custom">
-            <ProductReviews
-              productName={product.name}
-              productImages={product.images?.length ? product.images : [product.image]}
-            />
           </div>
         </section>
 

@@ -21,7 +21,6 @@ const vidya = [
   [4157, 4967, 6857, 8387, 15947, 20087],
 ];
 const frames: { frame: PaintingFrameId; tier: number }[] = [
-  { frame: 'rolled', tier: 0 }, { frame: 'gallery-wrap', tier: 1 },
   { frame: 'floating-black', tier: 2 }, { frame: 'floating-white', tier: 2 },
   { frame: 'floating-brown', tier: 2 }, { frame: 'floating-golden', tier: 3 },
 ];
@@ -49,10 +48,10 @@ const artworks = [
 
 describe.each(artworks)('$name screenshot-approved prices', ({ name, prices }) => {
   const product = products.find(p => p.name === name)!;
-  it('uses the smallest rolled canvas price for catalog listings', () => {
-    expect(product.price).toBe(prices[0][0]);
+  it('uses the smallest black floating-frame editorial price for catalog listings', () => {
+    expect(product.price).toBe(prices[2][2]);
   });
-  it.each(frames.map(({ frame, tier }) => ({ frame, expected: prices[tier] })))(
+  it.each(frames.map(({ frame, tier }) => ({ frame, expected: prices[tier].slice(2) })))(
     'charges the approved $frame price at every size', ({ frame, expected }) => {
       expect(product.sizeOptions?.map(size => size.prices[frame])).toEqual(expected);
       expect(product.frameOptions?.some(option => option.id === frame)).toBe(true);
