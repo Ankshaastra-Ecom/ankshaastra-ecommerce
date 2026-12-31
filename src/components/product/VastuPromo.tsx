@@ -1,12 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { products } from '@/data/products';
+import { useListedProducts } from '@/hooks/useListedProducts';
+import { Skeleton } from '@/components/ui/skeleton';
 import WatermarkImage from './WatermarkImage';
 import ResponsiveImage from './ResponsiveImage';
 
-const showcase = products.filter(product => product.category === 'vastu-paintings' && !product.comingSoon).slice(0, 2);
-
-export const VastuHeaderBanner: React.FC = () => (
+export const VastuHeaderBanner: React.FC = () => {
+  const { products, isLoading } = useListedProducts();
+  const showcase = products.filter(product => product.category === 'vastu-paintings' && !product.comingSoon).slice(0, 2);
+  return (
   <section aria-label="The Vastu painting collection" className="border-b border-border">
     <div className="container-custom py-6 md:py-8">
       <nav aria-label="Collection breadcrumb" className="flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
@@ -24,6 +26,7 @@ export const VastuHeaderBanner: React.FC = () => (
           <p className="mt-6 text-[10px] uppercase tracking-[0.18em] text-primary">Made to order <span className="mx-3 text-border">/</span> Your choice of size & frame</p>
         </div>
         <div className="grid grid-cols-2 gap-4 md:gap-5 items-start" aria-label="Artworks from the collection">
+          {isLoading && [0, 1].map(i => <Skeleton key={i} className={`aspect-[3/4] rounded-none ${i ? 'mt-10 md:mt-16' : ''}`} />)}
           {showcase.map((product, index) => <div key={product.id} className={index ? 'pt-10 md:pt-16' : ''}>
             <div className="aspect-[3/4] border border-border bg-card p-3 md:p-5 shadow-soft">
               <WatermarkImage src={product.image} alt={product.name} className="h-full w-full object-contain" />
@@ -34,7 +37,8 @@ export const VastuHeaderBanner: React.FC = () => (
       </div>
     </div>
   </section>
-);
+  );
+};
 
 const found = import.meta.glob(
   ['/src/assets/DESKTOP_0*.webp', '/src/assets/MOBILE_0*.webp', '/src/assets/Vastu_Paintings_*.webp',
@@ -64,6 +68,8 @@ const SECTIONS = [
 ] as const;
 
 export const VastuBottomSections: React.FC = () => {
+  const { categories, isLoading } = useListedProducts();
+  if (!isLoading && !categories.some(c => c.id === 'vastu-paintings')) return null;
   const items = SECTIONS.map((s) => ({
     ...s,
     desktop: urlOf(`DESKTOP_${s.n}.webp`),

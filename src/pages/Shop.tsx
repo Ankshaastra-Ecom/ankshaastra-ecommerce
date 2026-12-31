@@ -32,7 +32,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { products, categories } from '@/data/products';
+import { categories as allCategories } from '@/data/products';
+import { useListedProducts } from '@/hooks/useListedProducts';
+import ProductGridSkeleton from '@/components/product/ProductGridSkeleton';
+import { Skeleton } from '@/components/ui/skeleton';
 import SEO from '@/components/SEO';
 import { matchesDiscovery, intentions } from '@/lib/shop-discovery';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
@@ -51,6 +54,7 @@ const categoryBanners: Record<string, string> = {
 
 const Shop: React.FC = () => {
   const { category } = useParams<{ category?: string }>();
+  const { products, categories, isLoading } = useListedProducts();
   const [searchParams, setSearchParams] = useSearchParams();
   const sortBy = searchParams.get('sort') || 'featured';
   const query = searchParams.get('q') || '';
@@ -58,7 +62,7 @@ const Shop: React.FC = () => {
   const setParam = (key: string, value: string) => setSearchParams(previous => { const next = new URLSearchParams(previous); if (value) next.set(key, value); else next.delete(key); return next; }, { preventScrollReset: true });
   const setSortBy = (value: string) => setParam('sort', value);
   const [priceRange, setPriceRange] = useState([0, 60000]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(category ? [category] : []);
+  const [chosenCategories, setSelectedCategories] = useState<string[]>(category ? [category] : []);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -70,7 +74,9 @@ const Shop: React.FC = () => {
 
   const { containerRef, pullDistance, refreshing } = usePullToRefresh({ onRefresh: handleRefresh });
 
-  const currentCategory = categories.find(c => c.id === category);
+  const currentCategory = (isLoading ? allCategories : categories).find(c => c.id === category);
+  // A category that Shopify no longer lists cannot keep filtering the page.
+  const selectedCategories = useMemo(() => isLoading ? chosenCategories : chosenCategories.filter(id => categories.some(c => c.id === id)), [chosenCategories, categories, isLoading]);
 
   const filteredProducts = useMemo(() => {
     let result = products.filter(p => matchesDiscovery(p, query, intention));
@@ -109,7 +115,7 @@ const Shop: React.FC = () => {
     }
 
     return result;
-  }, [category, selectedCategories, priceRange, inStockOnly, sortBy, query, intention]);
+  }, [products, category, selectedCategories, priceRange, inStockOnly, sortBy, query, intention]);
 
   const handleCategoryChange = (categoryId: string) => {
     setSelectedCategories(prev =>
@@ -132,6 +138,7 @@ const Shop: React.FC = () => {
       <div>
         <h3 className="font-display font-semibold text-foreground mb-4">Categories</h3>
         <div className="space-y-3">
+          {isLoading && <Skeleton aria-label="Loading categories" className="h-5 w-full" />}
           {categories.map((cat) => (
             <label key={cat.id} className="flex items-center gap-3 cursor-pointer">
               <Checkbox
@@ -189,6 +196,8 @@ const Shop: React.FC = () => {
   const shopDesc = currentCategory
     ? `Browse authentic ${currentCategory.name} at Ankshaastra. ${currentCategory.description}. Free shipping across India.`
     : 'Browse 50+ authentic Rudraksha, crystal bracelets, Yantras & spiritual products. Lab-certified, energized with Vedic mantras. Free shipping across India.';
+
+  const gridClass = `grid ${category === 'vastu-paintings' ? 'grid-cols-2 gap-x-3 gap-y-6 md:gap-6' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6'}`;
 
   if (category && !currentCategory) return <Navigate to="/shop" replace />;
 
@@ -262,7 +271,7 @@ const Shop: React.FC = () => {
               {/* Toolbar */}
               <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-6 border-b border-border">
                 <p className="text-muted-foreground">
-                  {category === 'vastu-paintings' ? 'The collection · ' : 'Showing '}<span className="font-medium text-foreground">{filteredProducts.length}</span> {category === 'vastu-paintings' ? 'artworks' : 'products'}
+                  {category === 'vastu-paintings' ? 'The collection · ' : 'Showing '}<span className="font-medium text-foreground">{isLoading ? '…' : filteredProducts.length}</span> {category === 'vastu-paintings' ? 'artworks' : 'products'}
                 </p>
 
                 <div className="flex items-center gap-4">
@@ -312,7 +321,7 @@ const Shop: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2 mb-6">
                   <span className="text-sm text-muted-foreground">Active filters:</span>
                   {selectedCategories.map(catId => {
-                    const cat = categories.find(c => c.id === catId);
+                    const cat = allCategories.find(c => c.id === catId);
                     return (
                       <button
                         key={catId}
@@ -343,8 +352,10 @@ const Shop: React.FC = () => {
               )}
 
               {/* Products Grid */}
-              {filteredProducts.length > 0 ? (
-                <div className={`grid ${category === 'vastu-paintings' ? 'grid-cols-2 gap-x-3 gap-y-6 md:gap-6' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6'}`}>
+              {isLoading ? (
+                <ProductGridSkeleton count={6} className={gridClass} />
+              ) : filteredProducts.length > 0 ? (
+                <div className={gridClass}>
                   {filteredProducts.map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}

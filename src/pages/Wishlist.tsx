@@ -7,7 +7,8 @@ import ProductCard from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
 import { useWishlist } from '@/context/WishlistContext';
 import { useAuth } from '@/context/AuthContext';
-import { products } from '@/data/products';
+import { useListedProducts } from '@/hooks/useListedProducts';
+import ProductGridSkeleton from '@/components/product/ProductGridSkeleton';
 import { commerceView, useShopifyCatalog } from '@/hooks/useShopifyCommerce';
 import { toast } from '@/hooks/use-toast';
 
@@ -15,9 +16,10 @@ const Wishlist: React.FC = () => {
   const { wishlistIds, loading } = useWishlist();
   const { user } = useAuth();
 
+  const { products, isLoading: listingLoading } = useListedProducts();
   const wishlistProducts = products.filter((p) => wishlistIds.includes(p.id));
   const { data: catalog } = useShopifyCatalog();
-  // Shared painting prices use the same 12×8 Rolled Canvas default as the cards; no price is shared until it is known.
+  // Shared painting prices use the same default size and frame as the cards; no price is shared until it is known.
   const shareText = wishlistProducts.map((p) => {
     if (!p.sizeOptions?.length) return `• ${p.name} - ₹${p.price.toLocaleString()}`;
     const view = commerceView(p, catalog);
@@ -51,10 +53,8 @@ const Wishlist: React.FC = () => {
               <Link to="/auth">Sign In</Link>
             </Button>
           </div>
-        ) : loading ? (
-          <div className="text-center py-20">
-            <p className="text-muted-foreground">Loading your wishlist...</p>
-          </div>
+        ) : loading || listingLoading ? (
+          <ProductGridSkeleton className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" />
         ) : wishlistProducts.length === 0 ? (
           <div className="text-center py-20">
             <Heart className="w-16 h-16 text-muted-foreground mx-auto mb-4" />

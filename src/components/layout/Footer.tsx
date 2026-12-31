@@ -3,6 +3,8 @@ import { POLICY_PAGES } from '@/lib/shopify-policies';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Facebook, Instagram, Youtube } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { useListedProducts } from '@/hooks/useListedProducts';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 
 interface FooterProps {
@@ -12,6 +14,7 @@ interface FooterProps {
 }
 
 const Footer: React.FC<FooterProps> = ({ beforeNewsletter, hideNewsletter = false }) => {
+  const { categories, isLoading } = useListedProducts();
   return (
     <footer className="bg-secondary text-secondary-foreground">
       {beforeNewsletter}
@@ -71,8 +74,10 @@ const Footer: React.FC<FooterProps> = ({ beforeNewsletter, hideNewsletter = fals
             <h4 className="font-display font-bold text-lg mb-4">Quick Links</h4>
             <ul className="space-y-2">
               <li><Link to="/shop" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Shop All</Link></li>
-              <li><Link to="/shop/vastu-paintings" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Vastu Paintings</Link></li>
-              <li><Link to="/shop/crystals" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Crystal Bracelets</Link></li>
+              {isLoading && <li><Skeleton aria-label="Loading categories" className="h-4 w-28 bg-secondary-foreground/10" /></li>}
+              {categories.map(category => (
+                <li key={category.id}><Link to={`/shop/${category.id}`} className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">{category.id === 'crystals' ? 'Crystal Bracelets' : category.name}</Link></li>
+              ))}
               <li><Link to="/calculators/rudraksha" className="text-secondary-foreground/80 hover:text-gold transition-colors text-sm">Calculators</Link></li>
             </ul>
           </div>

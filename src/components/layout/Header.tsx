@@ -5,7 +5,8 @@ import SearchDialog from '@/components/search/SearchDialog';
 import { Button } from '@/components/ui/button';
 import MiniCart from '@/components/cart/MiniCart';
 import { useAuth } from '@/context/AuthContext';
-import { categories } from '@/data/products';
+import { useListedProducts } from '@/hooks/useListedProducts';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useWishlist } from '@/context/WishlistContext';
 import logo from '@/assets/logo.png';
 import {
@@ -29,6 +30,8 @@ const Header: React.FC = () => {
   const { user, isAdmin, signOut } = useAuth();
   const { wishlistIds } = useWishlist();
   const navigate = useNavigate();
+  const { categories, isLoading: categoriesLoading, isListed } = useListedProducts();
+  const wishlistCount = wishlistIds.filter(isListed).length;
 
   const navigationItems = [
     { name: 'Home', href: '/' },
@@ -83,6 +86,7 @@ const Header: React.FC = () => {
                       <DropdownMenuItem asChild>
                         <Link to="/shop" className="font-medium">All Products</Link>
                       </DropdownMenuItem>
+                      {categoriesLoading && <Skeleton aria-label="Loading categories" className="mx-2 my-2 h-4 w-32" />}
                       {categories.map((category) => (
                         <DropdownMenuItem key={category.id} asChild>
                           <Link to={`/shop/${category.id}`}>{category.name}</Link>
@@ -130,9 +134,9 @@ const Header: React.FC = () => {
               onClick={() => navigate('/wishlist')}
             >
               <Heart className="w-5 h-5" />
-              {wishlistIds.length > 0 && (
+              {wishlistCount > 0 && (
                 <span className="absolute -top-1 -right-1 w-5 h-5 bg-destructive text-destructive-foreground text-xs rounded-full flex items-center justify-center font-medium">
-                  {wishlistIds.length}
+                  {wishlistCount}
                 </span>
               )}
             </Button>
@@ -199,6 +203,7 @@ const Header: React.FC = () => {
                     <p className="text-lg font-medium mb-2">Shop</p>
                     <div className="ml-4 space-y-2">
                       <Link to="/shop" className="block py-1 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>All Products</Link>
+                      {categoriesLoading && <Skeleton aria-label="Loading categories" className="my-2 h-5 w-32" />}
                       {categories.map((category) => (
                         <Link key={category.id} to={`/shop/${category.id}`} className="block py-1 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>{category.name}</Link>
                       ))}

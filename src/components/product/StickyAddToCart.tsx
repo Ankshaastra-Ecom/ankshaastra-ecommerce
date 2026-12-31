@@ -56,7 +56,7 @@ const StickyAddToCart: React.FC<StickyAddToCartProps> = ({ product, onAddToCart,
           <div className="flex items-center gap-3 px-4 py-3">
             <div className="min-w-0 shrink-0">
               <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Total</p>
-              <p className="text-base font-semibold tabular-nums text-foreground">{product.sizeOptions?.length && product.commerceLoading ? '…' : product.sizeOptions?.length && !product.inStock ? 'Unavailable' : `₹${product.price.toLocaleString('en-IN')}`}</p>
+              <p className="text-base font-semibold tabular-nums text-foreground">{product.sizeOptions?.length && product.commerceLoading ? '…' : product.sizeOptions?.length && !product.inStock ? (product.shopifyMatched ? 'Out of stock' : 'Unavailable') : `₹${product.price.toLocaleString('en-IN')}`}</p>
             </div>
             <div className="flex min-w-0 flex-1 items-center gap-2">
             <Button

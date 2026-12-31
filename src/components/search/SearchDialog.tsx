@@ -8,7 +8,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { products } from '@/data/products';
+import { useListedProducts } from '@/hooks/useListedProducts';
+import { Skeleton } from '@/components/ui/skeleton';
 import { commerceView, useShopifyCatalog } from '@/hooks/useShopifyCommerce';
 import { productPath } from '@/lib/painting-default-variant';
 import WatermarkImage from '@/components/product/WatermarkImage';
@@ -30,6 +31,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
   const [query, setQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const navigate = useNavigate();
+  const { products, status, isLoading } = useListedProducts();
   const { data: catalogData, isError: catalogError } = useShopifyCatalog();
   const catalog = catalogError ? [] : catalogData;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -47,7 +49,9 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
     return products
       .filter(p => matchesDiscovery(p, q))
       .slice(0, 8);
-  }, [query]);
+  }, [query, products]);
+  // A suggested term is only offered while it finds something.
+  const suggestions = popularSearches.filter(term => products.some(p => matchesDiscovery(p, term.toLowerCase())));
 
   const saveRecentSearch = (term: string) => {
     const updated = [term, ...recentSearches.filter(s => s !== term)].slice(0, MAX_RECENT);
@@ -78,7 +82,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               ref={inputRef}
-              placeholder="Search for Rudraksha, Bracelets, Yantras..."
+              placeholder="Search paintings and bracelets..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="pl-10 pr-10"
@@ -92,15 +96,17 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
           </div>
         </div>
 
+        {query && isLoading && <div role="status" aria-label="Loading products" className="space-y-3 border-t border-border p-4">{[0, 1, 2].map(i => <Skeleton key={i} className="h-12 w-full" />)}</div>}
         {/* Autocomplete results */}
         {results.length > 0 && (
           <div className="border-t border-border max-h-80 overflow-y-auto">
             {results.map((editorial) => {
-              // Paintings show the 12×8 Rolled Canvas Shopify price by default and open that exact variant.
+              // Paintings show their default variant's Shopify price and open that exact variant.
               const painting = editorial.sizeOptions?.length ? commerceView(editorial, catalog) : undefined;
-              const product = painting ? { ...painting.product, name: editorial.name } : editorial;
+              const view = painting ?? (status === 'ready' ? commerceView(editorial, catalogData) : undefined);
+              const product = view ? { ...view.product, name: editorial.name } : editorial;
               const priceLoading = !!painting && !!painting.product.commerceLoading;
-              const unavailable = !!painting && !priceLoading && !painting.product.inStock;
+              const unavailable = !!view && !priceLoading && !view.product.inStock;
               const discount = product.originalPrice
                 ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
                 : 0;
@@ -124,7 +130,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
                   </div>
                   <div className="text-right flex-shrink-0">
                     {priceLoading ? <span role="status" aria-label="Loading price" className="block h-4 w-14 rounded bg-muted animate-pulse" />
-                      : unavailable ? <span className="text-xs font-medium text-muted-foreground">Unavailable</span>
+                      : unavailable ? <span className="text-xs font-medium text-muted-foreground">{product.shopifyMatched ? 'Out of stock' : 'Unavailable'}</span>
                       : <span className="text-sm font-semibold text-primary">{painting && <span className="mr-1 text-[10px] font-medium uppercase text-muted-foreground">From</span>}₹{product.price.toLocaleString('en-IN')}</span>}
                     {painting?.caption && !unavailable && <p className="text-[10px] text-muted-foreground">{painting.caption}</p>}
                     {!priceLoading && !unavailable && discount > 0 && (
@@ -166,7 +172,8 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
                 <TrendingUp className="w-3 h-3" /> Popular
               </p>
               <div className="flex flex-wrap gap-2">
-                {popularSearches.map((term) => (
+                {isLoading && <Skeleton className="h-7 w-40 rounded-full" />}
+                {suggestions.map((term) => (
                   <button
                     key={term}
                     onClick={() => handleSearchTerm(term)}
@@ -180,7 +187,7 @@ const SearchDialog: React.FC<SearchDialogProps> = ({ open, onOpenChange }) => {
           </div>
         )}
 
-        {query.length >= 1 && results.length === 0 && (
+        {query.length >= 1 && !isLoading && results.length === 0 && (
           <div className="border-t border-border p-6 text-center text-muted-foreground text-sm">
             No products found for "{query}"
           </div>

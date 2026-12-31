@@ -1,11 +1,13 @@
-import { useState, useEffect } from 'react';
-import { Product, getProductById } from '@/data/products';
+import { useState, useEffect, useMemo } from 'react';
+import type { Product } from '@/data/products';
+import { useListedProducts } from '@/hooks/useListedProducts';
 
 const STORAGE_KEY = 'ankshaastra_recently_viewed';
 const MAX_ITEMS = 8;
 
 export const useRecentlyViewed = (currentProductId?: string) => {
-  const [recentProducts, setRecentProducts] = useState<Product[]>([]);
+  const [recentIds, setRecentIds] = useState<string[]>([]);
+  const { products } = useListedProducts();
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -19,16 +21,13 @@ export const useRecentlyViewed = (currentProductId?: string) => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
     }
 
-    // Load products excluding current
+    // The current product is not repeated
     const allIds: string[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    const products = allIds
-      .filter(id => id !== currentProductId)
-      .map(id => getProductById(id))
-      .filter((p): p is Product => !!p)
-      .slice(0, 8);
-
-    setRecentProducts(products);
+    setRecentIds(allIds.filter(id => id !== currentProductId));
   }, [currentProductId]);
 
-  return recentProducts;
+  return useMemo(() => recentIds
+    .map(id => products.find(p => p.id === id))
+    .filter((p): p is Product => !!p)
+    .slice(0, MAX_ITEMS), [recentIds, products]);
 };

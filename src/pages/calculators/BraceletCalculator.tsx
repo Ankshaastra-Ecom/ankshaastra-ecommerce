@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ShoppingBag, Loader2, ChevronDown, Info } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import { useListedProducts } from '@/hooks/useListedProducts';
+import { Skeleton } from '@/components/ui/skeleton';
 import SEO from '@/components/SEO';
 
 // ============== BRACELET MASTER DATA ==============
@@ -278,6 +280,7 @@ const allBracelets = Object.values(braceletData);
 // ============== COMPONENT ==============
 
 const BraceletCalculator: React.FC = () => {
+  const { isListed, isLoading: listingLoading } = useListedProducts();
   // Lead capture
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -682,14 +685,14 @@ const BraceletCalculator: React.FC = () => {
                       </p>
 
                       {/* Buy Now */}
-                      <Link
+                      {isListed(bracelet.productId) && <Link
                         to={`/product/${bracelet.productId}`}
                         className="w-full flex items-center justify-center gap-2 py-3 rounded-full text-sm font-semibold transition-all hover:opacity-90"
                         style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
                       >
                         <ShoppingBag className="w-4 h-4" />
                         Buy Now
-                      </Link>
+                      </Link>}
                     </div>
                   </React.Fragment>
                 ))}
@@ -740,7 +743,8 @@ const BraceletCalculator: React.FC = () => {
               Our Crystal Bracelet Collection
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {allBracelets.map((b) => (
+              {listingLoading && [0, 1, 2, 3].map(i => <Skeleton key={i} className="h-28 rounded-2xl" />)}
+              {allBracelets.filter(b => isListed(b.productId)).map((b) => (
                 <Link
                   key={b.name}
                   to={`/product/${b.productId}`}

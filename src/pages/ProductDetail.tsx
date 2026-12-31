@@ -23,7 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { getProductById, products, type PaintingFrameId, type Product } from '@/data/products';
+import { getProductById, type PaintingFrameId, type Product } from '@/data/products';
 import { getPaintingCartProduct } from '@/lib/painting-selection';
 import { useCommerceProduct } from '@/hooks/useShopifyCommerce';
 import { useShopifyProductContent } from '@/hooks/useShopifyProductContent';
@@ -31,8 +31,10 @@ import { isVerifiedContentMatch, htmlToPlainText } from '@/lib/product-content';
 import { BenefitTags } from '@/components/product/ProductExtraContent';
 import { buildExtraSections } from '@/components/product/buildExtraSections';
 import ShopifyDescription from '@/components/product/ShopifyDescription';
-import { findVariant } from '@/lib/shopify-storefront';
-import { DEFAULT_PAINTING_FRAME, DEFAULT_PAINTING_SIZE_INDEX, paintingVariantFor, productPath, variantNumericId } from '@/lib/painting-default-variant';
+import { useListedProducts } from '@/hooks/useListedProducts';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { ShopifyVariant } from '@/lib/shopify-storefront';
+import { DEFAULT_PAINTING_FRAME, DEFAULT_PAINTING_SIZE_INDEX, listedPaintingOptions, paintingVariantFor, productPath, variantForSize, variantNumericId } from '@/lib/painting-default-variant';
 import SEO from '@/components/SEO';
 import { useCart } from '@/context/CartContext';
 import { useRecentlyViewed } from '@/hooks/use-recently-viewed';
@@ -49,6 +51,7 @@ const ProductDetail: React.FC = () => {
   const [showCartAnimation, setShowCartAnimation] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const isMobile = useIsMobile();
+  const { products, status: listingStatus, isListed } = useListedProducts();
   const recentlyViewed = useRecentlyViewed(id);
 
   // Reset state when product ID changes (navigation to different product)
@@ -67,11 +70,10 @@ const ProductDetail: React.FC = () => {
   );
   const sizeIndex = commerce.selection?.sizeIndex ?? DEFAULT_PAINTING_SIZE_INDEX;
   const frameId: PaintingFrameId = commerce.selection?.frameId ?? DEFAULT_PAINTING_FRAME;
-  const editorialFrame = editorialProduct?.frameOptions?.find(f => f.id === frameId);
   const product = editorialProduct ? commerce.product : undefined;
   const variantAt = (size: number, frame: PaintingFrameId) => editorialProduct ? paintingVariantFor(editorialProduct, commerce.shopifyProduct, size, frame) : undefined;
-  const selectVariant = (size: number, frame: PaintingFrameId) => {
-    const variant = variantAt(size, frame);
+  const variantOfSize = (size: number) => editorialProduct ? variantForSize(editorialProduct, commerce.shopifyProduct, size, frameId) : undefined;
+  const selectVariant = (variant?: ShopifyVariant) => {
     if (!variant) return;
     setSearchParams(previous => {
       const next = new URLSearchParams(previous);
@@ -87,9 +89,7 @@ const ProductDetail: React.FC = () => {
   const descriptionHtml = liveContent ? liveContent.descriptionHtml : product?.descriptionHtml;
   const descriptionText = liveContent ? htmlToPlainText(liveContent.descriptionHtml) : product?.description;
   const extraSections = buildExtraSections(liveContent);
-  const shopifyPriceFor = (size?: string, frame?: string) => {
-    const v = commerce.shopifyProduct && size && frame ? findVariant(commerce.shopifyProduct, { size, frame }) : undefined;
-    if (!commerce.shopifyProduct && !commerce.isError && product?.commerceLoading) return '…';
+  const priceLabel = (v?: ShopifyVariant) => {
     return v ? `₹${Number(v.price.amount).toLocaleString('en-IN')}${v.availableForSale ? '' : ' (sold out)'}` : 'Unavailable';
   };
 
@@ -97,15 +97,34 @@ const ProductDetail: React.FC = () => {
     setShowCartAnimation(false);
   }, []);
 
-  if (!product) {
+  if (editorialProduct && listingStatus === 'loading') {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 container-custom py-2 md:py-12">
+          <div role="status" aria-label="Loading product" className="mx-auto max-w-3xl space-y-4">
+            <Skeleton className="aspect-square w-full rounded-none" />
+            <Skeleton className="h-8 w-3/4" />
+            <Skeleton className="h-10 w-32" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  // Unknown products, and ones Shopify no longer lists, get the same page.
+  if (!product || !isListed(product.id)) {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
-            <h1 className="text-2xl font-display font-bold mb-4">Product Not Found</h1>
+            <h1 className="text-2xl font-display font-bold mb-3">Product not available</h1>
+            <p className="mb-6 text-muted-foreground">This product is no longer in our collection.</p>
             <Button asChild>
-              <Link to="/shop">Back to Shop</Link>
+              <Link to="/shop">Go to Shop</Link>
             </Button>
           </div>
         </main>
@@ -116,6 +135,7 @@ const ProductDetail: React.FC = () => {
 
   const sizeOptions = product.sizeOptions;
   const frameOptions = product.frameOptions;
+  const offered = listedPaintingOptions(product, commerce.shopifyProduct, sizeIndex);
   const isPainting = !!sizeOptions?.length;
   const priceLoading = isPainting && !!product.commerceLoading;
   const paintingUnavailable = isPainting && !priceLoading && !product.inStock;
@@ -287,7 +307,7 @@ const ProductDetail: React.FC = () => {
                   {priceLoading ? (
                     <span role="status" aria-label="Loading price" className="block h-10 w-32 rounded bg-muted animate-pulse" />
                   ) : paintingUnavailable ? (
-                    <span className="text-2xl font-semibold text-muted-foreground">Unavailable</span>
+                    <span className="text-2xl font-semibold text-muted-foreground">{product.shopifyMatched ? 'Out of stock' : 'Unavailable'}</span>
                   ) : (
                     <>
                       <span className="text-4xl font-bold text-primary">
@@ -325,7 +345,7 @@ const ProductDetail: React.FC = () => {
                 </div>
 
                 {/* Size & Frame Selection (Vastu Paintings) */}
-                {sizeOptions && frameOptions && (
+                {sizeOptions && frameOptions && offered.sizes.length > 0 && (
                   <section aria-label="Customize your painting" className="atelier-selection mb-6 border border-border bg-card">
                     <div className="border-b border-border px-4 py-4 sm:px-5">
                       <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Made for your space</p>
@@ -338,12 +358,12 @@ const ProductDetail: React.FC = () => {
                           id="painting-size"
                           value={sizeIndex}
                           disabled={priceLoading}
-                          onChange={(event) => selectVariant(Number(event.target.value), frameId)}
+                          onChange={(event) => selectVariant(variantOfSize(Number(event.target.value)))}
                           className="min-h-12 w-full min-w-0 rounded-sm border border-border bg-background px-3 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/25"
                         >
-                          {sizeOptions.map((size, i) => (
-                            <option key={size.label} value={i} disabled={!variantAt(i, frameId)}>
-                              {size.label.replace(' inch', '')} — {shopifyPriceFor(size.label, editorialFrame?.name)}
+                          {offered.sizes.map(({ size, index: i }) => (
+                            <option key={size.label} value={i} disabled={!variantOfSize(i)}>
+                              {size.label.replace(' inch', '')} — {priceLabel(variantOfSize(i))}
                             </option>
                           ))}
                         </select>
@@ -354,13 +374,13 @@ const ProductDetail: React.FC = () => {
                           id="painting-framing"
                           value={frameId}
                           disabled={priceLoading}
-                          onChange={(event) => selectVariant(sizeIndex, event.target.value as PaintingFrameId)}
+                          onChange={(event) => selectVariant(variantAt(sizeIndex, event.target.value as PaintingFrameId))}
                           aria-describedby="painting-framing-description"
                           className="min-h-12 w-full min-w-0 rounded-sm border border-border bg-background px-3 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/25"
                         >
-                          {frameOptions.map((frame) => (
+                          {offered.frames.map((frame) => (
                             <option key={frame.id} value={frame.id} disabled={!variantAt(sizeIndex, frame.id)}>
-                              {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — {shopifyPriceFor(selectedSize?.label, frame.name)}
+                              {frame.id === 'gallery-wrap' ? 'Gallery Wrap' : frame.name} — {priceLabel(variantAt(sizeIndex, frame.id))}
                             </option>
                           ))}
                         </select>
@@ -372,7 +392,7 @@ const ProductDetail: React.FC = () => {
                         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your selection</p>
                         <p className="mt-1 text-xs leading-relaxed">{selectedSize?.label.replace(' inch', '″')} · {selectedFrameName?.replace(' (Pinecone Wood)', '')}</p>
                       </div>
-                      <span className="font-display text-xl text-primary">{priceLoading ? '…' : product.inStock ? `₹${unitPrice.toLocaleString('en-IN')}` : 'Unavailable'}</span>
+                      <span className="font-display text-xl text-primary">{priceLoading ? '…' : product.inStock ? `₹${unitPrice.toLocaleString('en-IN')}` : product.shopifyMatched ? 'Out of stock' : 'Unavailable'}</span>
                     </div>
                   </section>
                 )}

@@ -25,6 +25,8 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
   const isPainting = !!product.sizeOptions?.length;
   const priceLoading = isPainting && !!product.commerceLoading;
   const paintingUnavailable = isPainting && !priceLoading && !product.inStock;
+  // "Unavailable" is kept for a failed Shopify request, when stock is unknown.
+  const soldOutLabel = product.shopifyMatched ? 'Out of stock' : 'Unavailable';
   const href = productPath(product.id, isPainting ? variant : undefined);
   const navigate = useNavigate();
   const { addItem, isInCart } = useCart();
@@ -74,7 +76,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
           </h3>
           <div className="mt-3 mb-4">
             {priceLoading ? <span role="status" aria-label="Loading price" className="block h-6 w-24 bg-muted animate-pulse" />
-              : paintingUnavailable ? <p className="text-sm text-muted-foreground">Unavailable</p>
+              : paintingUnavailable ? <p className="text-sm text-muted-foreground">{soldOutLabel}</p>
               : <p className="text-primary text-base sm:text-lg font-medium"><span className="mr-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">From</span>₹{product.price.toLocaleString('en-IN')}</p>}
             {caption && !paintingUnavailable && <p className="mt-1 text-[10px] sm:text-xs text-muted-foreground leading-relaxed">{caption}</p>}
           </div>
@@ -109,7 +111,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
         <div className="p-2.5 sm:p-3 flex flex-col flex-1">
           <Link to={href} className="font-display font-semibold text-xs sm:text-base leading-snug line-clamp-2 min-h-[2.6em] hover:text-primary">{product.name}</Link>
           {priceLoading ? <span role="status" aria-label="Loading price" className="block h-5 sm:h-7 w-20 rounded bg-muted animate-pulse mt-1 mb-2" />
-            : paintingUnavailable ? <p className="text-muted-foreground font-semibold text-sm sm:text-base mt-1 mb-2">Unavailable</p>
+            : paintingUnavailable ? <p className="text-muted-foreground font-semibold text-sm sm:text-base mt-1 mb-2">{soldOutLabel}</p>
             : <p className={`text-primary font-bold text-sm sm:text-lg mt-1 ${caption ? 'mb-0.5' : 'mb-2'}`}>{isPainting && <span className="mr-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground sm:text-xs">From</span>}₹{product.price.toLocaleString('en-IN')}</p>}
           {caption && !paintingUnavailable && <p className="text-[10px] sm:text-xs text-muted-foreground mb-2">{caption}</p>}
           {!priceLoading && !paintingUnavailable && discount > 0 && <p className="text-[10px] sm:text-xs text-muted-foreground mb-2"><span className="line-through">₹{product.originalPrice!.toLocaleString('en-IN')}</span><span className="text-sage ml-1.5">Save ₹{(product.originalPrice! - product.price).toLocaleString('en-IN')}</span></p>}
@@ -221,7 +223,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product: editorialProduct, co
           {priceLoading ? (
             <span role="status" aria-label="Loading price" className="block h-7 w-24 rounded bg-muted animate-pulse" />
           ) : paintingUnavailable ? (
-            <span className="text-base font-semibold text-muted-foreground">Unavailable</span>
+            <span className="text-base font-semibold text-muted-foreground">{soldOutLabel}</span>
           ) : (
             <div className="flex items-center gap-2">
               <span className="text-lg font-bold text-primary">

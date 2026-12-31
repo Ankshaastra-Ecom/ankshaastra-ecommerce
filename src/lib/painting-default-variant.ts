@@ -1,5 +1,5 @@
 import type { PaintingFrameId, Product } from '@/data/products';
-import { findVariant, normalizeFrame, normalizeSize, optionKind, type ShopifyProduct, type ShopifyVariant } from '@/lib/shopify-storefront';
+import { normalizeFrame, normalizeSize, optionKind, type ShopifyProduct, type ShopifyVariant } from '@/lib/shopify-storefront';
 
 /** Loading and unmatched products start on the first black floating-frame option until Shopify supplies the cheapest variant. */
 export const DEFAULT_PAINTING_SIZE_INDEX = 0;
@@ -16,10 +16,15 @@ export interface PaintingSelection {
 /** Shopify variant IDs travel in links as their numeric tail. */
 export const variantNumericId = (gid: string) => gid.split('/').pop()!.split('?')[0];
 
+/** Exact match only: a variant without a recognised size and frame value is never offered as one. */
 export function paintingVariantFor(product: Product, sp: ShopifyProduct | undefined, sizeIndex: number, frameId: PaintingFrameId) {
   const size = product.sizeOptions?.[sizeIndex];
   const frame = product.frameOptions?.find(f => f.id === frameId);
-  return sp && size && frame ? findVariant(sp, { size: size.label, frame: frame.name }) : undefined;
+  if (!sp || !size || !frame) return undefined;
+  return sp.variants.find(variant => {
+    const place = locateVariant(product, variant);
+    return place?.sizeIndex === sizeIndex && place.frameId === frameId;
+  });
 }
 
 /** Maps a Shopify variant back to the size and frame shown in the selectors. */
@@ -81,6 +86,28 @@ export function resolvePaintingSelection(product: Product, sp: ShopifyProduct | 
     variant: intendedVariant,
     available: false,
   };
+}
+
+/**
+ * What the selectors offer: sizes with at least one Shopify variant, and frames that exist for the chosen size.
+ * Sold-out variants still exist and stay listed. `sp` undefined (Shopify unreachable) keeps every local option.
+ */
+export function listedPaintingOptions(product: Product, sp: ShopifyProduct | undefined, sizeIndex: number) {
+  const frames = product.frameOptions ?? [];
+  const sizes = (product.sizeOptions ?? []).map((size, index) => ({ size, index }));
+  if (!sp) return { sizes, frames };
+  return {
+    sizes: sizes.filter(({ index }) => frames.some(frame => paintingVariantFor(product, sp, index, frame.id))),
+    frames: frames.filter(frame => paintingVariantFor(product, sp, sizeIndex, frame.id)),
+  };
+}
+
+/** The variant a size leads to: the current frame when that pair exists, else the first frame that does (one in stock first). */
+export function variantForSize(product: Product, sp: ShopifyProduct | undefined, sizeIndex: number, frameId: PaintingFrameId) {
+  const current = paintingVariantFor(product, sp, sizeIndex, frameId);
+  if (current) return current;
+  const others = (product.frameOptions ?? []).map(f => paintingVariantFor(product, sp, sizeIndex, f.id)).filter((v): v is ShopifyVariant => !!v);
+  return others.find(v => v.availableForSale) ?? others[0];
 }
 
 /** "17×23 inches · Black Floating Frame": Shopify's frame value and the selector's normalized canvas dimensions. */

@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ShoppingBag, X } from 'lucide-react';
-import { products } from '@/data/products';
+import type { Product } from '@/data/products';
+import { useListedProducts } from '@/hooks/useListedProducts';
 
 interface PurchaseNotification {
   id: number;
@@ -23,7 +24,7 @@ const TIME_PHRASES = [
 
 const getRandomCity = () => INDIAN_CITIES[Math.floor(Math.random() * INDIAN_CITIES.length)];
 const getRandomTime = () => TIME_PHRASES[Math.floor(Math.random() * TIME_PHRASES.length)];
-const getRandomProduct = () => {
+const getRandomProduct = (products: Product[]) => {
   const inStockProducts = products.filter(p => p.inStock);
   return inStockProducts[Math.floor(Math.random() * inStockProducts.length)];
 };
@@ -32,6 +33,10 @@ const SocialProofNotification: React.FC = () => {
   const [notification, setNotification] = useState<PurchaseNotification | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
+  const { products } = useListedProducts();
+  // Timers outlive a render, so they read the current list from a ref (empty while loading: nothing is announced).
+  const listed = useRef(products);
+  listed.current = products;
 
   useEffect(() => {
     // Check if user has dismissed notifications this session
@@ -64,7 +69,7 @@ const SocialProofNotification: React.FC = () => {
   const showNotification = () => {
     if (isDismissed) return;
 
-    const product = getRandomProduct();
+    const product = getRandomProduct(listed.current);
     if (!product) return;
 
     setNotification({

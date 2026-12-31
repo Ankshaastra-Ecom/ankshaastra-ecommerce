@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Flower2 } from 'lucide-react';
-import { products } from '@/data/products';
+import type { Product } from '@/data/products';
+import { useListedProducts } from '@/hooks/useListedProducts';
+import { Skeleton } from '@/components/ui/skeleton';
 import { paintingDirections, paintingsForDirection } from '@/lib/painting-directions';
 import { productPath } from '@/lib/painting-default-variant';
 import { useCommerceProduct } from '@/hooks/useShopifyCommerce';
 import WatermarkImage from './WatermarkImage';
 
-const paintings = products.filter(p => p.category === 'vastu-paintings' && !p.comingSoon);
-
-function ArtworkPreview({ artwork }: { artwork: typeof paintings[number] }) {
+function ArtworkPreview({ artwork }: { artwork: Product }) {
   const { product, variant } = useCommerceProduct(artwork);
   return (
     <>
@@ -25,6 +25,8 @@ function ArtworkPreview({ artwork }: { artwork: typeof paintings[number] }) {
 }
 
 export default function VastuDirectionGuide() {
+  const { products, isLoading } = useListedProducts();
+  const paintings = products.filter(p => p.category === 'vastu-paintings' && !p.comingSoon);
   const [params, setParams] = useSearchParams();
   const requested = params.get('direction');
   const direction = paintingDirections.some(d => d.id === requested) ? requested! : 'all';
@@ -39,6 +41,8 @@ export default function VastuDirectionGuide() {
       return next;
     }, { preventScrollReset: true });
   };
+
+  if (!isLoading && !paintings.length) return null;
 
   return (
     <section aria-labelledby="vastu-direction-title" className="border-y border-gold/40 bg-background">
@@ -83,7 +87,7 @@ export default function VastuDirectionGuide() {
           <div className="min-w-0" aria-live="polite" aria-atomic="true">
             <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-primary">{direction === 'all' ? 'Explore the collection' : 'Selected direction'}</p>
             <h3 className="mb-4 font-display text-3xl font-normal">{direction === 'all' ? 'All directions' : direction}</h3>
-            {selected ? <>
+            {isLoading ? <div role="status" aria-label="Loading artwork" className="space-y-4"><Skeleton className="aspect-square w-full rounded-none" /><Skeleton className="h-7 w-3/4" /><Skeleton className="h-16 w-full" /></div> : selected ? <>
               <ArtworkPreview artwork={selected} />
               <div role="group" aria-label="Choose a painting" className="mt-3 flex gap-2 overflow-x-auto pb-2">
                 {matches.map(p => <button key={p.id} type="button" aria-label={`Preview ${p.name}`} aria-pressed={selected.id === p.id} onClick={() => setChosenId(p.id)}

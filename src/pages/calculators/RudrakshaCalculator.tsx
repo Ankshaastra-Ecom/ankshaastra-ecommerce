@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Sparkles, Calendar, Target, Clover, Sun, Moon, Shield, BookOpen, ShoppingBag } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import { useListedProducts } from '@/hooks/useListedProducts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,7 +18,9 @@ import {
 } from '@/data/rudrakshaData';
 
 /* ─── Result Card ─── */
-const RudrakshaCard: React.FC<{ data: RudrakshaInfo; highlight?: boolean }> = ({ data, highlight }) => (
+const RudrakshaCard: React.FC<{ data: RudrakshaInfo; highlight?: boolean }> = ({ data, highlight }) => {
+  const { isListed } = useListedProducts();
+  return (
   <div
     className={`rounded-xl p-6 shadow-soft transition-all ${
       highlight
@@ -64,7 +67,7 @@ const RudrakshaCard: React.FC<{ data: RudrakshaInfo; highlight?: boolean }> = ({
     <p className="text-xs text-muted-foreground italic mb-4">Alternatively, chant <span className="font-medium">Om Namah Shivaya</span></p>
 
     {/* Buy Now Button */}
-    {data.productId && (
+    {data.productId && isListed(data.productId) && (
       <Link
         to={`/product/${data.productId}`}
         className="inline-flex items-center justify-center gap-2 w-full rounded-full bg-primary text-primary-foreground py-3 font-semibold text-sm hover:bg-primary/90 transition-colors"
@@ -74,7 +77,8 @@ const RudrakshaCard: React.FC<{ data: RudrakshaInfo; highlight?: boolean }> = ({
       </Link>
     )}
   </div>
-);
+  );
+};
 
 /* ─── Main Page ─── */
 const RudrakshaCalculator: React.FC = () => {
