@@ -20,6 +20,7 @@
 - Policy pages at /policies/:slug render Shopify Storefront shop policies (src/lib/shopify-policies.ts), sanitized with DOMPurify; Shopify admin is the source of truth for policy text.
 
 - Shopify is the commerce source of truth: prices, variants, availability, cart totals and discounts come from the Storefront API (`src/lib/shopify-storefront.ts`); local catalog keeps editorial content only.
+- Shopper-facing products and categories come only from `src/hooks/useListedProducts.ts`, never directly from `src/data/products.ts`, so items unlisted in Shopify disappear everywhere; a Shopify failure keeps the full local list.
 - The cart is a Shopify cart (`src/context/CartContext.tsx`); checkout redirects to Shopify's checkoutUrl. Never write orders from the browser.
 - Shopify orders sync only through the HMAC-verified `shopify-webhook` function into `shopify_*` tables via security-definer upsert functions; legacy `orders`/`order_items` stay as history.
 - Payment method is derived from Shopify gateway names only (`_shared/shopify-orders.ts`), never from payment status.

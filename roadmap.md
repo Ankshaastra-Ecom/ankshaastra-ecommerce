@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Done
+- [x] Show only products, categories and painting options listed in live Shopify, with skeletons, sold-out items kept, an unavailable page, and the full list kept when Shopify fails. 182 tests and 393px/1280px browser checks passed; checkout untouched.
 - [x] Keep only paintings and crystal bracelets; offer four painting sizes and floating frames with 17×23 Black Floating Frame default. Remove public reviews/ratings, header consultation links, painting share controls and product PIN/delivery checks. Match mobile photo-first gallery with four bordered thumbnails and two-line title; verify four homepage assurances. All 167 tests and mobile/desktop checks passed; payment settings untouched, Vercel release unverified.
 - [x] Keep only the supplied desktop/mobile Vastu homepage banner; remove homepage help/intention/discount sections, show four paintings by default, remove Yantra category navigation, and update public contact email to enquiry@ankshaastra.in. Mobile/desktop browser checks and 10 focused tests passed; payment settings unchanged, Vercel release unverified.
 - [x] Fill painting collection cards edge-to-edge and add the ivory/terracotta/brass direction compass to the homepage and painting collection. Verified direction selection, thumbnail switching, reload, empty states, 44px controls, dropdowns, and no overflow at 320px/393px/desktop; 16 focused tests passed. Payment settings unchanged; Vercel release unverified.

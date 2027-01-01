@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { getProductById, products, type Product } from '@/data/products';
@@ -64,6 +64,26 @@ describe('shop follows the live Shopify catalog', () => {
     await waitFor(() => expect(result.current.status).toBe('error'));
     expect(result.current.products).toEqual(products);
     expect(result.current.categories).toHaveLength(2);
+  });
+});
+
+describe('when Shopify fails', () => {
+  it('the shop settles on the full list instead of returning to the skeleton', async () => {
+    fetchCatalog.mockRejectedValue(new Error('down'));
+    open('/shop');
+    expect(await screen.findByRole('heading', { name: bracelet.name })).toBeInTheDocument();
+    await new Promise(resolve => setTimeout(resolve, 200));
+    expect(screen.getByRole('heading', { name: bracelet.name })).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Loading products' })).not.toBeInTheDocument();
+  });
+  it('a product page offers Retry, and Retry recovers', async () => {
+    fetchCatalog.mockRejectedValue(new Error('down'));
+    open(`/product/${bracelet.id}`);
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    fetchCatalog.mockResolvedValue([listing(bracelet)]);
+    fireEvent.click(retry);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument());
+    expect(screen.getByRole('heading', { level: 1, name: bracelet.name })).toBeInTheDocument();
   });
 });
 

@@ -12,7 +12,10 @@ const NONE: Product[] = [];
  * loading: nothing is listed yet, so callers show a skeleton. error: the full local catalog, so a Shopify outage never empties the shop.
  */
 export function useListedProducts() {
-  const { data: catalog, isError, refetch } = useShopifyCatalog();
+  const { data: catalog, isError: lastTryFailed, errorUpdateCount, refetch } = useShopifyCatalog();
+  // Stays an error during later attempts: cards that mount after a failure refetch, and going back to
+  // loading would unmount them and repeat that forever.
+  const isError = !catalog && (lastTryFailed || errorUpdateCount > 0);
   const status: ListingStatus = catalog ? 'ready' : isError ? 'error' : 'loading';
   const products = useMemo(
     () => catalog ? filterListedProducts(allProducts, catalog) : isError ? allProducts : NONE,
