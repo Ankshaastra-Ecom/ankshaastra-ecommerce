@@ -1,3 +1,4 @@
+
 // import React, { useState, useMemo, useCallback } from 'react';
 // import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom';
 // import { Filter, ChevronDown, Grid3X3, LayoutList, SlidersHorizontal, X } from 'lucide-react';
@@ -34,6 +35,8 @@
 // } from '@/components/ui/sheet';
 // import { categories as allCategories } from '@/data/products';
 // import { useListedProducts } from '@/hooks/useListedProducts';
+// import { useShopifyCatalog } from '@/hooks/useShopifyCommerce';
+// import { liveOffers } from '@/lib/shop-pricing';
 // import ProductGridSkeleton from '@/components/product/ProductGridSkeleton';
 // import { Skeleton } from '@/components/ui/skeleton';
 // import SEO from '@/components/SEO';
@@ -55,6 +58,8 @@
 // const Shop: React.FC = () => {
 //   const { category } = useParams<{ category?: string }>();
 //   const { products, categories, isLoading } = useListedProducts();
+//   const { data: catalog } = useShopifyCatalog();
+//   const offers = useMemo(() => catalog ? liveOffers(products, catalog) : undefined, [products, catalog]);
 //   const [searchParams, setSearchParams] = useSearchParams();
 //   const sortBy = searchParams.get('sort') || 'featured';
 //   const query = searchParams.get('q') || '';
@@ -88,21 +93,21 @@
 //       result = result.filter(p => p.category === category);
 //     }
 
-//     // Filter by price
-//     result = result.filter(p => p.price >= priceRange[0] && p.price <= priceRange[1]);
-
-//     // Filter by stock
-//     if (inStockOnly) {
-//       result = result.filter(p => p.inStock);
+//     // Price and stock come from Shopify. Without it, these filters are skipped rather than run on saved values.
+//     const priceOf = (id: string) => offers?.get(id)?.price ?? 0;
+//     if (offers) {
+//       // The top of the slider means no upper limit.
+//       result = result.filter(p => priceOf(p.id) >= priceRange[0] && (priceRange[1] >= 60000 || priceOf(p.id) <= priceRange[1]));
+//       if (inStockOnly) result = result.filter(p => offers.get(p.id)?.inStock);
 //     }
 
 //     // Sort
 //     switch (sortBy) {
 //       case 'price-low':
-//         result.sort((a, b) => a.price - b.price);
+//         result.sort((a, b) => priceOf(a.id) - priceOf(b.id));
 //         break;
 //       case 'price-high':
-//         result.sort((a, b) => b.price - a.price);
+//         result.sort((a, b) => priceOf(b.id) - priceOf(a.id));
 //         break;
 //       case 'newest':
 //         result.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
@@ -115,7 +120,7 @@
 //     }
 
 //     return result;
-//   }, [products, category, selectedCategories, priceRange, inStockOnly, sortBy, query, intention]);
+//   }, [products, offers, category, selectedCategories, priceRange, inStockOnly, sortBy, query, intention]);
 
 //   const handleCategoryChange = (categoryId: string) => {
 //     setSelectedCategories(prev =>
@@ -378,6 +383,7 @@
 // export default Shop;
 
 
+
 import React, { useState, useMemo, useCallback } from 'react';
 import { useParams, Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Filter, ChevronDown, Grid3X3, LayoutList, SlidersHorizontal, X } from 'lucide-react';
@@ -489,7 +495,8 @@ const Shop: React.FC = () => {
         result.sort((a, b) => priceOf(b.id) - priceOf(a.id));
         break;
       case 'newest':
-        result.sort((a, b) => parseInt(b.id.split('-')[1]) - parseInt(a.id.split('-')[1]));
+        // Shopify-only paintings have no number and are the newest additions.
+        result.sort((a, b) => (parseInt(b.id.split('-')[1]) || 1e9) - (parseInt(a.id.split('-')[1]) || 1e9));
         break;
       case 'bestseller':
         result.sort((a, b) => (b.bestSeller ? 1 : 0) - (a.bestSeller ? 1 : 0));
