@@ -91,3 +91,17 @@ export const VastuBottomSections: React.FC = () => {
     </section>
   );
 };
+
+/** A single original infographic for the alternating homepage layout. */
+export const VastuInfoBanner: React.FC<{ number: '01' | '02' | '03' | '05' }> = ({ number }) => {
+  const { categories, isLoading } = useListedProducts();
+  if (!isLoading && !categories.some(c => c.id === 'vastu-paintings')) return null;
+  const section = SECTIONS.find(s => s.n === number)!;
+  const desktop = urlOf(`DESKTOP_${number}.webp`);
+  const mobile = urlOf(`MOBILE_${number}.webp`);
+  if (!desktop || !mobile) return null;
+  return <section aria-label={`Vastu banner ${Number(number)}`} className="w-full overflow-hidden">
+    {isLoading ? <Skeleton aria-label="Loading Vastu banner" className="aspect-[1200/920] md:aspect-[2560/1050] rounded-none" /> :
+      <ResponsiveImage desktopSrc={desktop} mobileSrc={mobile} desktopSize={SIZE.d} mobileSize={SIZE.m} alt={section.alt} />}
+  </section>;
+};

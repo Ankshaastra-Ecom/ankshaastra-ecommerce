@@ -30,6 +30,7 @@
 - [x] Fix missing Vastu Paintings banner on the shop page.
 
 ## Open
+- [ ] Verify the alternating homepage sequence and four collection links, then save for Vercel.
 - [ ] Release the existing orange heritage design through Vercel; Dec 25 live check still shows the old purple theme and purchase strip. Waiting on the owner's Vercel deployment; do not publish through Lovable hosting.
 - [ ] Make the linked Goddess Lakshmi Vyapar Samridhi product Active in Shopify so its saved description can appear on /product/vpt-62; waiting on the owner.
 - [ ] Add Kamdhenu Vatsalya with supplied prices; waiting on its product photos.

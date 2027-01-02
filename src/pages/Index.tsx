@@ -6,7 +6,8 @@ import FeaturedProducts from '@/components/home/FeaturedProducts';
 import BenefitsSection from '@/components/home/BenefitsSection';
 import AboutPreview from '@/components/home/AboutPreview';
 import VastuDirectionGuide from '@/components/product/VastuDirectionGuide';
-import { VastuBottomSections } from '@/components/product/VastuPromo';
+import { VastuInfoBanner } from '@/components/product/VastuPromo';
+import PaintingCollections from '@/components/home/PaintingCollections';
 import SEO from '@/components/SEO';
 
 const Index: React.FC = () => {
@@ -35,11 +36,16 @@ const Index: React.FC = () => {
       <main className="flex-1">
         <HeroSection />
         <FeaturedProducts />
+        <VastuInfoBanner number="01" />
         <VastuDirectionGuide />
+        <VastuInfoBanner number="02" />
+        <PaintingCollections />
+        <VastuInfoBanner number="03" />
         <BenefitsSection />
+        <VastuInfoBanner number="05" />
         <AboutPreview />
       </main>
-      <Footer hideNewsletter beforeNewsletter={<VastuBottomSections />} />
+      <Footer hideNewsletter />
     </div>
   );
 };

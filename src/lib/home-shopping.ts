@@ -1,5 +1,18 @@
 import type { Product } from '@/data/products';
 
+// Editorial collection links use the shop's existing text search, not new commerce collections.
+export const paintingCollections = [
+  { title: 'Business Cashflow', query: 'Dhan Varsha' },
+  { title: 'Study Focus and Concentration', query: 'Vidya Siddhi' },
+  { title: 'Business Profits', query: 'Vyapar Samridhi' },
+  { title: 'Vastu Inspired Art', query: '' },
+] as const;
+
+export function productsForPaintingCollection(catalog: Product[], query: string): Product[] {
+  return catalog.filter(p => p.category === 'vastu-paintings' && !p.comingSoon &&
+    (!query || (p.editorialName ?? p.name).toLowerCase().includes(query.toLowerCase())));
+}
+
 export const homeCategories = [
   { id: 'all', label: 'All products' },
   { id: 'vastu-paintings', label: 'Vastu Paintings' },
