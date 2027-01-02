@@ -38,7 +38,6 @@ import Vouchers from "./pages/Vouchers";
 import WhatsAppButton from "./components/WhatsAppButton";
 import ScrollToTop from "./components/ScrollToTop";
 import CookieConsent from "./components/CookieConsent";
-import SocialProofNotification from "./components/SocialProofNotification";
 
 const queryClient = new QueryClient();
 
@@ -88,7 +87,6 @@ const App = () => (
           </BrowserRouter>
           <WhatsAppButton />
           <CookieConsent />
-          <SocialProofNotification />
         </TooltipProvider>
       </CartProvider>
     </WishlistProvider>

@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Done
+- [x] Remove simulated purchase ticker; fix supplied homepage banner addresses for Vercel and reserve desktop/mobile proportions. Verified banner loading, Saraswati's Shopify photo, four desktop/two mobile columns and no overflow at 1280px/393px; 183 tests passed. Vercel deployment remains with the owner.
 - [x] Show only products, categories and painting options listed in live Shopify, with skeletons, sold-out items kept, an unavailable page, and the full list kept when Shopify fails. 182 tests and 393px/1280px browser checks passed; checkout untouched.
 - [x] Keep only paintings and crystal bracelets; offer four painting sizes and floating frames with 17×23 Black Floating Frame default. Remove public reviews/ratings, header consultation links, painting share controls and product PIN/delivery checks. Match mobile photo-first gallery with four bordered thumbnails and two-line title; verify four homepage assurances. All 167 tests and mobile/desktop checks passed; payment settings untouched, Vercel release unverified.
 - [x] Keep only the supplied desktop/mobile Vastu homepage banner; remove homepage help/intention/discount sections, show four paintings by default, remove Yantra category navigation, and update public contact email to enquiry@ankshaastra.in. Mobile/desktop browser checks and 10 focused tests passed; payment settings unchanged, Vercel release unverified.
